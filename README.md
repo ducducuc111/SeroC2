@@ -343,8 +343,9 @@ The builder generates a **polymorphic native C++ loader** that encrypts and laun
 |-----------|-----------|
 | Anti-Debug | `IsDebuggerPresent`, `CheckRemoteDebuggerPresent`, `NtQueryInformationProcess`, `NtSetInformationThread(ThreadHideFromDebugger)`, timing check |
 | Anti-VM | BIOS registry keywords (VMware/VirtualBox), VMware Tools key, VirtualBox Guest Additions key |
-| Anti-Detect | Process blacklist (x64dbg, IDA, Wireshark, ProcessHacker…), suspicious usernames, CIS country block (RU/BY/KZ/AM/AZ/KG/TJ/TM/UZ/MD) |
+| Anti-Detect | Process blacklist (x64dbg, IDA, Wireshark, ProcessHacker…) |
 | Anti-Sandbox | Scoring: uptime < 3min, sleep-skip detection, temp files < 3, RAM < 1 GB, installed programs < 8 |
+| Blacklist CIS country (RU/BY/KZ/AM/AZ/KG/TJ/TM/UZ/MD) |
 
 ---
 

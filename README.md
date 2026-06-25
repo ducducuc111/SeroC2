@@ -9,7 +9,7 @@
 
 **A Command & Control framework for authorized red team engagements and security research**
 
-SeroRAT is a modular C2 framework written in C# featuring a WPF server and a hardened NativeAOT client stub. It combines multi-vector persistence, advanced anti-analysis protections, a polymorphic crypter (closed-source), and encrypted TLS communication. Features **DevExpress themes & Icons** (Seven, VS2010, VS2017, Office2010/2013/2016/2019, MetropolisDark, DXStyle, HighContrast etc.), **live language system** (10 languages)
+SeroRAT is a modular C2 framework written in C# featuring a WPF server and a hardened NativeAOT client stub. It combines multi-vector persistence, advanced anti-analysis protections, a polymorphic crypter (closed-source), and encrypted TLS communication.
 
 > ⚠️ **For authorized use only.** See [Legal Notice](#legal-notice).
 
@@ -343,9 +343,8 @@ The builder generates a **polymorphic native C++ loader** that encrypts and laun
 |-----------|-----------|
 | Anti-Debug | `IsDebuggerPresent`, `CheckRemoteDebuggerPresent`, `NtQueryInformationProcess`, `NtSetInformationThread(ThreadHideFromDebugger)`, timing check |
 | Anti-VM | BIOS registry keywords (VMware/VirtualBox), VMware Tools key, VirtualBox Guest Additions key |
-| Anti-Detect | Process blacklist (x64dbg, IDA, Wireshark, ProcessHacker…), suspicious usernames |
+| Anti-Detect | Process blacklist (x64dbg, IDA, Wireshark, ProcessHacker…), suspicious usernames, CIS country block (RU/BY/KZ/AM/AZ/KG/TJ/TM/UZ/MD) |
 | Anti-Sandbox | Scoring: uptime < 3min, sleep-skip detection, temp files < 3, RAM < 1 GB, installed programs < 8 |
-| CIS Country Block | **Separate checkbox** — block CIS countries (RU/BY/KZ/AM/AZ/KG/TJ/TM/UZ/MD) via `BlockCis` toggle |
 
 ---
 

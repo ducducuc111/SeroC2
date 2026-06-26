@@ -387,7 +387,7 @@ Standalone Monero mining module, fully separate from the main RAT stub.
 - .NET 10 SDK
 - Visual Studio 2022 with **Desktop development with C++** workload
 - Windows SDK 10.0.22621+
-- **DevExpress 25.2** WPF components — required for the theme engine and UI controls. Install from [devexpress.com](https://www.devexpress.com/). The project references DLLs at `C:\Program Files\DevExpress 25.2\Components\Bin\NetCore\`. If DevExpress is not installed the server will still compile and run, but DevExpress-based themes will fall back to the Sero Dark palette.
+- **DevExpress 25.2** WPF components — required for the theme engine and UI controls. Install from [devexpress.com](https://www.devexpress.com/). The project references DLLs at `C:\Program Files\DevExpress 25.2\Components\Bin\NetCore\`.
 
 ### Step 1 — Install prerequisites
 

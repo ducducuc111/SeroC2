@@ -31,10 +31,10 @@ internal static class FeatureContextMenu
             mainWindow.OpenFeatureWindow<RemoteShellWindow>(clientId, () => new RemoteShellWindow(server, clients));
         }));
         admin.Items.Add(MakeItem(Lang.Get("FEAT_FILE_MANAGER"),    "SvgImages/Icon Builder/Actions_FolderOpen.svg",   () => mainWindow.OpenFeatureWindow<FileManagerWindow>(clientId, () => new FileManagerWindow(server, clientId, clientId))));
-        admin.Items.Add(MakeItem(Lang.Get("FEAT_PROCESS_MGR"),     "SvgImages/Business Objects/BO_Task.svg",           () => mainWindow.OpenFeatureWindow<ProcessManagerWindow>(clientId, () => new ProcessManagerWindow(server, clientId, clientId))));
+        admin.Items.Add(MakeItem(Lang.Get("FEAT_PROCESS_MGR"),     "SvgImages/Icon Builder/Business_Barchart.svg",    () => mainWindow.OpenFeatureWindow<ProcessManagerWindow>(clientId, () => new ProcessManagerWindow(server, clientId, clientId))));
         admin.Items.Add(MakeItem(Lang.Get("FEAT_STARTUP_MGR"),     "SvgImages/Icon Builder/Actions_Clock.svg",        () => mainWindow.OpenFeatureWindow<StartupManagerWindow>(clientId, () => new StartupManagerWindow(server, clientId, clientId))));
         admin.Items.Add(MakeItem(Lang.Get("FEAT_TCP_CONN"),        "SvgImages/Icon Builder/Actions_List.svg",         () => mainWindow.OpenFeatureWindow<TcpManagerWindow>(clientId, () => new TcpManagerWindow(server, clientId, clientId))));
-        admin.Items.Add(MakeItem(Lang.Get("FEAT_SERVICE_MGR"),     "SvgImages/Business Objects/BO_Appointment.svg",   () => mainWindow.OpenFeatureWindow<ServiceManagerWindow>(clientId, () => new ServiceManagerWindow(server, clientId, clientId))));
+        admin.Items.Add(MakeItem(Lang.Get("FEAT_SERVICE_MGR"),     "SvgImages/Icon Builder/Security_Assistance.svg",  () => mainWindow.OpenFeatureWindow<ServiceManagerWindow>(clientId, () => new ServiceManagerWindow(server, clientId, clientId))));
         admin.Items.Add(MakeItem(Lang.Get("FEAT_WINDOW_MGR"),      "SvgImages/Icon Builder/Electronics_DesktopWindows.svg", () => mainWindow.OpenFeatureWindow<WindowManagerWindow>(clientId, () => new WindowManagerWindow(server, clientId, clientId))));
         admin.Items.Add(MakeItem(Lang.Get("FEAT_REGISTRY_EDITOR"), "SvgImages/Icon Builder/Actions_Database.svg",     () => mainWindow.OpenFeatureWindow<RegistryEditorWindow>(clientId, () => new RegistryEditorWindow(server, clientId, clientId))));
         admin.Items.Add(MakeItem(Lang.Get("FEAT_INSTALLED_APPS"),  "SvgImages/Business Objects/BO_Product.svg",       () => mainWindow.OpenFeatureWindow<InstalledAppsWindow>(clientId, () => new InstalledAppsWindow(server, clientId, clientId))));
@@ -116,7 +116,7 @@ internal static class FeatureContextMenu
             ServerWindow.ReportGlobalActivity("UAC elevation", clientId, "running");
             ServerWindow.LogGlobal(string.Format(Lang.Get("EVT_UAC_ELEVATION"), clientId));
         }));
-        mgmt.Items.Add(MakeItem(Lang.Get("FEAT_LOOP_UAC"), "SvgImages/Business Objects/BO_Audit_ChangeHistory.svg", () =>
+        mgmt.Items.Add(MakeItem(Lang.Get("FEAT_LOOP_UAC"), "SvgImages/Icon Builder/Security_WarningCircled1.svg", () =>
         {
             _ = server.SendToClient(clientId, new Packet { Type = PacketType.RequestElevationLoop, Data = "{}" });
             ServerWindow.ReportGlobalActivity("Loop UAC", clientId, "running");

@@ -77,6 +77,7 @@ Configure and build the client stub from the **Builder** tab.
 | XMR Miner | ✅ | NativeAOT miner stub, SFC64+Deflate packing, in-memory OpenSSL detection, native TLS via CLI args, svchost hollowing, PPID spoof, idle throttle, BotKiller, watchdog |
 | Multi-client | ✅ | Tags, per-session logs, HWID deduplication, geo-IP |
 | Telegram Notify | ✅ | First-exec notification, HWID dedup, connection counter |
+| Multi-theme UI | ✅ | 15+ DevExpress themes; live picker; dashboard, cards and icons all adapt |
 
 ---
 
@@ -387,7 +388,7 @@ Standalone Monero mining module, fully separate from the main RAT stub.
 - .NET 10 SDK
 - Visual Studio 2022 with **Desktop development with C++** workload
 - Windows SDK 10.0.22621+
-- **DevExpress 25.2** WPF components — required for the theme engine and UI controls. Install from [devexpress.com](https://www.devexpress.com/). The project references DLLs at `C:\Program Files\DevExpress 25.2\Components\Bin\NetCore\`.
+- **DevExpress 25.2** WPF components — **required** for compilation. The project uses `dx:ThemedWindow`, `dx:DXImage`, and the DevExpress theme engine throughout. Install from [devexpress.com](https://www.devexpress.com/). The project references DLLs at `C:\Program Files\DevExpress 25.2\Components\Bin\NetCore\`. Without DevExpress installed the project will not compile.
 
 ### Step 1 — Install prerequisites
 
@@ -549,6 +550,7 @@ SeroC2/
 - [x] Reverse SOCKS5 proxy — tunnel traffic through the remote machine, local SOCKS5 listener
 - [x] TikTok Bot — multi-client panel: CDP session detection (navigates to tiktok.com and reads Chrome cookies via `Network.getCookies` — skips signup if session exists), CDP auto-signup via Google OAuth (Chrome hidden, no HVNC), account inventory, comment broadcast with rotation across all accounts; cookie auto-flows from signup to comment panel, post comments on videos and livestreams using an existing session
 - [x] Stub size — **8.00 MB** NativeAOT / **2.36 MB** with UPX `--best --lzma` (all features incl. Keylogger, Crypto Clipper, Telegram notify)
+- [x] Multi-theme UI — 15+ DevExpress themes (Sero Dark, DevExpress Style/Dark, Office 2019 series, VS2010/2017, Seven Classic, WXI, WindowsXP, TheBezier…); live theme picker with per-theme colour preview badges; dashboard cards, chart backgrounds, and progress bars adapt dynamically to the active theme; all icons use `dx:DXImage` SVG adapting to every theme
 - [x] Polymorphic Crypter — AES-256-CBC, LZNT1, AMSI+ETW bypass *(closed-source)*
 - [x] UAC Bypass chain — computerdefaults → fodhelper → sdclt → mmc *(closed-source)*
 - [x] Rootkit — reflective DLL, NtQuerySystemInformation / NtQueryDirectoryFile hooks

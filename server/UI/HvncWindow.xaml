@@ -175,14 +175,10 @@
                         <TextBlock x:Name="TxtFps" Text="0 fps" Foreground="{DynamicResource FieldLabelBrush}"
                                    FontSize="10" FontFamily="Segoe UI Mono" MinWidth="44" TextAlignment="Center"/>
                     </Border>
-                    <Button x:Name="BtnMenu" Content="&#x2630;" Width="28" Height="26" Margin="0,0,4,0"
-                            Background="{DynamicResource WindowBgBrush}" BorderBrush="{DynamicResource SectionBorderBrush}" BorderThickness="1"
-                            Foreground="{DynamicResource LabelBrush}" FontSize="14" Cursor="Hand" Padding="0"
-                            ToolTip="Actions" Click="BtnMenu_Click"/>
-                    <Button x:Name="BtnFullscreen" Width="28" Height="26" Margin="0,0,4,0"
-                            Style="{StaticResource IconBtn}" FontSize="13" Padding="0"
-                            Click="BtnFullscreen_Click">
-                        <TextBlock Text="&#xE740;" FontFamily="Segoe MDL2 Assets, Segoe Fluent Icons" FontSize="13" VerticalAlignment="Center"/>
+                    <Button x:Name="BtnMenu" Width="28" Height="26" Margin="0,0,4,0"
+                            Style="{StaticResource IconBtn}" Padding="0"
+                            ToolTip="Actions" Click="BtnMenu_Click">
+                        <dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Notifications.svg'}" Width="14" Height="14"/>
                     </Button>
                 </StackPanel>
             </Grid>
@@ -259,10 +255,10 @@
                             Style="{StaticResource IconBtn}" FontSize="10" FontWeight="SemiBold"
                             Click="BtnLaunch_Click"/>
                     <Button x:Name="BtnCustomPath" Height="26" Width="28" Margin="4,0,0,0"
-                            Style="{StaticResource IconBtn}" FontSize="13" Padding="0"
+                            Style="{StaticResource IconBtn}" Padding="0"
                             ToolTip="Browse custom executable"
                             Click="BtnCustomPath_Click">
-                        <TextBlock Text="&#x2026;" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                        <dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_FolderOpen.svg'}" Width="14" Height="14"/>
                     </Button>
                 </StackPanel>
 

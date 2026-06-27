@@ -214,11 +214,6 @@ public partial class ServerWindow : ThemedWindow
 
         Loaded += (_, _) =>
         {
-            // Load native icons for context menu items
-            var svcPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "services.msc");
-            if (ShellIcon.GetFromPath(svcPath) is { } svcIco)
-                SvcMgrMenuIcon.Source = svcIco;
-
             // Wrap in CollectionView so we can filter without modifying _onlineClients
             var view = System.Windows.Data.CollectionViewSource.GetDefaultView(_onlineClients);
             view.Filter = ClientFilter;

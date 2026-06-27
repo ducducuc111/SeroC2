@@ -1696,11 +1696,18 @@
                                       ColumnHeaderStyle="{StaticResource SColHeader}">
                                     <DataGrid.RowStyle>
                                         <Style TargetType="DataGridRow">
-                                            <Setter Property="Foreground" Value="{DynamicResource ContentTextBrush}"/>
+                                            <Setter Property="Foreground"      Value="{DynamicResource ContentTextBrush}"/>
+                                            <Setter Property="BorderThickness" Value="0"/>
+                                            <Setter Property="BorderBrush"     Value="Transparent"/>
                                             <Style.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter Property="Background" Value="{DynamicResource NavHoverBgBrush}"/>
+                                                </Trigger>
                                                 <Trigger Property="IsSelected" Value="True">
-                                                    <Setter Property="Background" Value="{DynamicResource RowSelBgBrush}"/>
-                                                    <Setter Property="Foreground" Value="{DynamicResource RowSelTextBrush}"/>
+                                                    <Setter Property="Background"      Value="{DynamicResource RowSelBgBrush}"/>
+                                                    <Setter Property="Foreground"      Value="{DynamicResource RowSelTextBrush}"/>
+                                                    <Setter Property="BorderBrush"     Value="{DynamicResource RowSelBorderBrush}"/>
+                                                    <Setter Property="BorderThickness" Value="3,0,0,0"/>
                                                 </Trigger>
                                             </Style.Triggers>
                                         </Style>
@@ -1807,28 +1814,28 @@
                                             <!-- Administration -->
                                             <MenuItem x:Name="MenuGrpAdmin" Header="Administration">
                                                 <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Security_Permission.svg'}" Width="14" Height="14"/></MenuItem.Icon>
-                                                <MenuItem x:Name="MenuItemRemoteShell"    Header="Remote Shell"       Click="RemoteShell_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Window.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
+                                                <MenuItem x:Name="MenuItemRemoteShell"    Header="Remote Shell"       Click="RemoteShell_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Task.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
                                                 <MenuItem x:Name="MenuItemFileManager"    Header="File Manager"       Click="FileManager_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_FolderOpen.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
-                                                <MenuItem x:Name="MenuItemProcessMgr"     Header="Process Manager"    Click="ProcessManager_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_List.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
-                                                <MenuItem x:Name="MenuItemStartupMgr"     Header="Startup Manager"    Click="StartupManager_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Calendar.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
-                                                <MenuItem x:Name="MenuItemTcpConn"        Header="TCP Connections"    Click="TcpManager_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Organization.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
-                                                <MenuItem x:Name="MenuItemSvcMgr"         Header="Service Manager"    Click="ServiceManager_Click"><MenuItem.Icon><Image x:Name="SvcMgrMenuIcon" Width="14" Height="14" RenderOptions.BitmapScalingMode="HighQuality"/></MenuItem.Icon></MenuItem>
-                                                <MenuItem x:Name="MenuItemWindowMgr"      Header="Window Manager"     Click="WindowManager_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Electronics_DesktopWindows.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
+                                                <MenuItem x:Name="MenuItemProcessMgr"     Header="Process Manager"    Click="ProcessManager_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Business_Barchart.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
+                                                <MenuItem x:Name="MenuItemStartupMgr"     Header="Startup Manager"    Click="StartupManager_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Clock.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
+                                                <MenuItem x:Name="MenuItemTcpConn"        Header="TCP Connections"    Click="TcpManager_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Appointment.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
+                                                <MenuItem x:Name="MenuItemSvcMgr"         Header="Service Manager"    Click="ServiceManager_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Security_Assistance.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
+                                                <MenuItem x:Name="MenuItemWindowMgr"      Header="Window Manager"     Click="WindowManager_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Appearance.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
                                                 <MenuItem x:Name="MenuItemRegistryEditor" Header="Registry Editor"    Click="RegistryEditor_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Database.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
                                                 <MenuItem x:Name="MenuItemInstalledApps"  Header="Installed Programs" Click="InstalledApps_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Product.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
-                                                <MenuItem x:Name="MenuItemDeviceMgr"      Header="Device Manager"     Click="DeviceManager_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Electronics_Printer.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
-                                                <MenuItem x:Name="MenuItemSocks5"         Header="SOCKS5 Proxy"       Click="Socks5_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Electronics_Router.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
+                                                <MenuItem x:Name="MenuItemDeviceMgr"      Header="Device Manager"     Click="DeviceManager_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Lead.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
+                                                <MenuItem x:Name="MenuItemSocks5"         Header="SOCKS5 Proxy"       Click="Socks5_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Project.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
                                                 <Separator/>
                                                 <MenuItem x:Name="MenuItemRemoteExec"     Header="Remote Execute"     Click="RemoteFileExec_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Send.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
                                             </MenuItem>
                                             <!-- Monitoring -->
                                             <MenuItem x:Name="MenuGrpMonitoring" Header="Monitoring">
                                                 <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Scheduler.svg'}" Width="14" Height="14"/></MenuItem.Icon>
-                                                <MenuItem x:Name="MenuItemRemoteDesktop" Header="Remote Desktop"      Click="RemoteDesktop_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Electronics_TV.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
-                                                <MenuItem x:Name="MenuItemWebcam"        Header="Webcam"              Click="RemoteWebcam_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Electronics_Video.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
-                                                <MenuItem x:Name="MenuItemHvnc"          Header="HVNC"                Click="Hvnc_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Electronics_Photo.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
-                                                <MenuItem x:Name="MenuItemMicrophone"    Header="Microphone"          Click="Microphone_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Electronics_Microphone.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
-                                                <MenuItem x:Name="MenuItemKeylogger"     Header="Keylogger"           Click="Keylogger_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Electronics_Keyboard.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
+                                                <MenuItem x:Name="MenuItemRemoteDesktop" Header="Remote Desktop"      Click="RemoteDesktop_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Customer.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
+                                                <MenuItem x:Name="MenuItemWebcam"        Header="Webcam"              Click="RemoteWebcam_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Opportunity.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
+                                                <MenuItem x:Name="MenuItemHvnc"          Header="HVNC"                Click="Hvnc_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Security_VisibilityOff.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
+                                                <MenuItem x:Name="MenuItemMicrophone"    Header="Microphone"          Click="Microphone_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_KPI.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
+                                                <MenuItem x:Name="MenuItemKeylogger"     Header="Keylogger"           Click="Keylogger_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_FileAttachment.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
                                                 <Separator/>
                                                 <MenuItem x:Name="MenuItemPerfMonitor"   Header="Performance Monitor" Click="PerformanceMonitor_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Dashboard.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
                                             </MenuItem>
@@ -1852,7 +1859,7 @@
                                             <Separator />
                                             <!-- Client Management -->
                                             <MenuItem x:Name="MenuGrpClientMgmt" Header="Client Management">
-                                                <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Electronics_LaptopWindows.svg'}" Width="14" Height="14"/></MenuItem.Icon>
+                                                <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Rules.svg'}" Width="14" Height="14"/></MenuItem.Icon>
                                                 <MenuItem x:Name="MenuItemUacElevation"  Header="UAC Elevation"       Click="RequestElevation_Click"><MenuItem.Icon><Viewbox Width="13" Height="14"><Canvas Width="20" Height="22"><Canvas.Clip><PathGeometry Figures="M10,0 L20,3 L20,12 C20,18 10,22 10,22 C10,22 0,18 0,12 L0,3 Z"/></Canvas.Clip><Rectangle Canvas.Left="0" Canvas.Top="0" Width="10" Height="11" Fill="#1769C4"/><Rectangle Canvas.Left="10" Canvas.Top="0" Width="10" Height="11" Fill="#EDAA00"/><Rectangle Canvas.Left="0" Canvas.Top="11" Width="10" Height="11" Fill="#EDAA00"/><Rectangle Canvas.Left="10" Canvas.Top="11" Width="10" Height="11" Fill="#1769C4"/><Path Data="M10,0 L20,3 L20,12 C20,18 10,22 10,22 C10,22 0,18 0,12 L0,3 Z" Stroke="#0A0B18" StrokeThickness="2.5" Fill="Transparent"/><Line X1="10" Y1="0" X2="10" Y2="22" Stroke="#0A0B18" StrokeThickness="1.2"/><Line X1="0" Y1="11" X2="20" Y2="11" Stroke="#0A0B18" StrokeThickness="1.2"/></Canvas></Viewbox></MenuItem.Icon></MenuItem>
                                                 <MenuItem x:Name="MenuItemLoopUac"       Header="Loop UAC"            Click="RequestElevationLoop_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Security_WarningCircled1.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
                                                 <Separator/>
@@ -1994,11 +2001,18 @@
                                       ColumnHeaderStyle="{StaticResource SColHeader}">
                                 <DataGrid.RowStyle>
                                     <Style TargetType="DataGridRow">
-                                        <Setter Property="Foreground" Value="{DynamicResource ContentTextBrush}"/>
+                                        <Setter Property="Foreground"      Value="{DynamicResource ContentTextBrush}"/>
+                                        <Setter Property="BorderThickness" Value="0"/>
+                                        <Setter Property="BorderBrush"     Value="Transparent"/>
                                         <Style.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter Property="Background" Value="{DynamicResource NavHoverBgBrush}"/>
+                                            </Trigger>
                                             <Trigger Property="IsSelected" Value="True">
-                                                <Setter Property="Background" Value="{DynamicResource RowSelBgBrush}"/>
-                                                <Setter Property="Foreground" Value="{DynamicResource RowSelTextBrush}"/>
+                                                <Setter Property="Background"      Value="{DynamicResource RowSelBgBrush}"/>
+                                                <Setter Property="Foreground"      Value="{DynamicResource RowSelTextBrush}"/>
+                                                <Setter Property="BorderBrush"     Value="{DynamicResource RowSelBorderBrush}"/>
+                                                <Setter Property="BorderThickness" Value="3,0,0,0"/>
                                             </Trigger>
                                         </Style.Triggers>
                                     </Style>

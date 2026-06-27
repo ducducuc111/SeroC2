@@ -55,7 +55,7 @@
                     <Button Height="28" Padding="10,0" Margin="0,0,4,0"
                             Style="{StaticResource SBtn}" FontSize="11" Click="BtnRefresh_Click">
                         <StackPanel Orientation="Horizontal">
-                            <dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Audit_ChangeHistory.svg'}" Width="13" Height="13" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                            <dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Refresh.svg'}" Width="13" Height="13" Margin="0,0,5,0" VerticalAlignment="Center"/>
                             <TextBlock Text="Refresh" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
@@ -67,7 +67,7 @@
         <Border DockPanel.Dock="Bottom" Height="28" Background="{DynamicResource TitleBgBrush}"
                 BorderBrush="{DynamicResource InputBorderBrush}" BorderThickness="0,1,0,0">
                             <Grid>
-<TextBlock x:Name="TxtStatus" Text="Capturing ? logs saved on client"
+<TextBlock x:Name="TxtStatus" Text="Starting..."
                        Foreground="{DynamicResource FieldLabelBrush}" FontSize="11" FontFamily="Consolas"
                        VerticalAlignment="Center" Margin="14,0"/>
             </Grid>
@@ -102,17 +102,17 @@
                         <ListBox.ContextMenu>
                             <ContextMenu>
                                 <MenuItem x:Name="MnuKlDownload"  Header="Download"  Click="BtnDownload_Click">
-                                    <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Audit_ChangeHistory.svg'}" Width="14" Height="14"/></MenuItem.Icon>
+                                    <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_FileAttachment.svg'}" Width="14" Height="14"/></MenuItem.Icon>
                                 </MenuItem>
                                 <MenuItem x:Name="MnuKlDelete"    Header="Delete"    Click="BtnDelete_Click">
-                                    <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Document.svg'}" Width="14" Height="14"/></MenuItem.Icon>
+                                    <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Trash.svg'}" Width="14" Height="14"/></MenuItem.Icon>
                                 </MenuItem>
                                 <Separator />
                                 <MenuItem x:Name="MnuKlCopyName"  Header="Copy Name" Click="ListFiles_CopyName_Click">
-                                    <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Document.svg'}" Width="14" Height="14"/></MenuItem.Icon>
+                                    <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Copy.svg'}" Width="14" Height="14"/></MenuItem.Icon>
                                 </MenuItem>
                                 <MenuItem x:Name="MnuKlRefresh"   Header="Refresh"   Click="BtnRefresh_Click">
-                                    <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Audit_ChangeHistory.svg'}" Width="14" Height="14"/></MenuItem.Icon>
+                                    <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Refresh.svg'}" Width="14" Height="14"/></MenuItem.Icon>
                                 </MenuItem>
                             </ContextMenu>
                         </ListBox.ContextMenu>

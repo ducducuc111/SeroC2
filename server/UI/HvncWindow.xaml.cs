@@ -91,22 +91,6 @@ public partial class HvncWindow : ThemedWindow
 
     private void ApplyLanguage() { this.Title = Lang.Get("FEAT_HVNC"); }
 
-    // ── Fullscreen ────────────────────────────────────────────────────────────
-
-    private void BtnFullscreen_Click(object s, RoutedEventArgs e)
-    {
-        if (WindowState == WindowState.Maximized)
-        {
-            WindowState = WindowState.Normal;
-            BtnFullscreen.Content = "⛶";
-        }
-        else
-        {
-            WindowState = WindowState.Maximized;
-            BtnFullscreen.Content = "❐";
-        }
-    }
-
     // ── Streaming state ───────────────────────────────────────────────────────
 
     private void SetStreamingState(bool streaming)

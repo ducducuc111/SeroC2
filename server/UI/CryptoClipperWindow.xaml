@@ -1,4 +1,4 @@
-<dx:ThemedWindow x:Class="SeroServer.UI.CryptoClipperWindow"
+﻿<dx:ThemedWindow x:Class="SeroServer.UI.CryptoClipperWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
@@ -21,7 +21,7 @@
             <Setter Property="VerticalContentAlignment" Value="Center"/>
         </Style>
         <Style x:Key="CoinLabel" TargetType="TextBlock">
-            <Setter Property="Foreground"  Value="#a6e3a1"/>
+            <Setter Property="Foreground"  Value="{DynamicResource ContentTextBrush}"/>
             <Setter Property="FontSize"    Value="10"/>
             <Setter Property="FontWeight"  Value="SemiBold"/>
             <Setter Property="FontFamily"  Value="Consolas"/>
@@ -36,7 +36,7 @@
             <Border DockPanel.Dock="Top" Height="40" Background="{DynamicResource TitleBgBrush}" BorderBrush="{DynamicResource TitleBorderBrush}" BorderThickness="0,0,0,1">
                 <Grid Margin="14,0">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock x:Name="TxtTitle" Text="" FontSize="11" Foreground="{DynamicResource FieldLabelBrush}" FontFamily="Consolas"/>
+                        <TextBlock x:Name="TxtTitle" Text="" FontSize="11" Foreground="{DynamicResource TitleTextBrush}" FontFamily="Consolas"/>
                         <Border x:Name="BadgeActive" Margin="10,0,0,0" CornerRadius="3"
                                 Background="#0A1E10" BorderBrush="#1A5E28" BorderThickness="1"
                                 Padding="6,2" Visibility="Collapsed" VerticalAlignment="Center">
@@ -89,7 +89,7 @@
                     <Border Background="{DynamicResource TitleBgBrush}" CornerRadius="6" Padding="12,10" Margin="0,0,0,10"
                             BorderBrush="{DynamicResource SectionBorderBrush}" BorderThickness="1">
                         <StackPanel>
-                            <TextBlock Text="REPLACEMENT ADDRESSES" Foreground="{DynamicResource FieldLabelBrush}" FontSize="9"
+                            <TextBlock Text="REPLACEMENT ADDRESSES" Foreground="{DynamicResource TitleTextBrush}" FontSize="9"
                                        FontWeight="SemiBold" FontFamily="Segoe UI Variable Text, Segoe UI" Margin="0,0,0,10"/>
 
                             <Grid Margin="0,0,0,6">
@@ -154,23 +154,38 @@
                             BorderBrush="{DynamicResource SectionBorderBrush}" BorderThickness="1">
                         <StackPanel>
                             <Grid Margin="0,0,0,8">
-                                <TextBlock Text="DETECTION LOG" Foreground="{DynamicResource FieldLabelBrush}" FontSize="9"
+                                <TextBlock Text="DETECTION LOG" Foreground="{DynamicResource TitleTextBrush}" FontSize="9"
                                            FontWeight="SemiBold" FontFamily="Segoe UI Variable Text, Segoe UI"/>
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                    <TextBlock x:Name="TxtCount" Text="0 replacements" Foreground="#a6e3a1"
+                                    <TextBlock x:Name="TxtCount" Text="0 replacements" Foreground="{DynamicResource AccentBrush}"
                                                FontSize="10" FontFamily="Consolas" VerticalAlignment="Center" Margin="0,0,10,0"/>
                                     <Button Content="Clear log" Width="64" Height="22"
                                             Style="{StaticResource SBtn}" FontSize="9" Click="BtnClearLog_Click"/>
                                 </StackPanel>
                             </Grid>
                             <Border Background="{DynamicResource InputBgBrush}" CornerRadius="4" Height="120">
-                                <ScrollViewer x:Name="LogScroll" VerticalScrollBarVisibility="Auto">
+                                <ScrollViewer x:Name="LogScroll" VerticalScrollBarVisibility="Auto" Background="Transparent">
                                     <TextBox x:Name="TxtLog"
                                              Background="Transparent" Foreground="{DynamicResource ContentTextBrush}"
                                              FontFamily="Consolas" FontSize="10"
                                              BorderThickness="0" Padding="8,6"
                                              IsReadOnly="True" TextWrapping="Wrap"
-                                             AcceptsReturn="True"/>
+                                             AcceptsReturn="True">
+                                        <TextBox.Style>
+                                            <Style TargetType="TextBox">
+                                                <Setter Property="Template">
+                                                    <Setter.Value>
+                                                        <ControlTemplate TargetType="TextBox">
+                                                            <ScrollViewer x:Name="PART_ContentHost" Focusable="False"
+                                                                          HorizontalScrollBarVisibility="Disabled"
+                                                                          VerticalScrollBarVisibility="Disabled"
+                                                                          Background="Transparent"/>
+                                                        </ControlTemplate>
+                                                    </Setter.Value>
+                                                </Setter>
+                                            </Style>
+                                        </TextBox.Style>
+                                    </TextBox>
                                 </ScrollViewer>
                             </Border>
                         </StackPanel>

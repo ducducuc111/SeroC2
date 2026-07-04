@@ -118,9 +118,9 @@ namespace SeroServer.UI
             },
 
             // ── DataGrid headers — Online grid ────────────────────────────────
-            ["COL_USER"]     = new() { ["en"]="USER",    ["fr"]="UTIL",     ["es"]="USUARIO", ["de"]="BENUTZER", ["pt"]="USUÁRIO",  ["it"]="UTENTE",   ["ru"]="ПОЛЬЗ",    ["zh"]="用户",    ["ar"]="المستخدم", ["tr"]="KULLANICI" },
-            ["COL_IP"]       = new() { ["en"]="IP",      ["fr"]="IP",       ["es"]="IP",      ["de"]="IP",       ["pt"]="IP",       ["it"]="IP",       ["ru"]="IP",       ["zh"]="IP",     ["ar"]="IP",       ["tr"]="IP" },
-            ["COL_PRIV"]     = new() { ["en"]="PRIV",    ["fr"]="PRIV",     ["es"]="PRIV",    ["de"]="PRIV",     ["pt"]="PRIV",     ["it"]="PRIV",     ["ru"]="ПРИВ",     ["zh"]="权限",   ["ar"]="صلاحية",   ["tr"]="YETKİ" },
+            ["COL_USER"]     = new() { ["en"]="USER",       ["fr"]="UTILISATEUR", ["es"]="USUARIO",    ["de"]="BENUTZER",  ["pt"]="USUÁRIO",   ["it"]="UTENTE",     ["ru"]="ПОЛЬЗОВАТЕЛЬ", ["zh"]="用户",    ["ar"]="المستخدم", ["tr"]="KULLANICI" },
+            ["COL_IP"]       = new() { ["en"]="IP",         ["fr"]="IP",          ["es"]="IP",         ["de"]="IP",        ["pt"]="IP",        ["it"]="IP",         ["ru"]="IP",           ["zh"]="IP",     ["ar"]="IP",       ["tr"]="IP" },
+            ["COL_PRIV"]     = new() { ["en"]="PRIVILEGE",  ["fr"]="PRIVILÈGE",   ["es"]="PRIVILEGIO", ["de"]="PRIVILEG",  ["pt"]="PRIVILÉGIO",["it"]="PRIVILEGIO", ["ru"]="ПРИВИЛЕГИЯ",   ["zh"]="权限",   ["ar"]="صلاحية",   ["tr"]="YETKİ" },
             ["COL_COUNTRY"]  = new() { ["en"]="COUNTRY", ["fr"]="PAYS",     ["es"]="PAÍS",    ["de"]="LAND",     ["pt"]="PAÍS",     ["it"]="PAESE",    ["ru"]="СТРАНА",   ["zh"]="国家",   ["ar"]="الدولة",   ["tr"]="ÜLKE" },
             ["COL_MACHINE"]  = new() { ["en"]="MACHINE", ["fr"]="MACHINE",  ["es"]="MÁQUINA", ["de"]="RECHNER",  ["pt"]="MÁQUINA",  ["it"]="COMPUTER", ["ru"]="ПК",       ["zh"]="主机",   ["ar"]="الجهاز",   ["tr"]="MAKİNE" },
             ["COL_OS"]       = new() { ["en"]="OS",      ["fr"]="OS",       ["es"]="OS",      ["de"]="OS",       ["pt"]="OS",       ["it"]="OS",       ["ru"]="ОС",       ["zh"]="系统",   ["ar"]="النظام",   ["tr"]="İS" },
@@ -132,6 +132,11 @@ namespace SeroServer.UI
             ["COL_RAM"]      = new() { ["en"]="RAM",     ["fr"]="RAM",      ["es"]="RAM",     ["de"]="RAM",      ["pt"]="RAM",      ["it"]="RAM",      ["ru"]="ОЗУ",      ["zh"]="内存",   ["ar"]="الذاكرة",  ["tr"]="RAM" },
             ["COL_CAM"]      = new() { ["en"]="CAM",     ["fr"]="CAM",      ["es"]="CÁM",     ["de"]="KAM",      ["pt"]="CÂM",      ["it"]="CAM",      ["ru"]="КАМ",      ["zh"]="摄像头", ["ar"]="كاميرا",   ["tr"]="KAM" },
             ["COL_WINDOW"]   = new() { ["en"]="WINDOW",  ["fr"]="FENÊTRE",  ["es"]="VENTANA", ["de"]="FENSTER",  ["pt"]="JANELA",   ["it"]="FINESTRA", ["ru"]="ОКНО",     ["zh"]="窗口",   ["ar"]="النافذة",  ["tr"]="PENCERE" },
+            ["COL_STATUS"]   = new() { ["en"]="STATUS",  ["fr"]="STATUT",   ["es"]="ESTADO",  ["de"]="STATUS",   ["pt"]="ESTADO",   ["it"]="STATO",    ["ru"]="СТАТУС",   ["zh"]="状态",   ["ar"]="الحالة",   ["tr"]="DURUM" },
+            ["COL_LOAD"]     = new() { ["en"]="LOAD",    ["fr"]="CHARGE",   ["es"]="CARGA",   ["de"]="LAST",     ["pt"]="CARGA",    ["it"]="CARICO",   ["ru"]="НАГР.",    ["zh"]="负载",   ["ar"]="الحمل",    ["tr"]="YÜK" },
+            ["COL_PING"]     = new() { ["en"]="PING",    ["fr"]="PING",     ["es"]="PING",    ["de"]="PING",     ["pt"]="PING",     ["it"]="PING",     ["ru"]="ПИНГ",     ["zh"]="延迟",   ["ar"]="بينغ",     ["tr"]="PING" },
+            ["COL_TAG"]      = new() { ["en"]="TAG",     ["fr"]="TAG",      ["es"]="ETIQ.",   ["de"]="TAG",      ["pt"]="TAG",      ["it"]="TAG",      ["ru"]="МЕТКА",    ["zh"]="标签",   ["ar"]="وسم",      ["tr"]="ETİKET" },
+            ["COL_ID"]       = new() { ["en"]="ID",      ["fr"]="ID",       ["es"]="ID",      ["de"]="ID",       ["pt"]="ID",       ["it"]="ID",       ["ru"]="ИД",       ["zh"]="编号",   ["ar"]="المعرف",   ["tr"]="KİMLİK" },
 
             // ── DataGrid headers — All Clients grid ───────────────────────────
             ["COL_FIRST_SEEN"]= new() { ["en"]="FIRST SEEN", ["fr"]="1ÈRE VUE", ["es"]="1ª VEZ",  ["de"]="ERSTMALS",  ["pt"]="1ª VEZ",  ["it"]="1° VISTO", ["ru"]="1-Й РАЗ",  ["zh"]="首次",   ["ar"]="أول ظهور", ["tr"]="İLK GÖRÜŞ" },
@@ -365,6 +370,7 @@ namespace SeroServer.UI
             ["ACT_CLOSE"]         = new() { ["en"]="Close",          ["fr"]="Fermer",            ["es"]="Cerrar",            ["de"]="Schließen",         ["pt"]="Fechar",            ["it"]="Chiudi",            ["ru"]="Закрыть",           ["zh"]="关闭",    ["ar"]="إغلاق",          ["tr"]="Kapat" },
             ["ACT_KILL_SHORT"]    = new() { ["en"]="Kill",           ["fr"]="Tuer",              ["es"]="Matar",             ["de"]="Beenden",           ["pt"]="Matar",             ["it"]="Termina",           ["ru"]="Убить",             ["zh"]="终止",    ["ar"]="إنهاء",          ["tr"]="Kes" },
             ["ACT_START"]         = new() { ["en"]="Start",          ["fr"]="Démarrer",          ["es"]="Iniciar",           ["de"]="Starten",           ["pt"]="Iniciar",           ["it"]="Avvia",             ["ru"]="Запустить",         ["zh"]="启动",    ["ar"]="بدء",            ["tr"]="Başlat" },
+            ["ACT_LAUNCH"]        = new() { ["en"]="Launch",         ["fr"]="Lancer",            ["es"]="Ejecutar",          ["de"]="Starten",           ["pt"]="Lançar",            ["it"]="Avvia",             ["ru"]="Запустить",         ["zh"]="启动",    ["ar"]="تشغيل",          ["tr"]="Başlat" },
             ["ACT_STOP"]          = new() { ["en"]="Stop",           ["fr"]="Arrêter",           ["es"]="Detener",           ["de"]="Stoppen",           ["pt"]="Parar",             ["it"]="Ferma",             ["ru"]="Остановить",        ["zh"]="停止",    ["ar"]="إيقاف",          ["tr"]="Durdur" },
             ["ACT_RESTART"]       = new() { ["en"]="Restart",        ["fr"]="Redémarrer",        ["es"]="Reiniciar",         ["de"]="Neu starten",       ["pt"]="Reiniciar",         ["it"]="Riavvia",           ["ru"]="Перезапустить",     ["zh"]="重启",    ["ar"]="إعادة تشغيل",   ["tr"]="Yeniden Başlat" },
             ["ACT_DISABLE"]       = new() { ["en"]="Disable",        ["fr"]="Désactiver",        ["es"]="Deshabilitar",      ["de"]="Deaktivieren",      ["pt"]="Desativar",         ["it"]="Disabilita",        ["ru"]="Отключить",         ["zh"]="禁用",    ["ar"]="تعطيل",          ["tr"]="Devre Dışı Bırak" },
@@ -399,6 +405,17 @@ namespace SeroServer.UI
             ["ACT_SPEAK"]         = new() { ["en"]="Speak",           ["fr"]="Parler",                ["es"]="Hablar",                ["de"]="Sprechen",          ["pt"]="Falar",             ["it"]="Parla",                 ["ru"]="Говорить",          ["zh"]="朗读",    ["ar"]="تحدث",           ["tr"]="Konuş" },
             ["ACT_OPEN"]          = new() { ["en"]="Open",            ["fr"]="Ouvrir",                ["es"]="Abrir",                 ["de"]="Öffnen",            ["pt"]="Abrir",             ["it"]="Apri",                  ["ru"]="Открыть",           ["zh"]="打开",    ["ar"]="فتح",            ["tr"]="Aç" },
 
+            // ── Filter / grid labels ─────────────────────────────────────────────
+            ["FILTER_ADMIN_ONLY"]        = new() { ["en"]="Admin Only",         ["fr"]="Admin uniquement",  ["es"]="Solo admin",        ["de"]="Nur Admin",         ["pt"]="Somente admin",     ["it"]="Solo admin",        ["ru"]="Только админ",      ["zh"]="仅管理员", ["ar"]="المسؤول فقط",   ["tr"]="Yalnızca Admin" },
+
+            // ── HVNC custom path dialog ──────────────────────────────────────────
+            ["HVNC_CUSTOM_PATH_TITLE"]   = new() { ["en"]="Custom path",        ["fr"]="Chemin personnalisé",["es"]="Ruta personalizada",["de"]="Benutzerdefinierter Pfad",["pt"]="Caminho personalizado",["it"]="Percorso personalizzato",["ru"]="Свой путь",   ["zh"]="自定义路径",["ar"]="مسار مخصص",     ["tr"]="Özel yol" },
+            ["HVNC_CUSTOM_PATH_HINT"]    = new() { ["en"]="Path on the client machine (env vars expanded, e.g. %APPDATA%\\app.exe)", ["fr"]="Chemin sur la machine cliente (variables d'env. développées, ex. %APPDATA%\\app.exe)", ["es"]="Ruta en la máquina cliente (variables de entorno expandidas, ej. %APPDATA%\\app.exe)", ["de"]="Pfad auf dem Client-Rechner (Umgebungsvariablen werden erweitert, z.B. %APPDATA%\\app.exe)", ["pt"]="Caminho na máquina cliente (variáveis de ambiente expandidas, ex. %APPDATA%\\app.exe)", ["it"]="Percorso sul computer client (variabili d'ambiente espanse, es. %APPDATA%\\app.exe)", ["ru"]="Путь на клиентском ПК (переменные среды раскрываются, напр. %APPDATA%\\app.exe)", ["zh"]="客户端机器路径（环境变量已展开，例如 %APPDATA%\\app.exe）", ["ar"]="المسار على جهاز العميل (متغيرات البيئة ممتدة، مثال: %APPDATA%\\app.exe)", ["tr"]="İstemci makinesindeki yol (ortam değişkenleri genişletilir, ör. %APPDATA%\\app.exe)" },
+
+            // ── Process Manager column headers ────────────────────────────────────
+            ["PM_COL_CPU"]  = new() { ["en"]="CPU",    ["fr"]="CPU",      ["es"]="CPU",      ["de"]="CPU",      ["pt"]="CPU",      ["it"]="CPU",      ["ru"]="ЦПУ",      ["zh"]="CPU",  ["ar"]="المعالج",  ["tr"]="CPU" },
+            ["PM_COL_MEM"]  = new() { ["en"]="MEMORY", ["fr"]="MÉMOIRE",  ["es"]="MEMORIA",  ["de"]="SPEICHER", ["pt"]="MEMÓRIA",  ["it"]="MEMORIA",  ["ru"]="ПАМЯТЬ",   ["zh"]="内存", ["ar"]="الذاكرة",  ["tr"]="BELLEK" },
+
             // ── Feature window process manager column headers ─────────────────────
             ["WIN_COL_NAME"]    = new() { ["en"]="NAME",    ["fr"]="NOM",     ["es"]="NOMBRE",   ["de"]="NAME",    ["pt"]="NOME",    ["it"]="NOME",    ["ru"]="ИМЯ",     ["zh"]="名称",  ["ar"]="الاسم",    ["tr"]="AD" },
             ["WIN_COL_TITLE"]   = new() { ["en"]="TITLE",   ["fr"]="TITRE",   ["es"]="TÍTULO",   ["de"]="TITEL",   ["pt"]="TÍTULO",  ["it"]="TITOLO",  ["ru"]="ЗАГОЛОВОК",["zh"]="标题",  ["ar"]="العنوان",  ["tr"]="BAŞLIK" },
@@ -409,6 +426,30 @@ namespace SeroServer.UI
             ["WIN_COL_TYPE"]    = new() { ["en"]="TYPE",    ["fr"]="TYPE",    ["es"]="TIPO",     ["de"]="TYP",     ["pt"]="TIPO",    ["it"]="TIPO",    ["ru"]="ТИП",     ["zh"]="类型",  ["ar"]="النوع",    ["tr"]="TÜR" },
             ["WIN_COL_NETWORK"] = new() { ["en"]="NETWORK", ["fr"]="RÉSEAU",  ["es"]="RED",      ["de"]="NETZWERK",["pt"]="REDE",    ["it"]="RETE",    ["ru"]="СЕТЬ",    ["zh"]="网络",  ["ar"]="الشبكة",   ["tr"]="AĞ" },
             ["WIN_COL_PUBLISHER"]= new() { ["en"]="PUBLISHER",["fr"]="ÉDITEUR",["es"]="EDITOR",  ["de"]="HERAUSGEBER",["pt"]="EDITOR",["it"]="EDITORE", ["ru"]="ИЗДАТЕЛЬ",["zh"]="发行商",["ar"]="الناشر",   ["tr"]="YAYINCI" },
+
+            // ── AutoTask panel buttons ───────────────────────────────────────
+            ["AT_ADD_FILE"]  = new() { ["en"]="ADD FILE",  ["fr"]="AJOUTER",    ["es"]="AGREGAR",    ["de"]="HINZUFÜG.", ["pt"]="ADICIONAR",   ["it"]="AGGIUNGI",   ["ru"]="ДОБАВИТЬ",  ["zh"]="添加文件", ["ar"]="إضافة ملف",  ["tr"]="DOSYA EKL." },
+            ["AT_EXCL_C"]    = new() { ["en"]="EXCL C:",   ["fr"]="EXCL C:",    ["es"]="EXCL C:",    ["de"]="EXCL C:",   ["pt"]="EXCL C:",     ["it"]="EXCL C:",    ["ru"]="EXCL C:",   ["zh"]="排除C:", ["ar"]="استثناء C:", ["tr"]="EXCL C:" },
+            ["AT_DIS_UAC"]   = new() { ["en"]="DIS UAC",   ["fr"]="DÉS. UAC",  ["es"]="DES. UAC",   ["de"]="UAC AUS",   ["pt"]="DES. UAC",    ["it"]="DIS. UAC",   ["ru"]="ОТКЛ. UAC", ["zh"]="禁用UAC", ["ar"]="تعطيل UAC", ["tr"]="UAC KAP." },
+            ["AT_BLK_AV"]    = new() { ["en"]="BLK AV",    ["fr"]="BLQ. AV",   ["es"]="BLQ. AV",    ["de"]="AV SPERR",  ["pt"]="BLQ. AV",     ["it"]="BLK AV",     ["ru"]="БЛОК. AV",  ["zh"]="封锁AV", ["ar"]="حظر مضاد",  ["tr"]="AV ENGEL" },
+            ["AT_BLK_RST"]   = new() { ["en"]="BLK RST",   ["fr"]="BLQ. RÉI.", ["es"]="BLQ. RST",   ["de"]="RST SPERR", ["pt"]="BLQ. RST",    ["it"]="BLK RST",    ["ru"]="БЛОК. СБР", ["zh"]="封锁重置", ["ar"]="حظر إعادة", ["tr"]="RST ENGEL" },
+            ["AT_BOTKILL"]   = new() { ["en"]="BOTKILL",   ["fr"]="BOTKILL",   ["es"]="BOTKILL",    ["de"]="BOTKILL",   ["pt"]="BOTKILL",     ["it"]="BOTKILL",    ["ru"]="BOTKILL",   ["zh"]="杀Bot",  ["ar"]="إنهاء البوت",["tr"]="BOTKILL" },
+            ["AT_CUSTOM"]    = new() { ["en"]="CUSTOM",    ["fr"]="PERSO.",     ["es"]="PERS.",      ["de"]="EIGENE",    ["pt"]="PERSON.",     ["it"]="CUSTOM",     ["ru"]="СВОЙ",      ["zh"]="自定义", ["ar"]="مخصص",      ["tr"]="ÖZEL" },
+            ["AT_REMOVE"]    = new() { ["en"]="REMOVE",    ["fr"]="SUPPR.",     ["es"]="ELIMINAR",   ["de"]="ENTFERN.",  ["pt"]="REMOVER",     ["it"]="RIMUOVI",    ["ru"]="УДАЛИТЬ",   ["zh"]="删除",   ["ar"]="إزالة",     ["tr"]="SİL" },
+            ["AT_EXEC_HINT"] = new() { ["en"]="Tasks execute once per HWID", ["fr"]="Tâches exécutées une fois par HWID", ["es"]="Tareas se ejecutan una vez por HWID", ["de"]="Aufgaben werden einmalig pro HWID ausgeführt", ["pt"]="Tarefas executadas uma vez por HWID", ["it"]="Attività eseguite una volta per HWID", ["ru"]="Задачи выполняются один раз на HWID", ["zh"]="每个HWID只执行一次", ["ar"]="تُنفَّذ المهام مرة واحدة لكل HWID", ["tr"]="Görevler HWID başına bir kez çalışır" },
+
+            // ── AutoTask DataGrid column headers ─────────────────────────────
+            ["AT_COL_NAME"]  = new() { ["en"]="NAME",       ["fr"]="NOM",         ["es"]="NOMBRE",      ["de"]="NAME",        ["pt"]="NOME",        ["it"]="NOME",        ["ru"]="ИМЯ",          ["zh"]="名称",   ["ar"]="الاسم",      ["tr"]="AD" },
+            ["AT_COL_TYPE"]  = new() { ["en"]="TYPE",       ["fr"]="TYPE",        ["es"]="TIPO",        ["de"]="TYP",         ["pt"]="TIPO",        ["it"]="TIPO",        ["ru"]="ТИП",          ["zh"]="类型",   ["ar"]="النوع",      ["tr"]="TÜR" },
+            ["AT_COL_SIZE"]  = new() { ["en"]="SIZE",       ["fr"]="TAILLE",      ["es"]="TAMAÑO",      ["de"]="GRÖßE",       ["pt"]="TAMANHO",     ["it"]="DIMENSIONE",  ["ru"]="РАЗМЕР",       ["zh"]="大小",   ["ar"]="الحجم",      ["tr"]="BOYUT" },
+            ["AT_COL_EXEC"]  = new() { ["en"]="EXECUTIONS", ["fr"]="EXÉCUTIONS",  ["es"]="EJECUCIONES", ["de"]="AUSFÜHRUNGEN",["pt"]="EXECUÇÕES",   ["it"]="ESECUZIONI",  ["ru"]="ВЫПОЛНЕНИЙ",   ["zh"]="执行次数",["ar"]="عدد التنفيذ", ["tr"]="ÇALIŞMALAR" },
+            ["AT_COL_ADDED"] = new() { ["en"]="ADDED",      ["fr"]="AJOUTÉ",      ["es"]="AÑADIDO",     ["de"]="HINZUGEFÜGT", ["pt"]="ADICIONADO",  ["it"]="AGGIUNTO",    ["ru"]="ДОБАВЛЕНО",    ["zh"]="添加时间",["ar"]="تاريخ الإضافة",["tr"]="EKLENDİ" },
+
+            // ── Custom AutoTask dialog ────────────────────────────────────────
+            ["AT_DLG_TASK_NAME"] = new() { ["en"]="TASK NAME",              ["fr"]="NOM DE TÂCHE",         ["es"]="NOMBRE DE TAREA",      ["de"]="AUFGABENNAME",          ["pt"]="NOME DA TAREFA",      ["it"]="NOME ATTIVITÀ",       ["ru"]="ИМЯ ЗАДАЧИ",          ["zh"]="任务名称",    ["ar"]="اسم المهمة",     ["tr"]="GÖREV ADI" },
+            ["AT_DLG_COMMAND"]   = new() { ["en"]="POWERSHELL / CMD COMMAND",["fr"]="COMMANDE POWERSHELL / CMD",["es"]="COMANDO POWERSHELL / CMD",["de"]="POWERSHELL / CMD-BEFEHL",["pt"]="COMANDO POWERSHELL / CMD",["it"]="COMANDO POWERSHELL / CMD",["ru"]="КОМАНДА POWERSHELL / CMD",["zh"]="PowerShell/CMD命令",["ar"]="أمر PowerShell / CMD",["tr"]="POWERSHELL / CMD KOMUTU" },
+            ["AT_DLG_ADD"]       = new() { ["en"]="ADD",    ["fr"]="AJOUTER",  ["es"]="AGREGAR",  ["de"]="HINZUF.",  ["pt"]="ADICIONAR", ["it"]="AGGIUNGI", ["ru"]="ДОБАВИТЬ", ["zh"]="添加",   ["ar"]="أضف",    ["tr"]="EKLE" },
+            ["BTN_CANCEL"]       = new() { ["en"]="CANCEL", ["fr"]="ANNULER",  ["es"]="CANCELAR", ["de"]="ABBRUCH",  ["pt"]="CANCELAR",  ["it"]="ANNULLA",  ["ru"]="ОТМЕНА",   ["zh"]="取消",   ["ar"]="إلغاء",  ["tr"]="İPTAL" },
 
             // ── Empty state ───────────────────────────────────────────────────
             ["NO_RECORDS"] = new()

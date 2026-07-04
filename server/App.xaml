@@ -48,9 +48,10 @@
         <!-- DataGrid alternating row — overridden per theme by ApplyTheme() -->
         <SolidColorBrush x:Key="AlternatingRowBgBrush" Color="#07101428"/>
         <!-- DataGrid row selection — distinct from nav/sidebar selection; overridden by ApplyTheme() -->
-        <SolidColorBrush x:Key="RowSelBgBrush"   Color="#2B4A90"/>
-        <SolidColorBrush x:Key="RowSelTextBrush" Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="RowSelBgBrush"    Color="#554A85F5"/>
+        <SolidColorBrush x:Key="RowSelTextBrush"  Color="#FFFFFF"/>
         <SolidColorBrush x:Key="RowSelBorderBrush" Color="#4A85F5"/>
+        <SolidColorBrush x:Key="RowHoverBgBrush"  Color="#1A4A85F5"/>
         <!-- Navigation hover/selection — shared with feature window DataGrid rows -->
         <SolidColorBrush x:Key="NavHoverBgBrush"      Color="#111830"/>
         <SolidColorBrush x:Key="NavSelBgBrush"        Color="#0E1A3A"/>
@@ -226,45 +227,6 @@
             <Setter Property="FontSize"   Value="12" />
             <Setter Property="Margin"     Value="0,0,0,6" />
             <Setter Property="Cursor"     Value="Hand" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="CheckBox">
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <Border x:Name="box" Width="16" Height="16"
-                                    Background="{DynamicResource InputBgBrush}"
-                                    BorderBrush="{DynamicResource InputBorderBrush}"
-                                    BorderThickness="1.5" CornerRadius="4"
-                                    VerticalAlignment="Center" SnapsToDevicePixels="True">
-                                <Path x:Name="chk" Data="M2,7 L5,10 L12,3"
-                                      Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.8"
-                                      StrokeLineJoin="Round"
-                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                                      Visibility="Collapsed"
-                                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            </Border>
-                            <ContentPresenter Margin="8,0,0,0" VerticalAlignment="Center"
-                                              RecognizesAccessKey="True"
-                                              TextBlock.Foreground="{TemplateBinding Foreground}"/>
-                        </StackPanel>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="chk" Property="Visibility" Value="Visible"/>
-                                <!-- Stroke switches to NavSelTextBrush (white) so checkmark
-                                     stays visible even when box bg = AccentBrush (light themes) -->
-                                <Setter TargetName="chk" Property="Stroke"     Value="{DynamicResource NavSelTextBrush}"/>
-                                <Setter TargetName="box" Property="Background"  Value="{DynamicResource AccentBrush}"/>
-                                <Setter TargetName="box" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
-                            </Trigger>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="box" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
-                            </Trigger>
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter Property="Opacity" Value="0.38"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
         </Style>
 
         <!-- ── Settings CheckBox ──────────────────────────────── -->
@@ -273,43 +235,6 @@
             <Setter Property="FontSize"   Value="12" />
             <Setter Property="Margin"     Value="0,0,0,8" />
             <Setter Property="Cursor"     Value="Hand" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="CheckBox">
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <Border x:Name="box" Width="18" Height="18"
-                                    Background="{DynamicResource InputBgBrush}"
-                                    BorderBrush="{DynamicResource InputBorderBrush}"
-                                    BorderThickness="2" CornerRadius="4"
-                                    VerticalAlignment="Center" SnapsToDevicePixels="True">
-                                <Path x:Name="chk" Data="M3,8.5 L7,12.5 L15,4.5"
-                                      Stroke="{DynamicResource AccentBrush}" StrokeThickness="2.5"
-                                      StrokeLineJoin="Round"
-                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                                      Visibility="Collapsed"
-                                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            </Border>
-                            <ContentPresenter Margin="8,0,0,0" VerticalAlignment="Center"
-                                              RecognizesAccessKey="True"
-                                              TextBlock.Foreground="{TemplateBinding Foreground}"/>
-                        </StackPanel>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="chk" Property="Visibility" Value="Visible"/>
-                                <Setter TargetName="chk" Property="Stroke"     Value="{DynamicResource NavSelTextBrush}"/>
-                                <Setter TargetName="box" Property="Background"  Value="{DynamicResource AccentBrush}"/>
-                                <Setter TargetName="box" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
-                            </Trigger>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="box" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
-                            </Trigger>
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter Property="Opacity" Value="0.38"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
         </Style>
 
         <!-- ── Section label ──────────────────────────────────── -->
@@ -488,13 +413,12 @@
                                     <Thumb MinHeight="20">
                                         <Thumb.Template>
                                             <ControlTemplate TargetType="Thumb">
-                                                <Border x:Name="tb" Background="{DynamicResource InputBorderBrush}" CornerRadius="3" Margin="1,0" Opacity="0.7"/>
+                                                <Border x:Name="tb" Background="{DynamicResource AccentBrush}" CornerRadius="3" Margin="1,0" Opacity="0.55"/>
                                                 <ControlTemplate.Triggers>
                                                     <Trigger Property="IsMouseOver" Value="True">
-                                                        <Setter TargetName="tb" Property="Opacity" Value="1.0"/>
+                                                        <Setter TargetName="tb" Property="Opacity" Value="0.8"/>
                                                     </Trigger>
                                                     <Trigger Property="IsDragging" Value="True">
-                                                        <Setter TargetName="tb" Property="Background" Value="{DynamicResource AccentBrush}"/>
                                                         <Setter TargetName="tb" Property="Opacity" Value="1.0"/>
                                                     </Trigger>
                                                 </ControlTemplate.Triggers>
@@ -622,16 +546,16 @@
                             <Border x:Name="bd" Background="Transparent" CornerRadius="5" Margin="1,1">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="28"/>
+                                        <ColumnDefinition Width="30"/>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="16"/>
                                     </Grid.ColumnDefinitions>
-                                    <Rectangle Grid.Column="0" Fill="{DynamicResource SectionBgBrush}"/>
+                                    <Rectangle Grid.Column="0" Fill="Transparent"/>
                                     <Rectangle Grid.Column="0" HorizontalAlignment="Right" Width="1"
                                                Fill="{DynamicResource InputBorderBrush}" VerticalAlignment="Stretch"/>
                                     <ContentPresenter Grid.Column="0" ContentSource="Icon"
                                                       HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                      Margin="0,6,0,6"/>
+                                                      Margin="0,5,0,5"/>
                                     <ContentPresenter Grid.Column="1" ContentSource="Header"
                                                       Margin="4,7,4,7" VerticalAlignment="Center"/>
                                     <TextBlock x:Name="Arrow" Grid.Column="2" Text="›" FontSize="13"
@@ -683,6 +607,7 @@
         </Style>
 
         <!-- ── DataGrid row hover + selection ──────────────── -->
+        <!-- BorderThickness stays 0 always — accent bar lives in DataGridRowHeader (no layout shift) -->
         <Style TargetType="DataGridRow">
             <Setter Property="Background"      Value="Transparent"/>
             <Setter Property="BorderBrush"     Value="Transparent"/>
@@ -691,51 +616,77 @@
             <Setter Property="Foreground"      Value="{DynamicResource ContentTextBrush}"/>
             <Style.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="{DynamicResource NavHoverBgBrush}"/>
+                    <Setter Property="Background" Value="{DynamicResource RowHoverBgBrush}"/>
                 </Trigger>
                 <Trigger Property="IsSelected" Value="True">
-                    <Setter Property="Background"      Value="{DynamicResource RowSelBgBrush}"/>
-                    <Setter Property="Foreground"      Value="{DynamicResource RowSelTextBrush}"/>
-                    <Setter Property="BorderBrush"     Value="{DynamicResource RowSelBorderBrush}"/>
-                    <Setter Property="BorderThickness" Value="4,0,0,0"/>
+                    <Setter Property="Background" Value="{DynamicResource RowSelBgBrush}"/>
+                    <Setter Property="Foreground" Value="{DynamicResource RowSelTextBrush}"/>
                 </Trigger>
                 <MultiTrigger>
                     <MultiTrigger.Conditions>
                         <Condition Property="IsSelected"  Value="True"/>
                         <Condition Property="IsMouseOver" Value="True"/>
                     </MultiTrigger.Conditions>
-                    <Setter Property="Background"      Value="{DynamicResource RowSelBgBrush}"/>
-                    <Setter Property="Foreground"      Value="{DynamicResource RowSelTextBrush}"/>
-                    <Setter Property="BorderBrush"     Value="{DynamicResource RowSelBorderBrush}"/>
-                    <Setter Property="BorderThickness" Value="4,0,0,0"/>
+                    <Setter Property="Background" Value="{DynamicResource RowSelBgBrush}"/>
+                    <Setter Property="Foreground" Value="{DynamicResource RowSelTextBrush}"/>
                 </MultiTrigger>
             </Style.Triggers>
         </Style>
 
-        <Style TargetType="DataGridCell">
+        <!-- ── DataGridRowHeader: 3-px left accent bar, no layout impact ── -->
+        <Style TargetType="DataGridRowHeader">
+            <Setter Property="OverridesDefaultStyle" Value="True"/>
+            <Setter Property="Width"   Value="3"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="DataGridRowHeader">
+                        <Border x:Name="Bar"
+                                Background="{DynamicResource AccentBrush}"
+                                Opacity="0"/>
+                        <ControlTemplate.Triggers>
+                            <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=DataGridRow}}" Value="True">
+                                <Setter TargetName="Bar" Property="Opacity" Value="0.35"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=DataGridRow}}" Value="True">
+                                <Setter TargetName="Bar" Property="Opacity" Value="1"/>
+                            </DataTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SDGCell" TargetType="DataGridCell">
             <Setter Property="OverridesDefaultStyle" Value="True"/>
             <Setter Property="BorderThickness"  Value="0"/>
             <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="DataGridCell">
-                        <Border Background="{TemplateBinding Background}"
-                                BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}"
+                        <Border x:Name="CellBd"
+                                Background="Transparent"
+                                BorderThickness="0"
                                 Padding="10,4">
                             <ContentPresenter VerticalAlignment="Center"/>
                         </Border>
+                        <ControlTemplate.Triggers>
+                            <!-- Hover: uniform across all columns via parent row's IsMouseOver -->
+                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow}, Path=IsMouseOver}" Value="True">
+                                <Setter TargetName="CellBd" Property="Background" Value="{DynamicResource RowHoverBgBrush}"/>
+                            </DataTrigger>
+                            <!-- Selection overrides hover; bind to row since SelectionUnit=FullRow keeps cell.IsSelected False -->
+                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow}, Path=IsSelected}" Value="True">
+                                <Setter TargetName="CellBd" Property="Background" Value="{DynamicResource RowSelBgBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource RowSelTextBrush}"/>
+                            </DataTrigger>
+                        </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
-            <Style.Triggers>
-                <Trigger Property="IsSelected" Value="True">
-                    <Setter Property="Background"  Value="Transparent"/>
-                    <Setter Property="BorderBrush" Value="Transparent"/>
-                    <Setter Property="Foreground"  Value="{DynamicResource RowSelTextBrush}"/>
-                </Trigger>
-            </Style.Triggers>
         </Style>
+        <!-- Implicit DataGridCell style — re-applied by ApplyTheme() after DX theme changes -->
+        <Style TargetType="DataGridCell" BasedOn="{StaticResource SDGCell}"/>
 
         <!-- ── DataGrid column header with sort arrow + resize grippers ── -->
         <Style x:Key="SColHeader" TargetType="DataGridColumnHeader">
@@ -743,7 +694,7 @@
             <Setter Property="Foreground"      Value="{DynamicResource ColHeaderFgBrush}"/>
             <Setter Property="FontSize"        Value="10"/>
             <Setter Property="FontWeight"      Value="SemiBold"/>
-            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+            <Setter Property="BorderThickness" Value="0,0,1,0"/>
             <Setter Property="BorderBrush"     Value="{DynamicResource ColHeaderBorderBrush}"/>
             <Setter Property="Template">
                 <Setter.Value>
@@ -770,6 +721,9 @@
                                           Margin="4,0,10,0"/>
                                 </Grid>
                             </Border>
+                            <!-- Accent bottom bar — adapts to active theme palette -->
+                            <Rectangle x:Name="AccentBar" VerticalAlignment="Bottom" Height="2"
+                                       Fill="{DynamicResource AccentBrush}" Opacity="0.75"/>
                             <!-- Resize grippers — transparent but fully functional -->
                             <Thumb x:Name="PART_LeftHeaderGripper" HorizontalAlignment="Left" Width="6"
                                    Cursor="SizeWE" Background="Transparent">
@@ -798,8 +752,9 @@
                                 <Setter TargetName="SortArrow" Property="Data"       Value="M0,1 L4,5 L8,1"/>
                             </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource NavHoverBgBrush}"/>
-                                <Setter Property="Foreground"                 Value="{DynamicResource ContentTextBrush}"/>
+                                <Setter TargetName="bd"        Property="Background" Value="{DynamicResource NavHoverBgBrush}"/>
+                                <Setter TargetName="AccentBar" Property="Opacity"    Value="1"/>
+                                <Setter Property="Foreground"                        Value="{DynamicResource ContentTextBrush}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -807,9 +762,12 @@
             </Setter>
         </Style>
 
-        <!-- Global DataGrid: select row on first click instead of requiring two clicks -->
+        <!-- Global DataGrid: single-click select + rubber band + 3-px row-header accent bar -->
         <Style TargetType="DataGrid">
+            <Setter Property="RowHeaderWidth"    Value="3"/>
+            <Setter Property="HeadersVisibility" Value="All"/>
             <EventSetter Event="PreviewMouseLeftButtonDown" Handler="DataGrid_SelectOnClick"/>
+            <EventSetter Event="Loaded"                    Handler="DataGrid_EnableRubberBand"/>
         </Style>
 
         </ResourceDictionary>

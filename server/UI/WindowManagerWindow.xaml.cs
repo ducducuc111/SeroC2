@@ -38,6 +38,7 @@ public partial class WindowManagerWindow : ThemedWindow
     public WindowManagerWindow(TlsServer server, string clientId, string label)
     {
         InitializeComponent();
+        RubberBandSelector.Enable(GridWins);
         _server   = server;
         _clientId = clientId;
         TxtTitle.Text = label;
@@ -161,8 +162,11 @@ public partial class WindowManagerWindow : ThemedWindow
     {
         if (ChkAutoRefresh.IsChecked == true)
         {
-            _autoRefresh ??= new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
-            _autoRefresh.Tick += (_, _) => Refresh();
+            if (_autoRefresh == null)
+            {
+                _autoRefresh = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
+                _autoRefresh.Tick += (_, _) => Refresh();
+            }
             _autoRefresh.Start();
             TxtStatus.Text = "Auto-refresh ON (3s)";
         }

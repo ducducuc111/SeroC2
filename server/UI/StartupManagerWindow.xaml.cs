@@ -18,6 +18,7 @@ public partial class StartupManagerWindow : ThemedWindow
     public StartupManagerWindow(TlsServer server, string clientId, string clientLabel)
     {
         InitializeComponent();
+        RubberBandSelector.Enable(GridStartup);
         _server   = server;
         _clientId = clientId;
         TxtTitle.Text = clientLabel;

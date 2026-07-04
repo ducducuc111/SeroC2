@@ -1,4 +1,4 @@
-<dx:ThemedWindow x:Class="SeroServer.UI.HvncWindow"
+﻿<dx:ThemedWindow x:Class="SeroServer.UI.HvncWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
@@ -9,39 +9,12 @@
 
     <dx:ThemedWindow.Resources>
 
-        <!-- Input toggle (pill LED) -->
-        <Style x:Key="PillToggle" TargetType="CheckBox">
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="CheckBox">
-                        <Border x:Name="Pill" CornerRadius="4" Padding="9,3"
-                                Background="{DynamicResource SidebarCtrlBgBrush}" BorderBrush="{DynamicResource SectionBorderBrush}" BorderThickness="1" Cursor="Hand">
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <Ellipse x:Name="Led" Width="6" Height="6" Fill="{DynamicResource InputBorderBrush}"
-                                         VerticalAlignment="Center" Margin="0,0,7,0"/>
-                                <ContentPresenter VerticalAlignment="Center"
-                                                  TextElement.FontSize="10"
-                                                  TextElement.FontWeight="SemiBold"
-                                                  TextElement.Foreground="{DynamicResource FieldLabelBrush}"
-                                                  TextElement.FontFamily="Segoe UI Variable Text, Segoe UI"/>
-                            </StackPanel>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Pill" Property="Background"  Value="{DynamicResource NavSelBgBrush}"/>
-                                <Setter TargetName="Pill" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
-                                <Setter TargetName="Led"  Property="Fill"        Value="{DynamicResource AccentBrush}"/>
-                                <Setter TargetName="Led"  Property="Effect">
-                                    <Setter.Value><DropShadowEffect Color="{DynamicResource AccentColor}" BlurRadius="4" ShadowDepth="0" Opacity="0.8"/></Setter.Value>
-                                </Setter>
-                            </Trigger>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Pill" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
+        <!-- Toolbar checkbox style — plain DevExpress-themed, text on title background -->
+        <Style x:Key="TbarChk" TargetType="CheckBox">
+            <Setter Property="Foreground" Value="{DynamicResource TitleTextBrush}"/>
+            <Setter Property="FontSize"   Value="10"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor"     Value="Hand"/>
         </Style>
 
         <!-- Gradient slider -->
@@ -82,10 +55,10 @@
                                                 </Ellipse>
                                                 <ControlTemplate.Triggers>
                                                     <Trigger Property="IsMouseOver" Value="True">
-                                                        <Setter TargetName="tb" Property="Fill" Value="#6AABFF"/>
+                                                        <Setter TargetName="tb" Property="Fill" Value="{DynamicResource AccentBrush}"/>
                                                     </Trigger>
                                                     <Trigger Property="IsDragging" Value="True">
-                                                        <Setter TargetName="tb" Property="Fill" Value="#7C5CE8"/>
+                                                        <Setter TargetName="tb" Property="Fill" Value="{DynamicResource AccentBrush}"/>
                                                     </Trigger>
                                                 </ControlTemplate.Triggers>
                                             </ControlTemplate>
@@ -108,7 +81,7 @@
             </Setter>
         </Style>
 
-        <!-- Icon/action button -->
+        <!-- Icon/action button (theme-adaptive) -->
         <Style x:Key="IconBtn" TargetType="Button">
             <Setter Property="Height"          Value="26"/>
             <Setter Property="FontSize"        Value="10"/>
@@ -118,7 +91,7 @@
             <Setter Property="Background"      Value="{DynamicResource WindowBgBrush}"/>
             <Setter Property="BorderBrush"     Value="{DynamicResource SectionBorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Foreground"      Value="#7080A8"/>
+            <Setter Property="Foreground"      Value="{DynamicResource FieldLabelBrush}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
@@ -130,12 +103,12 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="bd" Property="Background"  Value="#151828"/>
-                                <Setter TargetName="bd" Property="BorderBrush" Value="#2A3460"/>
-                                <Setter Property="Foreground" Value="#B0C8FF"/>
+                                <Setter TargetName="bd" Property="Background"  Value="{DynamicResource NavHoverBgBrush}"/>
+                                <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource ContentTextBrush}"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="bd" Property="Background" Value="#090E1C"/>
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource NavSelBgBrush}"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter TargetName="bd" Property="Opacity" Value="0.35"/>
@@ -156,7 +129,7 @@
             <Grid Margin="14,0">
                 <!-- Left: client ID + LIVE badge -->
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock x:Name="TxtClientId" Text="" FontSize="11" FontFamily="Consolas" Foreground="{DynamicResource FieldLabelBrush}" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="TxtClientId" Text="" FontSize="11" FontFamily="Consolas" Foreground="{DynamicResource TitleTextBrush}" VerticalAlignment="Center"/>
                     <!-- LIVE badge -->
                     <Border x:Name="LiveBadge" Margin="12,0,0,0" CornerRadius="3"
                             Background="{DynamicResource SectionBgBrush}" BorderBrush="#22C55E" BorderThickness="1"
@@ -178,7 +151,7 @@
                     <Button x:Name="BtnMenu" Width="28" Height="26" Margin="0,0,4,0"
                             Style="{StaticResource IconBtn}" Padding="0"
                             ToolTip="Actions" Click="BtnMenu_Click">
-                        <dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Notifications.svg'}" Width="14" Height="14"/>
+                        <dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Options.svg'}" Width="14" Height="14"/>
                     </Button>
                 </StackPanel>
             </Grid>
@@ -205,7 +178,7 @@
                             VerticalAlignment="Center" Margin="0,0,14,0">
                     <Rectangle Width="1" Height="16" Margin="0,0,14,0" Fill="{DynamicResource SectionBorderBrush}"/>
                     <!-- Quality -->
-                    <TextBlock Text="QUALITY" Foreground="{DynamicResource FieldLabelBrush}" FontSize="9" FontWeight="SemiBold"
+                    <TextBlock Text="QUALITY" Foreground="{DynamicResource TitleTextBrush}" FontSize="9" FontWeight="SemiBold"
                                FontFamily="Segoe UI Variable Text, Segoe UI" VerticalAlignment="Center" Margin="0,0,8,0"/>
                     <Slider x:Name="SldQuality" Minimum="20" Maximum="95" Value="75" Width="72"
                             Style="{StaticResource SlimSlider}"/>
@@ -215,7 +188,7 @@
                     </Border>
                     <!-- FPS -->
                     <Rectangle Width="1" Height="16" Margin="12,0" Fill="{DynamicResource SectionBorderBrush}"/>
-                    <TextBlock Text="FPS" Foreground="{DynamicResource FieldLabelBrush}" FontSize="9" FontWeight="SemiBold"
+                    <TextBlock Text="FPS" Foreground="{DynamicResource TitleTextBrush}" FontSize="9" FontWeight="SemiBold"
                                FontFamily="Segoe UI Variable Text, Segoe UI" VerticalAlignment="Center" Margin="0,0,8,0"/>
                     <Slider x:Name="SldFps" Minimum="5" Maximum="30" Value="20" Width="58"
                             Style="{StaticResource SlimSlider}"/>
@@ -227,27 +200,18 @@
 
                 <!-- Left: input toggles + app launcher -->
                 <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
-                    <!-- Mouse toggle — icon only -->
-                    <CheckBox x:Name="ChkMouse" IsChecked="True"
-                              Style="{StaticResource PillToggle}" Margin="0,0,4,0"
-                              ToolTip="Mouse input">
-                        <TextBlock Text="&#xE962;" FontFamily="Segoe MDL2 Assets, Segoe Fluent Icons" FontSize="13" VerticalAlignment="Center"/>
-                    </CheckBox>
-                    <!-- Keyboard toggle — icon only -->
-                    <CheckBox x:Name="ChkKeyboard" IsChecked="True"
-                              Style="{StaticResource PillToggle}" Margin="0,0,8,0"
-                              ToolTip="Keyboard input">
-                        <TextBlock Text="&#xE92E;" FontFamily="Segoe MDL2 Assets, Segoe Fluent Icons" FontSize="13" VerticalAlignment="Center"/>
-                    </CheckBox>
-                    <!-- Clipboard sync toggle — same pill LED as mouse/keyboard -->
-                    <CheckBox x:Name="ChkClipboard" IsChecked="False"
-                              Style="{StaticResource PillToggle}" Margin="0,0,8,0"
+                    <CheckBox x:Name="ChkMouse" Content="MOUSE" IsChecked="True"
+                              Style="{StaticResource TbarChk}" Margin="0,0,8,0"
+                              ToolTip="Mouse input"/>
+                    <CheckBox x:Name="ChkKeyboard" Content="KEYBOARD" IsChecked="True"
+                              Style="{StaticResource TbarChk}" Margin="0,0,8,0"
+                              ToolTip="Keyboard input"/>
+                    <CheckBox x:Name="ChkClipboard" Content="CLIPBOARD" IsChecked="False"
+                              Style="{StaticResource TbarChk}" Margin="0,0,8,0"
                               ToolTip="Clipboard sync — when active, auto-pushes server clipboard to remote desktop"
-                              Checked="ChkClipboard_Checked" Unchecked="ChkClipboard_Unchecked">
-                        <TextBlock Text="&#xE8C8;" FontFamily="Segoe MDL2 Assets, Segoe Fluent Icons" FontSize="13" VerticalAlignment="Center"/>
-                    </CheckBox>
+                              Checked="ChkClipboard_Checked" Unchecked="ChkClipboard_Unchecked"/>
                     <Rectangle Width="1" Height="16" Margin="0,0,14,0" Fill="{DynamicResource SectionBorderBrush}"/>
-                    <TextBlock Text="APP" Foreground="{DynamicResource FieldLabelBrush}" FontSize="9" FontWeight="SemiBold"
+                    <TextBlock Text="APP" Foreground="{DynamicResource TitleTextBrush}" FontSize="9" FontWeight="SemiBold"
                                FontFamily="Segoe UI Variable Text, Segoe UI" VerticalAlignment="Center" Margin="0,0,8,0"/>
                     <ComboBox x:Name="CmbApp" Width="126" Height="26" Margin="0,0,5,0"
                               Style="{StaticResource SCombo}"/>
@@ -274,7 +238,7 @@
                     <Ellipse x:Name="StatusDot" Width="6" Height="6" Fill="{DynamicResource InputBorderBrush}"
                              VerticalAlignment="Center" Margin="0,0,7,0"/>
                     <TextBlock x:Name="TxtStatus" Text="Stopped"
-                               Foreground="{DynamicResource FieldLabelBrush}" FontSize="10" FontFamily="Segoe UI Variable Text, Segoe UI"
+                               Foreground="{DynamicResource TitleTextBrush}" FontSize="10" FontFamily="Segoe UI Variable Text, Segoe UI"
                                VerticalAlignment="Center"/>
                 </StackPanel>
                 <!-- Right: resolution -->

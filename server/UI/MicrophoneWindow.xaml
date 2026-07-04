@@ -1,4 +1,4 @@
-<dx:ThemedWindow x:Class="SeroServer.UI.MicrophoneWindow"
+﻿<dx:ThemedWindow x:Class="SeroServer.UI.MicrophoneWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
@@ -14,7 +14,7 @@
                 BorderBrush="{DynamicResource TitleBorderBrush}" BorderThickness="0,0,0,1">
             <Grid Margin="14,0">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock x:Name="TxtTitle" Text="" FontSize="11" Foreground="{DynamicResource FieldLabelBrush}" FontFamily="Consolas" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="TxtTitle" Text="" FontSize="11" Foreground="{DynamicResource TitleTextBrush}" FontFamily="Consolas" VerticalAlignment="Center"/>
                 </StackPanel>
             </Grid>
         </Border>

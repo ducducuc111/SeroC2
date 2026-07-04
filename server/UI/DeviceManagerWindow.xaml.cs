@@ -30,6 +30,7 @@ public partial class DeviceManagerWindow : ThemedWindow
         _clientId = clientId;
         TxtTitle.Text = label;
         GridDevs.ItemsSource = _devices;
+        RubberBandSelector.Enable(GridDevs);
         _server.RegisterHandler(clientId, PacketType.DevListResult, OnList);
         Lang.LanguageChanged += ApplyLanguage;
         ApplyLanguage();

@@ -11,6 +11,10 @@ public partial class CustomAutoTaskDialog : Window
     public CustomAutoTaskDialog()
     {
         InitializeComponent();
+        LblTaskName.Text    = Lang.Get("AT_DLG_TASK_NAME");
+        LblCommand.Text     = Lang.Get("AT_DLG_COMMAND");
+        BtnCancel.Content   = Lang.Get("BTN_CANCEL");
+        BtnAdd.Content      = Lang.Get("AT_DLG_ADD");
         Loaded += (_, _) => { TxtName.Focus(); };
     }
 

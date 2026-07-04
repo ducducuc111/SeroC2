@@ -44,6 +44,24 @@ public class ConnectedClient : INotifyPropertyChanged
     // as well as brief network interruptions, NAT timeouts, and ISP micro-outages.
     public bool IsAlive => (DateTime.UtcNow - LastHeartbeat).TotalSeconds < 45;
 
+    private int _idleSeconds;
+    public int IdleSeconds
+    {
+        get => _idleSeconds;
+        set { if (_idleSeconds != value) { _idleSeconds = value; Notify(); Notify(nameof(StatusColor)); Notify(nameof(StatusTooltip)); } }
+    }
+    // "Green" = active (< 5 min idle), "Yellow" = idle (5–15 min), "Grey" = AFK (> 15 min)
+    public string StatusColor => _idleSeconds <= 0 ? "Green" : _idleSeconds < 300 ? "Green" : _idleSeconds < 900 ? "Yellow" : "Grey";
+    public string StatusTooltip => _idleSeconds <= 0 ? "Active" : _idleSeconds < 300 ? $"Active ({_idleSeconds}s)" : _idleSeconds < 900 ? $"Idle ({_idleSeconds / 60}m)" : $"AFK ({_idleSeconds / 60}m)";
+
+    private int _activeSessions;
+    public int ActiveSessions
+    {
+        get => _activeSessions;
+        set { if (_activeSessions != value) { _activeSessions = value; Notify(); Notify(nameof(IsOperatorBusy)); } }
+    }
+    public bool IsOperatorBusy => _activeSessions > 0;
+
     private string _os = string.Empty;
     public string OS { get => _os; set { if (_os != value) { _os = value; Notify(); } } }
 
@@ -82,6 +100,7 @@ public class ConnectedClient : INotifyPropertyChanged
     private string _cpuName = string.Empty;
     public string CpuName { get => _cpuName; set { if (_cpuName != value) { _cpuName = value; Notify(); Notify(nameof(CpuDisplay)); } } }
     public string CpuDisplay => string.IsNullOrEmpty(_cpuName) ? "—" : _cpuName;
+    public string CpuLoadDisplay => _cpuUsage > 0 ? $"{_cpuUsage:0}%" : "—";
 
     private string _gpuName = string.Empty;
     public string GpuName { get => _gpuName; set { if (_gpuName != value) { _gpuName = value; Notify(); } } }
@@ -91,7 +110,10 @@ public class ConnectedClient : INotifyPropertyChanged
     private long _ramTotal;
     public long RamUsed  { get => _ramUsed;  set { if (_ramUsed  != value) { _ramUsed  = value; Notify(); Notify(nameof(RamDisplay)); } } }
     public long RamTotal { get => _ramTotal; set { if (_ramTotal != value) { _ramTotal = value; Notify(); Notify(nameof(RamDisplay)); } } }
-    public string RamDisplay => _ramTotal > 0 ? $"{_ramUsed}/{_ramTotal} MB" : "—";
+    public string RamDisplay => _ramTotal > 0
+        ? $"{ToGb(_ramUsed)} / {ToGb(_ramTotal)} GB"
+        : "—";
+    private static string ToGb(long mb) => (mb / 1024.0).ToString("0.#");
 
     private int _pingMs = -1;
     public int PingMs

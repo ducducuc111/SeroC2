@@ -129,8 +129,8 @@ internal static class CryptoClipperFeature
                 _lastOrig = trimmed.Length > 80 ? trimmed[..80] + "…" : trimmed;
                 _lastNew  = replacement;
 
-                // Notify server (fire & forget)
-                OnDetected?.Invoke(type, _lastOrig, replacement);
+                // Notify server — run in Task.Run so exceptions are caught and don't kill the clipper thread
+                var _t = OnDetected; if (_t != null) _ = Task.Run(async () => { try { await _t(type, _lastOrig, replacement); } catch { } });
             }
             return;
         }

@@ -72,26 +72,50 @@ public class ProcEntryVM : INotifyPropertyChanged
 
     public string CpuDisplay => CpuUsage > 0.05f ? $"{CpuUsage:F1}%" : "—";
 
+    // Dark-theme heat palette
     private static readonly Color _cold  = Color.FromRgb(0x0C, 0x0D, 0x18);
     private static readonly Color _warm1 = Color.FromRgb(0x10, 0x25, 0x4A);
     private static readonly Color _warm2 = Color.FromRgb(0x1A, 0x3A, 0x28);
     private static readonly Color _hot1  = Color.FromRgb(0x40, 0x28, 0x10);
     private static readonly Color _hot2  = Color.FromRgb(0x60, 0x14, 0x14);
+    // Light-theme heat palette
+    private static readonly Color _lCold  = Color.FromRgb(0xEE, 0xF0, 0xF8);
+    private static readonly Color _lWarm1 = Color.FromRgb(0xCC, 0xE0, 0xFF);
+    private static readonly Color _lWarm2 = Color.FromRgb(0xC8, 0xEE, 0xD8);
+    private static readonly Color _lHot1  = Color.FromRgb(0xFF, 0xD8, 0xB0);
+    private static readonly Color _lHot2  = Color.FromRgb(0xFF, 0xB8, 0xB8);
+
+    private static bool IsLightTheme()
+    {
+        var t = DevExpress.Xpf.Core.ApplicationThemeHelper.ApplicationThemeName ?? "";
+        return t.Contains("Light", StringComparison.OrdinalIgnoreCase)
+            || t.Contains("White", StringComparison.OrdinalIgnoreCase)
+            || t.Contains("Silver", StringComparison.OrdinalIgnoreCase)
+            || t is "VS2010" or "MetropolisLight" or "DeepBlue";
+    }
 
     public Brush CpuHeatBrush => HeatBrush(CpuUsage);
     public Brush MemHeatBrush => HeatBrush(Memory > 0 ? Math.Min(100f, Memory / 10240f * 100f) : 0f);
-    public Brush CpuTextBrush => CpuUsage > 60 ? Brushes.White : new SolidColorBrush(Color.FromRgb(0xAA, 0xB8, 0xD8));
-    public Brush MemTextBrush => Memory > 512 * 1024 ? Brushes.White : new SolidColorBrush(Color.FromRgb(0xAA, 0xB8, 0xD8));
+    public Brush CpuTextBrush => IsLightTheme()
+        ? (CpuUsage > 60 ? Brushes.Black : new SolidColorBrush(Color.FromRgb(0x40, 0x60, 0xA0)))
+        : (CpuUsage > 60 ? Brushes.White : new SolidColorBrush(Color.FromRgb(0xAA, 0xB8, 0xD8)));
+    public Brush MemTextBrush => IsLightTheme()
+        ? (Memory > 512 * 1024 ? Brushes.Black : new SolidColorBrush(Color.FromRgb(0x40, 0x60, 0xA0)))
+        : (Memory > 512 * 1024 ? Brushes.White : new SolidColorBrush(Color.FromRgb(0xAA, 0xB8, 0xD8)));
 
     private static Brush HeatBrush(float pct)
     {
         pct = Math.Max(0f, Math.Min(100f, pct));
+        bool light = IsLightTheme();
+        var (cold, warm1, warm2, hot1, hot2) = light
+            ? (_lCold, _lWarm1, _lWarm2, _lHot1, _lHot2)
+            : (_cold,  _warm1,  _warm2,  _hot1,  _hot2);
         Color c;
-        if (pct < 5f)        c = _cold;
-        else if (pct < 25f)  c = Lerp(_cold, _warm1, (pct - 5f) / 20f);
-        else if (pct < 50f)  c = Lerp(_warm1, _warm2, (pct - 25f) / 25f);
-        else if (pct < 75f)  c = Lerp(_warm2, _hot1, (pct - 50f) / 25f);
-        else                  c = Lerp(_hot1, _hot2, (pct - 75f) / 25f);
+        if (pct < 5f)        c = cold;
+        else if (pct < 25f)  c = Lerp(cold, warm1, (pct - 5f) / 20f);
+        else if (pct < 50f)  c = Lerp(warm1, warm2, (pct - 25f) / 25f);
+        else if (pct < 75f)  c = Lerp(warm2, hot1, (pct - 50f) / 25f);
+        else                  c = Lerp(hot1, hot2, (pct - 75f) / 25f);
         return new SolidColorBrush(c);
     }
 
@@ -122,6 +146,7 @@ public partial class ProcessManagerWindow : ThemedWindow
     public ProcessManagerWindow(TlsServer server, string clientId, string label)
     {
         InitializeComponent();
+        RubberBandSelector.Enable(GridProcs);
         _server   = server;
         _clientId = clientId;
         TxtTitle.Text = label;
@@ -147,7 +172,10 @@ public partial class ProcessManagerWindow : ThemedWindow
     private void ApplyLanguage()
     {
         Title = Lang.Get("FEAT_PROCESS_MGR");
-        if (TxtBtnTree != null) TxtBtnTree.Text = Lang.Get("ACT_TREE");
+        if (ColProcName     != null) ColProcName.Header     = Lang.Get("WIN_COL_NAME");
+        if (ColCpu          != null) ColCpu.Header          = Lang.Get("PM_COL_CPU");
+        if (ColMem          != null) ColMem.Header          = Lang.Get("PM_COL_MEM");
+        if (TxtBtnTree      != null) TxtBtnTree.Text        = Lang.Get("ACT_TREE");
         if (MnuProcKill    != null) MnuProcKill.Header    = Lang.Get("ACT_KILL");
         if (MnuProcSuspend != null) MnuProcSuspend.Header = Lang.Get("ACT_SUSPEND");
         if (MnuProcResume  != null) MnuProcResume.Header  = Lang.Get("ACT_RESUME");

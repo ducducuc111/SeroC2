@@ -17,6 +17,7 @@ public partial class TcpManagerWindow : ThemedWindow
     public TcpManagerWindow(TlsServer server, string clientId, string clientLabel)
     {
         InitializeComponent();
+        RubberBandSelector.Enable(GridTcp);
         _server   = server;
         _clientId = clientId;
         TxtTitle.Text  = clientLabel;

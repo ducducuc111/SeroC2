@@ -34,7 +34,7 @@ internal static class Socks5Feature
     internal static async Task HandleConnect(string sessionId, byte[] payload)
     {
         // SOCKS5 CONNECT request: VER(1) CMD(1) RSV(1) ATYP(1) DST DSTPORT(2)
-        if (payload.Length < 7 || payload[0] != 5 || payload[1] != 1) // VER=5 CMD=CONNECT
+        if (payload.Length < 10 || payload[0] != 5 || payload[1] != 1) // VER=5 CMD=CONNECT; IPv4 needs 10 bytes min
         {
             await (_sendConnResult?.Invoke(sessionId, "Bad SOCKS5 request") ?? Task.CompletedTask);
             return;

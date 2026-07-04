@@ -1,4 +1,4 @@
-<dx:ThemedWindow x:Class="SeroServer.UI.WebcamWindow"
+﻿<dx:ThemedWindow x:Class="SeroServer.UI.WebcamWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
@@ -49,10 +49,10 @@
                                                 </Ellipse>
                                                 <ControlTemplate.Triggers>
                                                     <Trigger Property="IsMouseOver" Value="True">
-                                                        <Setter TargetName="tb" Property="Fill" Value="#6AABFF"/>
+                                                        <Setter TargetName="tb" Property="Fill" Value="{DynamicResource AccentBrush}"/>
                                                     </Trigger>
                                                     <Trigger Property="IsDragging" Value="True">
-                                                        <Setter TargetName="tb" Property="Fill" Value="#7C5CE8"/>
+                                                        <Setter TargetName="tb" Property="Fill" Value="{DynamicResource AccentBrush}"/>
                                                     </Trigger>
                                                 </ControlTemplate.Triggers>
                                             </ControlTemplate>
@@ -85,7 +85,7 @@
             <Grid Margin="14,0">
                 <!-- Left: client ID + LIVE badge -->
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock x:Name="TxtClientId" Text="" FontSize="11" FontFamily="Consolas" Foreground="{DynamicResource FieldLabelBrush}" VerticalAlignment="Center" Cursor="Hand" MouseLeftButtonUp="TxtClientId_MouseLeftButtonUp" ToolTip="Click to copy ID"/>
+                    <TextBlock x:Name="TxtClientId" Text="" FontSize="11" FontFamily="Consolas" Foreground="{DynamicResource TitleTextBrush}" VerticalAlignment="Center" Cursor="Hand" MouseLeftButtonUp="TxtClientId_MouseLeftButtonUp" ToolTip="Click to copy ID"/>
                     <Border x:Name="LiveBadge" Margin="12,0,0,0" CornerRadius="3"
                             Background="#0C2016" BorderBrush="#1A6040" BorderThickness="1"
                             Padding="6,2" Visibility="Collapsed" VerticalAlignment="Center">
@@ -146,7 +146,7 @@
                     <CheckBox x:Name="ChkAutoStart" Content="AUTO START"
                               ToolTip="Automatically start streaming when the window opens"
                               IsChecked="False" VerticalAlignment="Center" Margin="0,0,10,0"
-                              Foreground="{DynamicResource FieldLabelBrush}" FontSize="10" FontFamily="Segoe UI Variable Text, Segoe UI" FontWeight="SemiBold"
+                              Foreground="{DynamicResource TitleTextBrush}" FontSize="10" FontWeight="SemiBold" Cursor="Hand"
                               Checked="ChkAutoStart_Changed" Unchecked="ChkAutoStart_Changed"/>
                     <Button x:Name="BtnStart" Content="START" Width="76" Height="26"
                             Style="{StaticResource SGreenBtn}" Click="BtnStart_Click"
@@ -161,7 +161,7 @@
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal"
                             VerticalAlignment="Center" Margin="0,0,14,0">
                     <Rectangle Width="1" Height="16" Margin="0,0,14,0" Fill="{DynamicResource SectionBorderBrush}"/>
-                    <TextBlock Text="QUALITY" Foreground="{DynamicResource FieldLabelBrush}" FontSize="9" FontWeight="SemiBold"
+                    <TextBlock Text="QUALITY" Foreground="{DynamicResource TitleTextBrush}" FontSize="9" FontWeight="SemiBold"
                                FontFamily="Segoe UI Variable Text, Segoe UI" VerticalAlignment="Center" Margin="0,0,8,0"/>
                     <Slider x:Name="SldQuality" Minimum="20" Maximum="95" Value="20" Width="72"
                             Style="{StaticResource SlimSlider}"/>
@@ -172,7 +172,7 @@
                                    Width="18" TextAlignment="Center"/>
                     </Border>
                     <Rectangle Width="1" Height="16" Margin="12,0" Fill="{DynamicResource SectionBorderBrush}"/>
-                    <TextBlock Text="FPS" Foreground="{DynamicResource FieldLabelBrush}" FontSize="9" FontWeight="SemiBold"
+                    <TextBlock Text="FPS" Foreground="{DynamicResource TitleTextBrush}" FontSize="9" FontWeight="SemiBold"
                                FontFamily="Segoe UI Variable Text, Segoe UI" VerticalAlignment="Center" Margin="0,0,8,0"/>
                     <Slider x:Name="SldFps" Minimum="5" Maximum="30" Value="20" Width="58"
                             Style="{StaticResource SlimSlider}"/>
@@ -186,12 +186,12 @@
 
                 <!-- Left: device selector + resolution -->
                 <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="DEVICE" Foreground="{DynamicResource FieldLabelBrush}" FontSize="9" FontWeight="SemiBold"
+                    <TextBlock Text="DEVICE" Foreground="{DynamicResource TitleTextBrush}" FontSize="9" FontWeight="SemiBold"
                                FontFamily="Segoe UI Variable Text, Segoe UI" VerticalAlignment="Center" Margin="0,0,8,0"/>
                     <ComboBox x:Name="CmbDevice" MinWidth="180" Width="Auto" MaxWidth="320" Height="26"
                               Style="{StaticResource SCombo}"/>
                     <Rectangle Width="1" Height="16" Margin="12,0" Fill="{DynamicResource SectionBorderBrush}"/>
-                    <TextBlock Text="RES" Foreground="{DynamicResource FieldLabelBrush}" FontSize="9" FontWeight="SemiBold"
+                    <TextBlock Text="RES" Foreground="{DynamicResource TitleTextBrush}" FontSize="9" FontWeight="SemiBold"
                                FontFamily="Segoe UI Variable Text, Segoe UI" VerticalAlignment="Center" Margin="0,0,8,0"/>
                     <ComboBox x:Name="CmbResolution" Width="72" Height="26"
                               Style="{StaticResource SCombo}" SelectedIndex="0">
@@ -214,12 +214,12 @@
                     <Ellipse x:Name="StatusDot" Width="6" Height="6" Fill="{DynamicResource InputBorderBrush}"
                              VerticalAlignment="Center" Margin="0,0,7,0"/>
                     <TextBlock x:Name="TxtStatus" Text="Waiting for device list..."
-                               Foreground="{DynamicResource FieldLabelBrush}" FontSize="10" FontFamily="Segoe UI Variable Text, Segoe UI"
+                               Foreground="{DynamicResource TitleTextBrush}" FontSize="10" FontFamily="Segoe UI Variable Text, Segoe UI"
                                VerticalAlignment="Center"/>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                     <CheckBox x:Name="ChkAutoSave" Content="AUTO-SAVE"
-                              Foreground="#4F8EF7" FontSize="9" FontWeight="SemiBold"
+                              Foreground="{DynamicResource AccentBrush}" FontSize="9" FontWeight="SemiBold"
                               IsEnabled="False" Opacity="0.4" Margin="0,0,8,0" Cursor="Hand"
                               Checked="ChkAutoSave_Changed" Unchecked="ChkAutoSave_Changed"/>
                 </StackPanel>
@@ -256,7 +256,7 @@
             <Grid x:Name="ReconnectOverlay" Visibility="Collapsed" IsHitTestVisible="False">
                 <Rectangle Fill="#CC000000"/>
                 <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <TextBlock x:Name="TxtReconnectIcon" Text="?" FontSize="36" Foreground="#60A5FA"
+                    <TextBlock x:Name="TxtReconnectIcon" Text="⟳" FontSize="36" Foreground="#60A5FA"
                                HorizontalAlignment="Center" Margin="0,0,0,12">
                         <TextBlock.Triggers>
                             <EventTrigger RoutedEvent="Loaded">

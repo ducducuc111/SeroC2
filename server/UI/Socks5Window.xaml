@@ -1,4 +1,4 @@
-<dx:ThemedWindow x:Class="SeroServer.UI.Socks5Window"
+﻿<dx:ThemedWindow x:Class="SeroServer.UI.Socks5Window"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
@@ -14,7 +14,7 @@
             <Border DockPanel.Dock="Top" Height="40" Background="{DynamicResource TitleBgBrush}" BorderBrush="{DynamicResource TitleBorderBrush}" BorderThickness="0,0,0,1">
                 <Grid Margin="14,0">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock x:Name="TxtTitle" Text="" FontSize="11" Foreground="{DynamicResource FieldLabelBrush}" FontFamily="Consolas"/>
+                        <TextBlock x:Name="TxtTitle" Text="" FontSize="11" Foreground="{DynamicResource TitleTextBrush}" FontFamily="Consolas"/>
                         <Border x:Name="BadgeActive" Margin="10,0,0,0" CornerRadius="3"
                                 Background="#0A1E10" BorderBrush="#1A5E28" BorderThickness="1"
                                 Padding="6,2" Visibility="Collapsed" VerticalAlignment="Center">
@@ -44,7 +44,7 @@
 
                 <!-- Port config -->
                 <Border Padding="14,12" CornerRadius="6"
-                        Background="#07FFFFFF" BorderThickness="1" BorderBrush="#18283040" Margin="0,0,0,12">
+                        Background="{DynamicResource SectionBgBrush}" BorderThickness="1" BorderBrush="{DynamicResource SectionBorderBrush}" Margin="0,0,0,12">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
@@ -53,7 +53,7 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" VerticalAlignment="Center">
                             <TextBlock Text="LOCAL SOCKS5 PORT" FontSize="9" FontWeight="Bold"
-                                       Foreground="#C04A85F5" FontFamily="Consolas" Margin="0,0,0,6"/>
+                                       Foreground="{DynamicResource LabelBrush}" FontFamily="Consolas" Margin="0,0,0,6"/>
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="127.0.0.1 :" Foreground="{DynamicResource LabelBrush}" FontSize="12"
                                            FontFamily="Consolas" VerticalAlignment="Center" Margin="0,0,6,0"/>
@@ -72,23 +72,38 @@
 
                 <!-- Traffic log -->
                 <Border Padding="14,10" CornerRadius="6"
-                        Background="#07FFFFFF" BorderThickness="1" BorderBrush="#18283040">
+                        Background="{DynamicResource SectionBgBrush}" BorderThickness="1" BorderBrush="{DynamicResource SectionBorderBrush}">
                     <StackPanel>
                         <Grid Margin="0,0,0,8">
                             <TextBlock Text="CONNECTIONS" FontSize="9" FontWeight="Bold"
-                                       Foreground="#C04A85F5" FontFamily="Consolas" VerticalAlignment="Center"/>
+                                       Foreground="{DynamicResource LabelBrush}" FontFamily="Consolas" VerticalAlignment="Center"/>
                             <TextBlock x:Name="TxtConnCount" Text="0 active"
                                        Foreground="{DynamicResource LabelBrush}" FontSize="11" FontFamily="Consolas"
                                        HorizontalAlignment="Right" VerticalAlignment="Center"/>
                         </Grid>
                         <Border Background="{DynamicResource WindowBgBrush}" CornerRadius="4" Height="180">
-                            <ScrollViewer x:Name="LogScroll" VerticalScrollBarVisibility="Auto">
+                            <ScrollViewer x:Name="LogScroll" VerticalScrollBarVisibility="Auto" Background="Transparent">
                                 <TextBox x:Name="TxtLog"
                                          Background="Transparent" Foreground="{DynamicResource ContentTextBrush}"
                                          FontFamily="Consolas" FontSize="11"
                                          BorderThickness="0" Padding="8,6"
                                          IsReadOnly="True" TextWrapping="Wrap"
-                                         AcceptsReturn="True"/>
+                                         AcceptsReturn="True">
+                                    <TextBox.Style>
+                                        <Style TargetType="TextBox">
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="TextBox">
+                                                        <ScrollViewer x:Name="PART_ContentHost" Focusable="False"
+                                                                      HorizontalScrollBarVisibility="Disabled"
+                                                                      VerticalScrollBarVisibility="Disabled"
+                                                                      Background="Transparent"/>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </Style>
+                                    </TextBox.Style>
+                                </TextBox>
                             </ScrollViewer>
                         </Border>
                     </StackPanel>

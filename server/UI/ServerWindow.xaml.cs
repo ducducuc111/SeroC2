@@ -90,7 +90,7 @@ public partial class ServerWindow : ThemedWindow
 
     private static readonly HashSet<string> _lightThemeKeys = new(StringComparer.Ordinal)
     {
-        "VS2017Light", "Seven", "WXI", "Basic", "WindowsXP",
+        "VS2017Light", "Seven",
         "Office2016Colorful", "Office2019White", "Office2019Colorful",
         "Office2010Blue", "Office2010Silver", "Office2013",
         "Office2019HighContrast"
@@ -99,9 +99,9 @@ public partial class ServerWindow : ThemedWindow
     // Themes with a vivid coloured title bar — feature window title text must be white/light
     private static readonly HashSet<string> _lightTitleThemes = new(StringComparer.Ordinal)
     {
-        "Seven", "WindowsXP", "Office2010Blue", "Office2010Silver",
+        "Seven", "Office2010Blue", "Office2010Silver",
         "Office2016Colorful", "Office2019Colorful", "Office2013",
-        "DXStyle", "WXI"
+        "DXStyle"
     };
 
     private void UpdateLogBrushes(string themeKey)
@@ -111,7 +111,7 @@ public partial class ServerWindow : ThemedWindow
         {
             _brushLogError      = MakeBrush(0xDC, 0x26, 0x26);
             _brushLogSuccess    = MakeBrush(0x05, 0x96, 0x69);
-            _brushLogConnect    = MakeBrush(0x0D, 0x94, 0x88);
+            _brushLogConnect    = MakeBrush(0x03, 0x69, 0xA1);
             _brushLogDisconnect = MakeBrush(0xB4, 0x53, 0x09);
             _brushLogAdmin      = MakeBrush(0x7C, 0x3A, 0xED);
             _brushLogTask       = MakeBrush(0x1D, 0x4E, 0xD8);
@@ -142,6 +142,8 @@ public partial class ServerWindow : ThemedWindow
     }
     private readonly Dictionary<TextBlock, DispatcherTimer> _counterTimers = new();
     private DispatcherTimer? _searchDebounce;
+    private DispatcherTimer? _allClientsSearchDebounce;
+    private System.ComponentModel.ICollectionView? _allClientsView;
     private readonly Dictionary<string, Window> _featureWindows = new();
     private byte[]? _bldXmrigBytes;
     private string? _bldXmrigPath;
@@ -172,6 +174,18 @@ public partial class ServerWindow : ThemedWindow
             Directory.CreateDirectory(dir);
             return Path.Combine(dir, "server_config.json");
         }
+    }
+
+    protected override void OnSourceInitialized(EventArgs e)
+    {
+        base.OnSourceInitialized(e);
+        // Win32 handle is guaranteed here — apply DWM border suppression for real this time.
+        var theme = UiPrefs.GetString("Theme", "SeroDark");
+        SuppressDwmBorder(restore: theme == "SeroDark");
+        // DX ThemedWindow re-enables the DWM accent border on every WM_ACTIVATE.
+        // Re-suppress on every focus change so the border never re-appears.
+        this.Activated   += (_, _) => { var t = UiPrefs.GetString("Theme", "SeroDark"); SuppressDwmBorder(restore: t == "SeroDark"); };
+        this.Deactivated += (_, _) => { var t = UiPrefs.GetString("Theme", "SeroDark"); SuppressDwmBorder(restore: t == "SeroDark"); };
     }
 
     public ServerWindow()
@@ -220,6 +234,7 @@ public partial class ServerWindow : ThemedWindow
             view.SortDescriptions.Add(new System.ComponentModel.SortDescription(
                 nameof(Data.ConnectedClient.HasTag), System.ComponentModel.ListSortDirection.Descending));
             GridClients.ItemsSource = view;
+            RubberBandSelector.Enable(GridClients);
             LoadColumnVisibility();
             RestoreGridColumnWidths();
             SetupGridColumnPersistence();
@@ -271,6 +286,25 @@ public partial class ServerWindow : ThemedWindow
             catch { BldCertHash.Text = "(start server first)"; }
 
             BinderGrid.ItemsSource = _binderEntries;
+
+            // Set Service Manager context menu icon to match the per-row icon in the Service Manager window
+            var svcIcon = ServiceEntryVM.SvcIcon;
+            if (svcIcon != null && MenuItemSvcMgr != null)
+            {
+                var img = new System.Windows.Controls.Image { Source = svcIcon, Width = 14, Height = 14 };
+                System.Windows.Media.RenderOptions.SetBitmapScalingMode(img, System.Windows.Media.BitmapScalingMode.HighQuality);
+                MenuItemSvcMgr.Icon = img;
+            }
+
+            // Fix: WPF TabControl with custom template doesn't render first tab on initial load
+            // (SelectionChanged fires before visual tree is ready, ContentPresenter stays blank).
+            // Cycle SelectedIndex at Background priority so the layout pass has completed.
+            Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, () =>
+            {
+                MainTabControl.SelectedIndex = -1;
+                MainTabControl.SelectedIndex = 0;
+                RefreshDashboard();
+            });
         };
     }
 
@@ -687,12 +721,20 @@ public partial class ServerWindow : ThemedWindow
 
         if (toRemove.Count > 0)
         {
-            foreach (var c in toRemove) _onlineById.Remove(c.Id);
+            foreach (var c in toRemove)
+            {
+                _onlineById.Remove(c.Id);
+                if (_store.AllClients.TryGetValue(c.Hwid, out var rec)) rec.LiveClient = null;
+            }
             _onlineClients.RemoveRange(toRemove);
         }
         if (toAdd.Count > 0)
         {
-            foreach (var c in toAdd) _onlineById[c.Id] = c;
+            foreach (var c in toAdd)
+            {
+                _onlineById[c.Id] = c;
+                if (_store.AllClients.TryGetValue(c.Hwid, out var rec)) rec.LiveClient = c;
+            }
             _onlineClients.AddRange(toAdd);
             System.Windows.Data.CollectionViewSource.GetDefaultView(_onlineClients)?.Refresh();
         }
@@ -738,7 +780,11 @@ public partial class ServerWindow : ThemedWindow
         var toRemove = _onlineClients.Where(c => !current.ContainsKey(c.Id)).ToList();
         if (toRemove.Count > 0)
         {
-            foreach (var c in toRemove) _onlineById.Remove(c.Id);
+            foreach (var c in toRemove)
+            {
+                _onlineById.Remove(c.Id);
+                if (_store.AllClients.TryGetValue(c.Hwid, out var rec)) rec.LiveClient = null;
+            }
             _onlineClients.RemoveRange(toRemove);
         }
 
@@ -765,6 +811,8 @@ public partial class ServerWindow : ThemedWindow
         var recordList = new ObservableCollection<ClientRecord>(clients);
         GridAllClients.ItemsSource = null;
         GridAllClients.ItemsSource = recordList;
+        _allClientsView = System.Windows.Data.CollectionViewSource.GetDefaultView(recordList);
+        if (_allClientsView != null) _allClientsView.Filter = AllClientsFilter;
         foreach (var r in recordList)
             FlagCache.QueueLoadForRecord(r);
         if (TxtAllClientsCount != null)
@@ -783,6 +831,39 @@ public partial class ServerWindow : ThemedWindow
         _store.Save();
         RefreshAllClients();
         Log($"[*] Cleared {toRemove.Count} offline client record(s).");
+    }
+
+    private void TxtAllClientsSearch_TextChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
+    {
+        if (_allClientsSearchDebounce == null)
+        {
+            _allClientsSearchDebounce = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(200) };
+            _allClientsSearchDebounce.Tick += (_, _) =>
+            {
+                _allClientsSearchDebounce.Stop();
+                _allClientsView?.Refresh();
+            };
+        }
+        _allClientsSearchDebounce.Stop();
+        _allClientsSearchDebounce.Start();
+    }
+
+    private bool AllClientsFilter(object obj)
+    {
+        if (obj is not Data.ClientRecord r) return false;
+        var q = TxtAllClientsSearch?.Text?.Trim() ?? "";
+        if (string.IsNullOrEmpty(q)) return true;
+        return r.LastIP.Contains(q, StringComparison.OrdinalIgnoreCase)
+            || r.LastUsername.Contains(q, StringComparison.OrdinalIgnoreCase)
+            || r.LastMachineName.Contains(q, StringComparison.OrdinalIgnoreCase)
+            || r.LastCountry.Contains(q, StringComparison.OrdinalIgnoreCase)
+            || r.LastCountryCode.Contains(q, StringComparison.OrdinalIgnoreCase)
+            || r.Tag.Contains(q, StringComparison.OrdinalIgnoreCase)
+            || r.LastOS.Contains(q, StringComparison.OrdinalIgnoreCase)
+            || r.LastAntivirus.Contains(q, StringComparison.OrdinalIgnoreCase)
+            || r.LastCpuName.Contains(q, StringComparison.OrdinalIgnoreCase)
+            || r.LastPayload.Contains(q, StringComparison.OrdinalIgnoreCase)
+            || r.Hwid.Contains(q, StringComparison.OrdinalIgnoreCase);
     }
 
     private void RefreshUptime()
@@ -1102,9 +1183,11 @@ public partial class ServerWindow : ThemedWindow
 
         // Automatically set title and header label on creation
         string tag = "";
+        ConnectedClient? busyClient = null;
         if (_server != null && _server.ConnectedClients.TryGetValue(clientId, out var client))
         {
             tag = client.Tag;
+            busyClient = client;
         }
         string friendly = GetFriendlyWindowName(win);
         win.Title = string.IsNullOrEmpty(tag) ? $"{friendly} — {clientId}" : $"{friendly} — {tag} ({clientId})";
@@ -1118,10 +1201,12 @@ public partial class ServerWindow : ThemedWindow
             tbClient.Text = string.IsNullOrEmpty(tag) ? $"[ {clientId} ]" : $"[ {tag} ({clientId}) ]";
         }
 
+        if (busyClient != null) busyClient.ActiveSessions++;
+
         Log($"[DBG] {winTypeName}: ApplySoftwareRendering...");
         ApplySoftwareRendering(win);
         _featureWindows[key] = win;
-        win.Closed += (_, _) => _featureWindows.Remove(key);
+        win.Closed += (_, _) => { _featureWindows.Remove(key); if (busyClient != null) busyClient.ActiveSessions--; };
         try
         {
             Log($"[DBG] {winTypeName}: appel Show()...");
@@ -1129,6 +1214,8 @@ public partial class ServerWindow : ThemedWindow
             Log($"[DBG] {winTypeName}: Show() retourné OK");
             if (typeof(T).Name != "RemoteDesktopWindow" && typeof(T).Name != "WebcamWindow")
                 Log($"[ADMIN] {friendly} opened for client {clientId}.");
+            // Suppress DWM 1px accent border on all feature windows for consistent chrome across themes
+            SuppressFeatureWindowBorder(win);
         }
         catch (Exception ex)
         {
@@ -1191,7 +1278,8 @@ public partial class ServerWindow : ThemedWindow
         var win = new RemoteShellWindow(server, newClients);
         var keys = newClients.Select(c => $"{c.Id}:RemoteShellWindow").ToList();
         foreach (var k in keys) _featureWindows[k] = win;
-        win.Closed += (_, _) => { foreach (var k in keys) _featureWindows.Remove(k); };
+        foreach (var c in newClients) c.ActiveSessions++;
+        win.Closed += (_, _) => { foreach (var k in keys) _featureWindows.Remove(k); foreach (var c in newClients) c.ActiveSessions--; };
         ApplySoftwareRendering(win);
         win.Show();
     }
@@ -4456,7 +4544,7 @@ Read-Host 'Press Enter to close'
         }
         else if (body.StartsWith("[*]"))
         {
-            yield return ("[*]", _brushLogSuccess);
+            yield return ("[*]", _brushLogDefault);
             body = body[3..];
         }
         else if (body.StartsWith("[ADMIN]"))
@@ -4598,10 +4686,16 @@ Read-Host 'Press Enter to close'
             return _brushLogTask;
         }
 
-        // 6. Success / General Info
-        if (msg.Contains("[+]") || msg.Contains("[*]"))
+        // 6. Success
+        if (msg.Contains("[+]"))
         {
             return _brushLogSuccess;
+        }
+
+        // 7. Neutral info
+        if (msg.Contains("[*]"))
+        {
+            return _brushLogDefault;
         }
 
         return _brushLogDefault;
@@ -4770,23 +4864,23 @@ Read-Host 'Press Enter to close'
         var lblName = new TextBlock
         {
             Text = displayName,
-            Foreground = new SolidColorBrush(Color.FromRgb(0xCC, 0xD8, 0xFF)),
             FontSize = 10,
             Margin = new Thickness(6, 3, 6, 0),
             TextTrimming = System.Windows.TextTrimming.None,
             TextWrapping = System.Windows.TextWrapping.Wrap
         };
+        lblName.SetResourceReference(TextBlock.ForegroundProperty, "ContentTextBrush");
 
         var lblId = new TextBlock
         {
             Text = client.Id,
-            Foreground = new SolidColorBrush(Color.FromRgb(0x50, 0x58, 0x70)),
             FontSize = 9,
             FontFamily = new System.Windows.Media.FontFamily("Consolas"),
             Margin = new Thickness(6, 1, 6, 4),
             TextTrimming = System.Windows.TextTrimming.None,
             TextWrapping = System.Windows.TextWrapping.NoWrap
         };
+        lblId.SetResourceReference(TextBlock.ForegroundProperty, "FieldLabelBrush");
 
         var labelStack = new System.Windows.Controls.StackPanel { Orientation = System.Windows.Controls.Orientation.Vertical };
         labelStack.Children.Add(lblName);
@@ -4800,13 +4894,13 @@ Read-Host 'Press Enter to close'
         var border = new System.Windows.Controls.Border
         {
             Margin          = new Thickness(3),
-            Background      = new SolidColorBrush(Color.FromRgb(0x07, 0x08, 0x12)),
-            BorderBrush     = new SolidColorBrush(Color.FromRgb(0x1A, 0x1E, 0x36)),
             BorderThickness = new Thickness(1),
             CornerRadius    = new System.Windows.CornerRadius(5),
             Cursor          = System.Windows.Input.Cursors.Hand,
             Child           = dp,
         };
+        border.SetResourceReference(System.Windows.Controls.Border.BackgroundProperty, "SectionBgBrush");
+        border.SetResourceReference(System.Windows.Controls.Border.BorderBrushProperty, "InputBorderBrush");
 
         // ── Hover highlight + click-to-popup ────────────────────────────────
         var capturedId    = client.Id;
@@ -4814,8 +4908,8 @@ Read-Host 'Press Enter to close'
 
         border.MouseEnter += (_, _) =>
         {
-            border.BorderBrush = new SolidColorBrush(Color.FromRgb(0x4A, 0x85, 0xF5));
-            lblName.Foreground = new SolidColorBrush(Color.FromRgb(0xFF, 0xFF, 0xFF));
+            if (TryFindResource("AccentBrush") is System.Windows.Media.Brush accent)
+                border.BorderBrush = accent;
             System.Windows.Controls.Panel.SetZIndex(border, 10);
             _screenFocusCancelCts?.Cancel();
             _screenFocusCancelCts = null;
@@ -4823,8 +4917,7 @@ Read-Host 'Press Enter to close'
         };
         border.MouseLeave += (_, _) =>
         {
-            border.BorderBrush = new SolidColorBrush(Color.FromRgb(0x1A, 0x1E, 0x36));
-            lblName.Foreground = new SolidColorBrush(Color.FromRgb(0xCC, 0xD8, 0xFF));
+            border.SetResourceReference(System.Windows.Controls.Border.BorderBrushProperty, "InputBorderBrush");
             System.Windows.Controls.Panel.SetZIndex(border, 0);
             _screenFocusCancelCts?.Cancel();
             var cts = new System.Threading.CancellationTokenSource();
@@ -5036,6 +5129,36 @@ Read-Host 'Press Enter to close'
     private static extern nint SHGetFileInfo(string pszPath, uint dwFileAttributes, ref SHFILEINFO psfi, uint cbFileInfo, uint uFlags);
     [System.Runtime.InteropServices.DllImport("user32.dll")]
     private static extern bool DestroyIcon(nint hIcon);
+    [System.Runtime.InteropServices.DllImport("dwmapi.dll")]
+    private static extern int DwmSetWindowAttribute(IntPtr hwnd, uint dwAttribute, ref int pvAttribute, int cbAttribute);
+
+    private void SuppressDwmBorder(bool restore = false)
+    {
+        try
+        {
+            var hwnd = new System.Windows.Interop.WindowInteropHelper(this).EnsureHandle();
+            if (hwnd == IntPtr.Zero) return;
+            const uint DWMWA_BORDER_COLOR = 34; // Win11 22000+
+            int color = restore ? unchecked((int)0xFFFFFFFF) : unchecked((int)0xFFFFFFFE); // DEFAULT or NONE
+            DwmSetWindowAttribute(hwnd, DWMWA_BORDER_COLOR, ref color, sizeof(int));
+        }
+        catch { }
+    }
+
+    private static void SuppressFeatureWindowBorder(System.Windows.Window win)
+    {
+        try
+        {
+            var hwnd = new System.Windows.Interop.WindowInteropHelper(win).EnsureHandle();
+            if (hwnd == IntPtr.Zero) return;
+            const uint DWMWA_BORDER_COLOR = 34;
+            int none = unchecked((int)0xFFFFFFFE); // DWMAPI_COLOR_NONE — removes Win11 1px accent border
+            DwmSetWindowAttribute(hwnd, DWMWA_BORDER_COLOR, ref none, sizeof(int));
+            win.BorderBrush     = System.Windows.Media.Brushes.Transparent;
+            win.BorderThickness = new System.Windows.Thickness(0);
+        }
+        catch { }
+    }
 
     private static System.Windows.Media.Imaging.BitmapSource? BinderGetIcon(string path)
     {
@@ -5261,10 +5384,7 @@ Read-Host 'Press Enter to close'
         new("Office2010Black",       "Office 2010 Black",   "O. 2010",  "#3A3A3A", "#1B5B99",  null, "SvgImages/Business Objects/BO_Appointment.svg"),
         new("Office2010Silver",      "Office 2010 Silver",  "O. 2010",  "#DFE0E4", "#5A6070",  null, "SvgImages/Business Objects/BO_Appointment.svg"),
         new("Seven",                 "Seven Classic",       "THEMATIC", "#D0E3F5", "#1A65BD",  "7"),                                                     // real image
-        new("WindowsXP",             "Windows XP",          "THEMATIC", "#ECE9D8", "#1657CA",  "XP"),
-        new("WXI",                   "WXI",                 "VECTOR",   "#F8F9FB", "#2E6DA4",  null, "SvgImages/Business Objects/BO_Appearance.svg"),
         new("TheBezier",             "The Bezier",          "VECTOR",   "#2C303A", "#E07B39",  null, "SvgImages/Business Objects/BO_Appearance.svg"),
-        new("Basic",                 "Basic",               "VECTOR",   "#F5F5F5", "#5080B0",  null, "SvgImages/Business Objects/BO_Appearance.svg"),
     };
 
     private string _themePickerSearch = "";
@@ -5302,11 +5422,8 @@ Read-Host 'Press Enter to close'
         ["Office2019HighContrast"] = System.Windows.Media.Color.FromRgb(0xFF, 0xFF, 0x00),
         // ── Thematic ─────────────────────────────────────────────────────────────
         ["Seven"]                = System.Windows.Media.Color.FromRgb(0x22, 0x68, 0xB8),
-        ["WindowsXP"]            = System.Windows.Media.Color.FromRgb(0x16, 0x57, 0xCA),
         // ── Vector ───────────────────────────────────────────────────────────────
-        ["WXI"]                  = System.Windows.Media.Color.FromRgb(0x2E, 0x6D, 0xA4),
         ["TheBezier"]            = System.Windows.Media.Color.FromRgb(0x3E, 0x6F, 0xA8),
-        ["Basic"]                = System.Windows.Media.Color.FromRgb(0x3E, 0x6F, 0xA8),
     };
 
     private static readonly Dictionary<string, string> _themeSidebarColors = new()
@@ -5332,10 +5449,7 @@ Read-Host 'Press Enter to close'
         ["MetropolisDark"]       = "#161B28",
         ["Office2019HighContrast"] = "#000000",
         ["Seven"]                = "#FFFFFF",
-        ["WindowsXP"]            = "#2458A8",
-        ["WXI"]                  = "#E8EEF5",
         ["TheBezier"]            = "#252A38",
-        ["Basic"]                = "#E8E8EC",
     };
 
     private void ApplyTheme(string name)
@@ -5358,6 +5472,11 @@ Read-Host 'Press Enter to close'
             }
         }
 
+        // Kill the Windows 11 DWM 1px accent border for all non-dark themes.
+        // DWMWA_BORDER_COLOR=34 (Win11 22000+) with DWMAPI_COLOR_NONE removes the OS frame line
+        // that bleeds through when the user's Windows accent color is purple/vivid.
+        SuppressDwmBorder(restore: name == "SeroDark");
+
         // Custom accent color override — skip for Seven Classic which uses a fixed Aero blue
         if (name != "Seven")
         {
@@ -5369,17 +5488,17 @@ Read-Host 'Press Enter to close'
             }
         }
 
-        // Apply DevExpress theme FIRST so its chrome renders before our custom overrides.
-        // If DX is applied after, it can reset element borders back to the previous theme's values.
         string dxName = name switch
         {
-            "SeroDark"   => "VS2017Dark",
-            "TheBezier"  => "MetropolisDark",
-            "WindowsXP"  => "Basic",
-            _            => name
+            "SeroDark"  => "VS2017Dark",
+            "TheBezier" => "MetropolisDark",
+            _           => name
         };
+
         try { DevExpress.Xpf.Core.ApplicationThemeHelper.ApplicationThemeName = dxName; }
         catch { /* DevExpress not loaded — colour palette still applies */ }
+        try { DevExpress.Xpf.Core.ThemeManager.SetThemeName(this, dxName); }
+        catch { }
         // Force window chrome redraw to prevent border bleed when switching DX themes
         Dispatcher.BeginInvoke(() => { InvalidateVisual(); UpdateLayout(); },
             System.Windows.Threading.DispatcherPriority.Render);
@@ -5423,6 +5542,9 @@ Read-Host 'Press Enter to close'
                 OutlineBorder.BorderBrush     = outlineBrush;
                 OutlineBorder.BorderThickness = outlineThick;
             }
+            // Restore DataGridCell implicit style — DX may have overwritten it in Application.Resources
+            if (Application.Current.TryFindResource("SDGCell") is System.Windows.Style dgcStyle)
+                Application.Current.Resources[typeof(System.Windows.Controls.DataGridCell)] = dgcStyle;
         }, System.Windows.Threading.DispatcherPriority.ContextIdle);
 
         // Write to Application.Current.Resources so ALL open windows update immediately
@@ -5509,6 +5631,9 @@ Read-Host 'Press Enter to close'
                 res["BtnHoverBorderBrush"]     = B("#4A5090");
                 res["BtnPressedBgBrush"]       = B("#1A1C28");
                 res["BtnFgBrush"]              = B("#E0E8F0");
+                res["ColHeaderBgBrush"]        = B("#1A1C2E");
+                res["ColHeaderFgBrush"]        = B("#6878A8");
+                res["ColHeaderBorderBrush"]    = B("#252840");
                 break;
 
             case "VS2017Blue":
@@ -5541,6 +5666,9 @@ Read-Host 'Press Enter to close'
                 res["BtnHoverBorderBrush"]     = B("#5080C8");
                 res["BtnPressedBgBrush"]       = B("#242E70");
                 res["BtnFgBrush"]              = B("#FFFFFF");
+                res["ColHeaderBgBrush"]        = B("#2040A0");
+                res["ColHeaderFgBrush"]        = B("#9ABCE8");
+                res["ColHeaderBorderBrush"]    = B("#3050C0");
                 break;
 
             case "VS2017Dark":
@@ -5573,6 +5701,9 @@ Read-Host 'Press Enter to close'
                 res["BtnHoverBorderBrush"]     = B("#7A7A7A");
                 res["BtnPressedBgBrush"]       = B("#2A2A2A");
                 res["BtnFgBrush"]              = B("#D4D4D4");
+                res["ColHeaderBgBrush"]        = B("#2D2D30");
+                res["ColHeaderFgBrush"]        = B("#808080");
+                res["ColHeaderBorderBrush"]    = B("#3F3F46");
                 break;
 
             case "VS2017Light":
@@ -5605,6 +5736,9 @@ Read-Host 'Press Enter to close'
                 res["BtnHoverBorderBrush"]     = B("#007ACC");
                 res["BtnPressedBgBrush"]       = B("#C7E5F3");
                 res["BtnFgBrush"]              = B("#1E1E1E");
+                res["ColHeaderBgBrush"]        = B("#E8E8E8");
+                res["ColHeaderFgBrush"]        = B("#555555");
+                res["ColHeaderBorderBrush"]    = B("#C8C8C8");
                 break;
 
             // ══════════════════════════════════════════════════════════════════
@@ -5640,6 +5774,9 @@ Read-Host 'Press Enter to close'
                 res["BtnHoverBorderBrush"]     = B("#5090C0");
                 res["BtnPressedBgBrush"]       = B("#B0CCDF");
                 res["BtnFgBrush"]              = B("#1A2B40");
+                res["ColHeaderBgBrush"]        = B("#C0D4E8");
+                res["ColHeaderFgBrush"]        = B("#1B5B99");
+                res["ColHeaderBorderBrush"]    = B("#8AAED8");
                 break;
 
             case "Office2010Black":
@@ -5672,6 +5809,9 @@ Read-Host 'Press Enter to close'
                 res["BtnHoverBorderBrush"]     = B("#808080");
                 res["BtnPressedBgBrush"]       = B("#303030");
                 res["BtnFgBrush"]              = B("#E8E8E8");
+                res["ColHeaderBgBrush"]        = B("#2A2A2A");
+                res["ColHeaderFgBrush"]        = B("#909090");
+                res["ColHeaderBorderBrush"]    = B("#505050");
                 break;
 
             case "Office2010Silver":
@@ -5746,6 +5886,9 @@ Read-Host 'Press Enter to close'
                 res["BtnHoverBorderBrush"]     = B("#2B579A");
                 res["BtnPressedBgBrush"]       = B("#C8DAF8");
                 res["BtnFgBrush"]              = B("#262626");
+                res["ColHeaderBgBrush"]        = B("#D0D8EA");
+                res["ColHeaderFgBrush"]        = B("#2B579A");
+                res["ColHeaderBorderBrush"]    = B("#B0C0D8");
                 break;
 
             case "Office2019Black":
@@ -5778,6 +5921,9 @@ Read-Host 'Press Enter to close'
                 res["BtnHoverBorderBrush"]     = B("#6090D0");
                 res["BtnPressedBgBrush"]       = B("#1E1E1E");
                 res["BtnFgBrush"]              = B("#D0D0D0");
+                res["ColHeaderBgBrush"]        = B("#252525");
+                res["ColHeaderFgBrush"]        = B("#707070");
+                res["ColHeaderBorderBrush"]    = B("#404040");
                 break;
 
             case "Office2019White":
@@ -5810,6 +5956,9 @@ Read-Host 'Press Enter to close'
                 res["BtnHoverBorderBrush"]     = B("#2B579A");
                 res["BtnPressedBgBrush"]       = B("#C8DAF8");
                 res["BtnFgBrush"]              = B("#262626");
+                res["ColHeaderBgBrush"]        = B("#E8EBF0");
+                res["ColHeaderFgBrush"]        = B("#2B579A");
+                res["ColHeaderBorderBrush"]    = B("#C0C4C8");
                 break;
 
             case "Office2019DarkGray":
@@ -5842,6 +5991,9 @@ Read-Host 'Press Enter to close'
                 res["BtnHoverBorderBrush"]     = B("#6090D0");
                 res["BtnPressedBgBrush"]       = B("#252525");
                 res["BtnFgBrush"]              = B("#D0D0D0");
+                res["ColHeaderBgBrush"]        = B("#333333");
+                res["ColHeaderFgBrush"]        = B("#909090");
+                res["ColHeaderBorderBrush"]    = B("#484848");
                 break;
 
             // ══════════════════════════════════════════════════════════════════
@@ -5877,6 +6029,9 @@ Read-Host 'Press Enter to close'
                 res["BtnHoverBorderBrush"]     = B("#2B6CB0");
                 res["BtnPressedBgBrush"]       = B("#C0D0F0");
                 res["BtnFgBrush"]              = B("#262626");
+                res["ColHeaderBgBrush"]        = B("#D0DCEE");
+                res["ColHeaderFgBrush"]        = B("#2B6CB0");
+                res["ColHeaderBorderBrush"]    = B("#A8B8D8");
                 break;
 
             case "Office2016DarkGraySE":
@@ -5909,6 +6064,9 @@ Read-Host 'Press Enter to close'
                 res["BtnHoverBorderBrush"]     = B("#6090C8");
                 res["BtnPressedBgBrush"]       = B("#282828");
                 res["BtnFgBrush"]              = B("#D0D0D0");
+                res["ColHeaderBgBrush"]        = B("#3A3A3A");
+                res["ColHeaderFgBrush"]        = B("#808080");
+                res["ColHeaderBorderBrush"]    = B("#505050");
                 break;
 
             case "Office2016Black":
@@ -5941,6 +6099,9 @@ Read-Host 'Press Enter to close'
                 res["BtnHoverBorderBrush"]     = B("#5080C8");
                 res["BtnPressedBgBrush"]       = B("#141414");
                 res["BtnFgBrush"]              = B("#D0D0D0");
+                res["ColHeaderBgBrush"]        = B("#222222");
+                res["ColHeaderFgBrush"]        = B("#707070");
+                res["ColHeaderBorderBrush"]    = B("#383838");
                 break;
 
             // ══════════════════════════════════════════════════════════════════
@@ -5976,6 +6137,9 @@ Read-Host 'Press Enter to close'
                 res["BtnHoverBorderBrush"]     = B("#2972BF");
                 res["BtnPressedBgBrush"]       = B("#C8D8F4");
                 res["BtnFgBrush"]              = B("#262626");
+                res["ColHeaderBgBrush"]        = B("#E8EFF8");
+                res["ColHeaderFgBrush"]        = B("#2972BF");
+                res["ColHeaderBorderBrush"]    = B("#C0D0E0");
                 break;
 
             case "Office2013DarkGray":
@@ -6008,6 +6172,9 @@ Read-Host 'Press Enter to close'
                 res["BtnHoverBorderBrush"]     = B("#5898C8");
                 res["BtnPressedBgBrush"]       = B("#303030");
                 res["BtnFgBrush"]              = B("#EBEBEB");
+                res["ColHeaderBgBrush"]        = B("#4C4C4C");
+                res["ColHeaderFgBrush"]        = B("#B0B0B0");
+                res["ColHeaderBorderBrush"]    = B("#606060");
                 break;
 
             // ══════════════════════════════════════════════════════════════════
@@ -6117,6 +6284,9 @@ Read-Host 'Press Enter to close'
                 res["BtnHoverBorderBrush"]     = B("#FFFF00");
                 res["BtnPressedBgBrush"]       = B("#808080");
                 res["BtnFgBrush"]              = B("#FFFFFF");
+                res["ColHeaderBgBrush"]        = B("#000000");
+                res["ColHeaderFgBrush"]        = B("#FFFF00");
+                res["ColHeaderBorderBrush"]    = B("#FFFFFF");
                 break;
 
             // ══════════════════════════════════════════════════════════════════
@@ -6210,107 +6380,6 @@ Read-Host 'Press Enter to close'
                 break;
 
             // ══════════════════════════════════════════════════════════════════
-            // THEMATIC — Windows XP (Luna Blue)
-            // ══════════════════════════════════════════════════════════════════
-            case "WindowsXP":
-            {
-                // Nav selection: Luna Blue gradient (bright top → vivid blue body)
-                System.Windows.Media.LinearGradientBrush XpGrad(string c0, string c1, string c2, string c3)
-                {
-                    var g = new System.Windows.Media.LinearGradientBrush
-                    {
-                        StartPoint = new System.Windows.Point(0, 0),
-                        EndPoint   = new System.Windows.Point(0, 1)
-                    };
-                    System.Windows.Media.Color Cx(string h) => (System.Windows.Media.Color)
-                        System.Windows.Media.ColorConverter.ConvertFromString(h);
-                    g.GradientStops.Add(new System.Windows.Media.GradientStop(Cx(c0), 0.00));
-                    g.GradientStops.Add(new System.Windows.Media.GradientStop(Cx(c1), 0.44));
-                    g.GradientStops.Add(new System.Windows.Media.GradientStop(Cx(c2), 0.45));
-                    g.GradientStops.Add(new System.Windows.Media.GradientStop(Cx(c3), 1.00));
-                    g.Freeze();
-                    return g;
-                }
-                System.Windows.Media.LinearGradientBrush XpBtn4(string h0, string h1, string h2, string h3)
-                {
-                    var gr = new System.Windows.Media.LinearGradientBrush();
-                    gr.StartPoint = new System.Windows.Point(0, 0);
-                    gr.EndPoint   = new System.Windows.Point(0, 1);
-                    gr.GradientStops.Add(new System.Windows.Media.GradientStop(
-                        (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(h0), 0.0));
-                    gr.GradientStops.Add(new System.Windows.Media.GradientStop(
-                        (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(h1), 0.49));
-                    gr.GradientStops.Add(new System.Windows.Media.GradientStop(
-                        (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(h2), 0.5));
-                    gr.GradientStops.Add(new System.Windows.Media.GradientStop(
-                        (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(h3), 1.0));
-                    gr.Freeze();
-                    return gr;
-                }
-                res["WindowOutlineBrush"]      = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Colors.Transparent);
-                res["WindowOutlineThickness"]  = new System.Windows.Thickness(0);
-                res["NavSelBgBrush"]     = XpGrad("#6AABFF", "#316AC5", "#1E5AB5", "#4A88DC");
-                // Nav hover: XP Luna sidebar hover (translucent highlight)
-                res["NavHoverBgBrush"]   = XpGrad("#C8E4FF", "#A0C8F0", "#88B4E8", "#B0D0F8");
-                // Normal button: white-top silver pops clearly against wheat section background
-                res["BtnBgBrush"]        = XpBtn4("#FFFFFF", "#E8E4D8", "#D4D0C4", "#ECEADF");
-                // Hover: Luna Blue highlight
-                res["BtnHoverBgBrush"]   = XpBtn4("#EAF4FF", "#C8E0FF", "#B0D0FF", "#D8ECFF");
-                // Pressed: deeper blue
-                res["BtnPressedBgBrush"] = XpBtn4("#B0CCEE", "#88AADC", "#6890C8", "#90B4E0");
-                res["BtnPrimaryBgBrush"] = XpBtn4("#86C440", "#5FA828", "#479018", "#6ABE38");  // XP authentic green (Start button)
-                res["SectionBgBrush"]    = B("#ECE9D8");  // authentic XP Luna wheat — buttons pop against this
-                res["ActivityBgBrush"]   = B("#E4E1D0");  // slightly darker wheat for row alternation
-                res["NavIconBrush"]      = B("#FFFFFF");
-                res["NavTextBrush"]      = B("#F0F0F0");
-                res["NavHoverIconBrush"] = B("#0D3680");
-                res["NavHoverTextBrush"] = B("#0A2660");
-                res["NavSelTextBrush"]   = B("#FFFFFF");
-                res["NavSelIconBrush"]   = B("#FFFFFF");
-                res["NavSectionBrush"]   = B("#7898D8");
-                res["SidebarCtrlBgBrush"]      = B("#1A4898");
-                res["SidebarCtrlBorderBrush"]  = B("#123878");
-                res["SidebarCtrlTextBrush"]    = B("#FFFFFF");
-                res["WindowBgBrush"]           = B("#ECE9D8");  // match section wheat
-                res["TitleBgBrush"]            = B("#1657CA");
-                res["TitleBorderBrush"]        = B("#0A3898");
-                res["SectionBorderBrush"]      = B("#ACA899");  // darker for visibility on wheat
-                res["InputBgBrush"]            = B("#FFFFFF");
-                res["InputBorderBrush"]        = B("#7F9DB9");
-                res["ContentTextBrush"]        = B("#000000");
-                res["LabelBrush"]              = B("#333333");
-                res["FieldLabelBrush"]         = B("#444466");
-                res["BtnBorderBrush"]          = B("#767676");  // classic XP gray border — visible on wheat
-                res["BtnHoverBorderBrush"]     = B("#C0A030");
-                res["BtnFgBrush"]              = B("#000000");
-                // XP Luna Blue gradient sidebar — overrides the solid color set above
-                {
-                    var xpSidebar = new System.Windows.Media.LinearGradientBrush
-                    {
-                        StartPoint = new System.Windows.Point(0, 0),
-                        EndPoint   = new System.Windows.Point(0, 1)
-                    };
-                    System.Windows.Media.Color XC(string h) => (System.Windows.Media.Color)
-                        System.Windows.Media.ColorConverter.ConvertFromString(h);
-                    xpSidebar.GradientStops.Add(new System.Windows.Media.GradientStop(XC("#2E6CC8"), 0.00));
-                    xpSidebar.GradientStops.Add(new System.Windows.Media.GradientStop(XC("#2060B8"), 0.40));
-                    xpSidebar.GradientStops.Add(new System.Windows.Media.GradientStop(XC("#1650A8"), 0.70));
-                    xpSidebar.GradientStops.Add(new System.Windows.Media.GradientStop(XC("#1040A0"), 1.00));
-                    xpSidebar.Freeze();
-                    res["SidebarBgBrush"]     = xpSidebar;
-                    res["SidebarBorderBrush"] = B("#1030A0");
-                }
-                res["AlternatingRowBgBrush"] = B("#F0EDDF");
-                res["RowSelBgBrush"]         = B("#B8CEEA");
-                res["RowSelTextBrush"]       = B("#000000");
-                res["RowSelBorderBrush"]     = B("#4A78C8");
-                res["ColHeaderBgBrush"]      = B("#BDD0E4");
-                res["ColHeaderFgBrush"]      = B("#000000");
-                res["ColHeaderBorderBrush"]  = B("#7F9DB9");
-                break;
-            }
-
-            // ══════════════════════════════════════════════════════════════════
             // DEFAULT — SeroDark (+ variant accent colours)
             // ══════════════════════════════════════════════════════════════════
             default:
@@ -6356,49 +6425,6 @@ Read-Host 'Press Enter to close'
             // ══════════════════════════════════════════════════════════════════
             // VECTOR
             // ══════════════════════════════════════════════════════════════════
-            case "WXI":
-                res["WindowOutlineBrush"]      = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Colors.Transparent);
-                res["WindowOutlineThickness"]  = new System.Windows.Thickness(0);
-                res["NavIconBrush"]            = B("#5A7090");
-                res["NavTextBrush"]            = B("#2A3A50");
-                res["NavHoverBgBrush"]         = B("#D8E5F0");
-                res["NavHoverIconBrush"]       = B("#2E6DA4");
-                res["NavHoverTextBrush"]       = B("#1A2A40");
-                res["NavSelBgBrush"]           = B("#0078D4");
-                res["NavSelTextBrush"]         = B("#FFFFFF");
-                res["NavSelIconBrush"]         = B("#FFFFFF");
-                res["NavSectionBrush"]         = B("#7090A8");
-                res["SidebarBgBrush"]          = B("#E8EEF5");    // explicit — prevents DX async bleed
-                res["SidebarBorderBrush"]      = B("#9AAABB");
-                res["SidebarCtrlBgBrush"]      = B("#E0EAF3");
-                res["SidebarCtrlBorderBrush"]  = B("#C0D0E0");
-                res["SidebarCtrlTextBrush"]    = B("#607080");
-                res["WindowBgBrush"]           = B("#F5F7FA");
-                res["TitleBgBrush"]            = B("#2E6DA4");
-                res["TitleBorderBrush"]        = B("#1C5080");
-                res["SectionBgBrush"]          = B("#FFFFFF");
-                res["SectionBorderBrush"]      = B("#D0DCE8");
-                res["ActivityBgBrush"]         = B("#F0F4F8");
-                res["InputBgBrush"]            = B("#FFFFFF");
-                res["InputBorderBrush"]        = B("#C0D0E0");
-                res["ContentTextBrush"]        = B("#1A2030");
-                res["LabelBrush"]              = B("#4A6080");
-                res["FieldLabelBrush"]         = B("#5A7090");
-                res["BtnBgBrush"]              = B("#ECEFF4");
-                res["BtnBorderBrush"]          = B("#C4CEDC");
-                res["BtnHoverBgBrush"]         = B("#DDE3EC");
-                res["BtnHoverBorderBrush"]     = B("#A8B4C0");
-                res["BtnPressedBgBrush"]       = B("#CFD8E4");
-                res["BtnFgBrush"]              = B("#1A2030");
-                res["AlternatingRowBgBrush"]   = B("#EDF2F8");
-                res["RowSelBgBrush"]           = B("#CCE4F7");
-                res["RowSelTextBrush"]         = B("#1A2030");
-                res["RowSelBorderBrush"]       = B("#0078D4");
-                res["ColHeaderBgBrush"]        = B("#D5E5F5");
-                res["ColHeaderFgBrush"]        = B("#1A2A40");
-                res["ColHeaderBorderBrush"]    = B("#96BAD8");
-                break;
-
             case "TheBezier":
                 res["NavIconBrush"]            = B("#6878A8");
                 res["NavTextBrush"]            = B("#8090B8");
@@ -6436,44 +6462,6 @@ Read-Host 'Press Enter to close'
                 res["ColHeaderBorderBrush"]    = B("#2A3050");
                 break;
 
-            case "Basic":
-                res["WindowOutlineBrush"]      = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Colors.Transparent);
-                res["WindowOutlineThickness"]  = new System.Windows.Thickness(0);
-                res["NavIconBrush"]            = B("#606060");
-                res["NavTextBrush"]            = B("#444444");
-                res["NavHoverBgBrush"]         = B("#E0E8F0");
-                res["NavHoverIconBrush"]       = B("#3E6FA8");
-                res["NavHoverTextBrush"]       = B("#1A1A1A");
-                res["NavSelBgBrush"]           = B("#0078D4");
-                res["NavSelTextBrush"]         = B("#FFFFFF");
-                res["NavSelIconBrush"]         = B("#FFFFFF");
-                res["NavSectionBrush"]         = B("#808080");
-                res["SidebarBgBrush"]          = B("#E8E8EC");
-                res["SidebarBorderBrush"]      = B("#9AAABB");
-                res["SidebarCtrlBgBrush"]      = B("#EBEBEB");
-                res["SidebarCtrlBorderBrush"]  = B("#C8C8C8");
-                res["SidebarCtrlTextBrush"]    = B("#808080");
-                res["WindowBgBrush"]           = B("#F5F5F5");
-                res["TitleBgBrush"]            = B("#DCDCDC");
-                res["TitleBorderBrush"]        = B("#C0C0C0");
-                res["SectionBgBrush"]          = B("#FFFFFF");
-                res["SectionBorderBrush"]      = B("#D0D0D0");
-                res["ActivityBgBrush"]         = B("#F0F0F0");
-                res["InputBgBrush"]            = B("#FFFFFF");
-                res["InputBorderBrush"]        = B("#C0C0C8");
-                res["ContentTextBrush"]        = B("#1A1A1A");
-                res["LabelBrush"]              = B("#505050");
-                res["FieldLabelBrush"]         = B("#606060");
-                res["BtnBgBrush"]              = B("#EEEEEE");
-                res["BtnBorderBrush"]          = B("#A0A0A0");
-                res["BtnHoverBgBrush"]         = B("#E0E8F0");
-                res["BtnHoverBorderBrush"]     = B("#0078D4");
-                res["BtnPressedBgBrush"]       = B("#D0D8E8");
-                res["BtnFgBrush"]              = B("#1A1A1A");
-                res["ColHeaderBgBrush"]        = B("#DCDCDC");
-                res["ColHeaderFgBrush"]        = B("#1A1A1A");
-                res["ColHeaderBorderBrush"]    = B("#C0C0C0");
-                break;
         }
 
         // Auto-derive card/chart/progress colors from the window background brightness.
@@ -6502,23 +6490,19 @@ Read-Host 'Press Enter to close'
                 altBrushL.Freeze();
                 res["AlternatingRowBgBrush"] = altBrushL;
 
-                // Light theme row selection: pastel accent blend — clearly distinct from nav selection
-                {
-                    bool hasHue = Math.Max(color.R, Math.Max(color.G, color.B)) - Math.Min(color.R, Math.Min(color.G, color.B)) > 30
-                                  && (color.R + color.G + color.B) > 100;
-                    if (!hasHue) {
-                        res["RowSelBgBrush"]     = B("#D0D8E4");
-                        res["RowSelTextBrush"]   = B("#0A1428");
-                        res["RowSelBorderBrush"] = B("#8090A8");
-                    } else {
-                        var rr = (byte)Math.Min(255.0, color.R * 0.28 + 0xF5 * 0.72);
-                        var rg = (byte)Math.Min(255.0, color.G * 0.22 + 0xF5 * 0.78);
-                        var rb = (byte)Math.Min(255.0, color.B * 0.38 + 0xF7 * 0.62);
-                        res["RowSelBgBrush"]     = B($"#{rr:X2}{rg:X2}{rb:X2}");
-                        res["RowSelTextBrush"]   = B("#0A1430");
-                        res["RowSelBorderBrush"] = accentBrush;
-                    }
-                }
+                // Light theme row hover: accent tint at 25% opacity
+                var hoverBrushL = new System.Windows.Media.SolidColorBrush(
+                    System.Windows.Media.Color.FromArgb(0x40, color.R, color.G, color.B));
+                hoverBrushL.Freeze();
+                res["RowHoverBgBrush"] = hoverBrushL;
+                // Light theme row selection: rubberband-like accent fill at 70% opacity
+                var selBrushL = new System.Windows.Media.SolidColorBrush(
+                    System.Windows.Media.Color.FromArgb(0x70, color.R, color.G, color.B));
+                selBrushL.Freeze();
+                res["RowSelBgBrush"]     = selBrushL;
+                // Selection text: always dark — semi-transparent accent on a light bg stays light
+                res["RowSelTextBrush"]   = B("#0A1428");
+                res["RowSelBorderBrush"] = accentBrush;
             }
             else
             {
@@ -6547,27 +6531,28 @@ Read-Host 'Press Enter to close'
                 altBrushD.Freeze();
                 res["AlternatingRowBgBrush"] = altBrushD;
 
-                // Dark theme row selection: accent-tinted deeper selection, distinct from near-black NavSelBgBrush
+                // Dark theme row hover: accent overlay at 25% opacity
+                var hoverBrushD = new System.Windows.Media.SolidColorBrush(
+                    System.Windows.Media.Color.FromArgb(0x40, color.R, color.G, color.B));
+                hoverBrushD.Freeze();
+                res["RowHoverBgBrush"] = hoverBrushD;
+                // Dark theme row selection: rubberband-like accent fill at 55% opacity
+                var selBrushD = new System.Windows.Media.SolidColorBrush(
+                    System.Windows.Media.Color.FromArgb(0x55, color.R, color.G, color.B));
+                selBrushD.Freeze();
+                res["RowSelBgBrush"] = selBrushD;
                 {
                     bool hasHue = Math.Max(color.R, Math.Max(color.G, color.B)) - Math.Min(color.R, Math.Min(color.G, color.B)) > 30
                                   && (color.R + color.G + color.B) > 100;
-                    if (!hasHue) {
-                        // Near-black/gray accent → "gris pour noir" as requested
-                        res["RowSelBgBrush"]     = B("#222838");
-                        res["RowSelTextBrush"]   = B("#B8C8DC");
-                        res["RowSelBorderBrush"] = B("#3A4860");
-                    } else {
-                        // Strong accent-tinted selection — clearly distinct on dark bg (njrat-style)
-                        var rr = (byte)Math.Min(255.0, color.R * 0.60 + 0x18);
-                        var rg = (byte)Math.Min(255.0, color.G * 0.50 + 0x18);
-                        var rb = (byte)Math.Min(255.0, color.B * 0.72 + 0x18);
-                        res["RowSelBgBrush"]     = B($"#{rr:X2}{rg:X2}{rb:X2}");
-                        res["RowSelTextBrush"]   = B("#FFFFFF");
-                        res["RowSelBorderBrush"] = accentBrush;
-                    }
+                    res["RowSelTextBrush"]   = hasHue ? B("#FFFFFF") : B("#B8C8DC");
+                    res["RowSelBorderBrush"] = accentBrush;
                 }
             }
         }
+
+        // HighContrast: yellow accent → black selection text for accessibility
+        if (name == "Office2019HighContrast")
+            res["RowSelTextBrush"] = B("#000000");
 
         // Swap ScrollBar implicit style: each classic theme gets its own wide scrollbar style;
         // all modern/dark themes get the thin modern scrollbar.
@@ -6577,6 +6562,8 @@ Read-Host 'Press Enter to close'
             {
                 "Seven"     => "ClassicScrollBarStyle",
                 "WindowsXP" => "XPScrollBarStyle",
+                "WXI"       => "NeutralScrollBarStyle",
+                "Basic"     => "NeutralScrollBarStyle",
                 _           => "ModernScrollBarStyle"
             };
             Resources[typeof(System.Windows.Controls.Primitives.ScrollBar)] =
@@ -6602,6 +6589,30 @@ Read-Host 'Press Enter to close'
             "AlternatingRowBgBrush", "RowSelBgBrush", "RowSelTextBrush", "RowSelBorderBrush"
         })
             if (res.Contains(key)) wRes[key] = res[key];
+
+        // Row selection border and hover — server-window DataGrid only, not propagated to feature windows.
+        // Seven Classic: Win7 Aero look has no left accent stripe and a subtle flat hover tint.
+        if (name == "Seven")
+        {
+            // Re-assert Seven's fixed Aero blue selection (auto-derivation above may have overridden it)
+            wRes["RowSelBgBrush"]     = B("#B8DAFA");
+            wRes["RowSelTextBrush"]   = B("#0E2848");
+            wRes["RowSelBorderBrush"] = B("#5CA8E0");
+            wRes["RowBorderThicknessKey"] = new System.Windows.Thickness(0);
+            var sevenHover = new System.Windows.Media.SolidColorBrush(
+                System.Windows.Media.Color.FromArgb(80, 130, 185, 240));
+            sevenHover.Freeze();
+            wRes["RowHoverBgBrush"] = sevenHover;
+        }
+        else
+        {
+            wRes["RowBorderThicknessKey"] = new System.Windows.Thickness(0);
+            // Row hover: accent tint at 25% opacity — clearly less prominent than selection fill
+            var rowHoverBrush = new System.Windows.Media.SolidColorBrush(
+                System.Windows.Media.Color.FromArgb(0x40, color.R, color.G, color.B));
+            rowHoverBrush.Freeze();
+            wRes["RowHoverBgBrush"] = rowHoverBrush;
+        }
 
         // Per-theme font family — cascades to all window content via WPF inheritance.
         // Consolas for dark/technical themes, Calibri for Office suites, Segoe UI elsewhere.
@@ -6684,6 +6695,21 @@ Read-Host 'Press Enter to close'
         }));
 
         UpdateLogBrushes(name);
+
+        // Suppress DX chrome border on ALL open feature windows for legacy system themes.
+        // SeroDark / modern themes: no action (each window handles its own chrome via DX).
+        if (name is "WXI" or "WindowsXP" or "Basic")
+        {
+            Dispatcher.BeginInvoke(() =>
+            {
+                foreach (var w in Application.Current.Windows.OfType<System.Windows.Window>())
+                {
+                    if (w is ServerWindow) continue;
+                    w.BorderBrush     = System.Windows.Media.Brushes.Transparent;
+                    w.BorderThickness = new System.Windows.Thickness(0);
+                }
+            }, System.Windows.Threading.DispatcherPriority.ContextIdle);
+        }
 
         // Hide accent palette for themes with a fixed accent (Seven Classic, Windows XP).
         if (AccentSection != null)
@@ -7127,6 +7153,11 @@ Read-Host 'Press Enter to close'
         UpdateColHeader(GridClients, "RAM",      Lang.Get("COL_RAM"));
         UpdateColHeader(GridClients, "CAM",      Lang.Get("COL_CAM"));
         UpdateColHeader(GridClients, "WINDOW",   Lang.Get("COL_WINDOW"));
+        UpdateColHeader(GridClients, "STATUS",   Lang.Get("COL_STATUS"));
+        UpdateColHeader(GridClients, "LOAD",     Lang.Get("COL_LOAD"));
+        UpdateColHeader(GridClients, "PING",     Lang.Get("COL_PING"));
+        UpdateColHeader(GridClients, "TAG",      Lang.Get("COL_TAG"));
+        UpdateColHeader(GridClients, "ID",       Lang.Get("COL_ID"));
 
         // ── DataGrid column headers — All Clients grid ──
         if (GridAllClients != null)
@@ -7143,6 +7174,8 @@ Read-Host 'Press Enter to close'
             UpdateColHeader(GridAllClients, "RAM",        Lang.Get("COL_RAM"));
             UpdateColHeader(GridAllClients, "FIRST SEEN", Lang.Get("COL_FIRST_SEEN"));
             UpdateColHeader(GridAllClients, "LAST SEEN",  Lang.Get("COL_LAST_SEEN"));
+            UpdateColHeader(GridAllClients, "ID",         Lang.Get("COL_ID"));
+            UpdateColHeader(GridAllClients, "TAG",        Lang.Get("COL_TAG"));
         }
 
         // ── Context menu group headers ──
@@ -7308,11 +7341,32 @@ Read-Host 'Press Enter to close'
         if (SndPlyLbl_Upload      != null) SndPlyLbl_Upload.Text      = Lang.Get("SND_PLAY");
         if (SndPlyLbl_FileDelete  != null) SndPlyLbl_FileDelete.Text  = Lang.Get("SND_PLAY");
 
+        // ── AutoTask panel buttons ──
+        if (AtBtnAddFileTxt != null) AtBtnAddFileTxt.Text = Lang.Get("AT_ADD_FILE");
+        if (AtBtnExclCTxt   != null) AtBtnExclCTxt.Text   = Lang.Get("AT_EXCL_C");
+        if (AtBtnDisUacTxt  != null) AtBtnDisUacTxt.Text  = Lang.Get("AT_DIS_UAC");
+        if (AtBtnBlkAvTxt   != null) AtBtnBlkAvTxt.Text   = Lang.Get("AT_BLK_AV");
+        if (AtBtnBlkRstTxt  != null) AtBtnBlkRstTxt.Text  = Lang.Get("AT_BLK_RST");
+        if (AtBtnBotKillTxt != null) AtBtnBotKillTxt.Text = Lang.Get("AT_BOTKILL");
+        if (AtBtnCustomTxt  != null) AtBtnCustomTxt.Text  = Lang.Get("AT_CUSTOM");
+        if (AtBtnRemoveTxt  != null) AtBtnRemoveTxt.Text  = Lang.Get("AT_REMOVE");
+        if (AtHintText      != null) AtHintText.Text       = Lang.Get("AT_EXEC_HINT");
+
+        // ── AutoTask DataGrid column headers ──
+        UpdateColHeader(GridAutoTasks, "NAME",       Lang.Get("AT_COL_NAME"));
+        UpdateColHeader(GridAutoTasks, "TYPE",       Lang.Get("AT_COL_TYPE"));
+        UpdateColHeader(GridAutoTasks, "SIZE",       Lang.Get("AT_COL_SIZE"));
+        UpdateColHeader(GridAutoTasks, "EXECUTIONS", Lang.Get("AT_COL_EXEC"));
+        UpdateColHeader(GridAutoTasks, "ADDED",      Lang.Get("AT_COL_ADDED"));
+
         // ── Empty state placeholder ──
         if (TxtNoRecords    != null) TxtNoRecords.Text    = Lang.Get("NO_RECORDS");
         if (BtnClearOffline != null) BtnClearOffline.Content = $"\U0001F5D1  {Lang.Get("CLEAR_OFFLINE")}";
         if (TxtAllClientsCount != null && _store != null)
             TxtAllClientsCount.Text = $"{_store.AllClients.Count} {Lang.Get("RECORDS_COUNT")}";
+
+        // ── Grid filter labels ──
+        if (TxtFilterAdminOnly != null) TxtFilterAdminOnly.Text = Lang.Get("FILTER_ADMIN_ONLY");
 
         // ── Server status (refresh current state text) ──
         if (TxtServerStatus != null)

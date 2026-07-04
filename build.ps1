@@ -39,6 +39,16 @@ if (Test-Path $serverOut) { Remove-Item $serverOut -Recurse -Force }
 Copy-Item $tmpOut $serverOut -Recurse
 Write-OK "Server -> dist\server\SeroServer.exe"
 
+# Copy Stubs (needed by crypter/loader at runtime — csproj already marks them PreserveNewest,
+# but we copy explicitly here too in case of edge cases with the publish pipeline)
+$stubsSrc = Join-Path $Server "Stubs"
+$stubsDst = Join-Path $serverOut "Stubs"
+if (Test-Path $stubsSrc) {
+    New-Item -ItemType Directory -Path $stubsDst -Force | Out-Null
+    Copy-Item (Join-Path $stubsSrc "*") $stubsDst -ErrorAction SilentlyContinue
+    Write-OK "Stubs -> dist\server\Stubs\"
+}
+
 
 # Copy stub source (needed by builder at runtime)
 $stubSrc = Join-Path $Root "stub"

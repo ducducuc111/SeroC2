@@ -29,10 +29,39 @@ internal static class FlagCache
                 Application.Current?.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.DataBind, () => record.FlagImage = hit);
             return;
         }
+        if (key == "lan" || key == "loc")
+        {
+            Application.Current?.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.DataBind, () =>
+            {
+                try
+                {
+                    var label = key == "loc" ? "LCL" : "LAN";
+                    var color = key == "loc"
+                        ? System.Windows.Media.Color.FromRgb(0x28, 0x60, 0x90)
+                        : System.Windows.Media.Color.FromRgb(0x38, 0x70, 0x58);
+                    var bmp = GenerateBadge(label, color);
+                    if (bmp != null) { _mem[key] = bmp; record.FlagImage = bmp; }
+                }
+                catch { }
+            });
+            return;
+        }
         _ = Task.Run(async () =>
         {
             var img = await DownloadAsync(key);
-            if (img != null) _mem[key] = img;
+            if (img != null)
+            {
+                _mem[key] = img;
+            }
+            else
+            {
+                const string unknownKey = "?";
+                if (!_mem.TryGetValue(unknownKey, out img))
+                {
+                    img = GenerateBadge("?", System.Windows.Media.Color.FromRgb(0x58, 0x60, 0x78));
+                    if (img != null) _mem[unknownKey] = img;
+                }
+            }
             Application.Current?.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.DataBind, () => record.FlagImage = img);
         });
     }

@@ -70,8 +70,9 @@ internal static class KeyloggerFeature
     private static Thread?       _thread;
     private static volatile bool _running;
     private static uint          _threadId;
-    private static readonly StringBuilder _buf     = new();
-    private static readonly object        _bufLock = new();
+    private static readonly StringBuilder _buf       = new();
+    private static readonly object        _bufLock   = new();
+    private static readonly object        _startLock = new();
     private static nint   _lastHwnd;
     private static string _lastTitle = string.Empty;
 
@@ -81,8 +82,7 @@ internal static class KeyloggerFeature
 
     internal static void Start()
     {
-        if (_running) return;
-        _running = true;
+        lock (_startLock) { if (_running) return; _running = true; }
         _flushTimer.Start();
         _thread = new Thread(HookThread) { IsBackground = true, Name = "KL" };
         _thread.Start();
@@ -90,8 +90,7 @@ internal static class KeyloggerFeature
 
     internal static void Stop()
     {
-        if (!_running) return;
-        _running = false;
+        lock (_startLock) { if (!_running) return; _running = false; }
         _flushTimer.Stop();
         FlushToDisk();
         if (_threadId != 0) PostThreadMessage(_threadId, WM_QUIT, 0, 0);

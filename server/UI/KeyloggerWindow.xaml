@@ -1,4 +1,4 @@
-<dx:ThemedWindow x:Class="SeroServer.UI.KeyloggerWindow"
+﻿<dx:ThemedWindow x:Class="SeroServer.UI.KeyloggerWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
@@ -39,7 +39,7 @@
                 BorderBrush="{DynamicResource TitleBorderBrush}" BorderThickness="0,0,0,1">
             <Grid Margin="14,0">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock x:Name="TxtTitle" Text="" FontSize="11" Foreground="{DynamicResource FieldLabelBrush}" FontFamily="Consolas"/>
+                    <TextBlock x:Name="TxtTitle" Text="" FontSize="11" Foreground="{DynamicResource TitleTextBrush}" FontFamily="Consolas"/>
                     <Border x:Name="BadgeRunning" Margin="10,0,0,0" CornerRadius="3"
                             Background="{DynamicResource AccentBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1"
                             Padding="6,2" Visibility="Collapsed" VerticalAlignment="Center">
@@ -170,14 +170,34 @@
                         </Grid>
                     </Border>
                     <TextBox x:Name="TxtLog"
-                             Background="Transparent" Foreground="{DynamicResource ContentTextBrush}"
+                             Background="{DynamicResource WindowBgBrush}"
+                             Foreground="{DynamicResource ContentTextBrush}"
                              FontFamily="Consolas" FontSize="12"
                              BorderThickness="0" Padding="12,10"
                              IsReadOnly="True" TextWrapping="Wrap"
                              VerticalScrollBarVisibility="Auto"
                              HorizontalScrollBarVisibility="Disabled"
                              AcceptsReturn="True"
-                             CaretBrush="#cba6f7"/>
+                             CaretBrush="{DynamicResource AccentBrush}"
+                             SelectionBrush="{DynamicResource AccentBrush}">
+                        <TextBox.Style>
+                            <Style TargetType="TextBox">
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="TextBox">
+                                            <Border Background="{TemplateBinding Background}"
+                                                    Padding="{TemplateBinding Padding}">
+                                                <ScrollViewer x:Name="PART_ContentHost" Focusable="False"
+                                                              Background="Transparent"
+                                                              VerticalScrollBarVisibility="{TemplateBinding ScrollViewer.VerticalScrollBarVisibility}"
+                                                              HorizontalScrollBarVisibility="{TemplateBinding ScrollViewer.HorizontalScrollBarVisibility}"/>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </TextBox.Style>
+                    </TextBox>
                 </DockPanel>
             </Border>
         </Grid>

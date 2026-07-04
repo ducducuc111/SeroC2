@@ -49,6 +49,15 @@ public partial class App : Application
             e.Handled = true;
             return;
         }
+        // Suppress WPF HwndWrapper dispatcher-suspended error from feature windows closing during rendering
+        if (e.Exception is InvalidOperationException
+            && e.Exception.Message.Contains("Dispatcher processing has been suspended")
+            && e.Exception.StackTrace is { } st3
+            && st3.Contains("HwndWrapper"))
+        {
+            e.Handled = true;
+            return;
+        }
         // Unknown crash — log full details live and show dialog
         var shortMsg = $"{e.Exception?.GetType().Name}: {e.Exception?.Message?.Split('\n')[0]}";
         LiveLog?.Invoke($"[CRASH] {shortMsg}");
@@ -64,8 +73,19 @@ public partial class App : Application
     private void DataGrid_SelectOnClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
     {
         var grid = (System.Windows.Controls.DataGrid)sender;
-        var row = System.Windows.Controls.ItemsControl.ContainerFromElement(grid, e.OriginalSource as DependencyObject) as System.Windows.Controls.DataGridRow;
-        if (row != null) { row.IsSelected = true; grid.Focus(); }
+        var row  = System.Windows.Controls.ItemsControl.ContainerFromElement(grid, e.OriginalSource as DependencyObject) as System.Windows.Controls.DataGridRow;
+        // Let DataGrid handle Ctrl/Shift multi-select and toggle natively
+        if (System.Windows.Input.Keyboard.Modifiers != System.Windows.Input.ModifierKeys.None) return;
+        if (row == null) { grid.UnselectAll(); return; }
+        row.IsSelected = true;
+        grid.Focus();
+    }
+
+    private void DataGrid_EnableRubberBand(object sender, RoutedEventArgs e)
+    {
+        var grid = (System.Windows.Controls.DataGrid)sender;
+        if (grid.SelectionMode == System.Windows.Controls.DataGridSelectionMode.Extended)
+            SeroServer.UI.RubberBandSelector.Enable(grid);
     }
 
     private static void WriteCrashLog(Exception? ex)

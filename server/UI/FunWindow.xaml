@@ -1,4 +1,4 @@
-<dx:ThemedWindow x:Class="SeroServer.UI.FunWindow"
+﻿<dx:ThemedWindow x:Class="SeroServer.UI.FunWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
@@ -93,7 +93,7 @@
             <Border DockPanel.Dock="Top" Height="40" Background="{DynamicResource TitleBgBrush}" BorderBrush="{DynamicResource TitleBorderBrush}" BorderThickness="0,0,0,1">
                 <Grid Margin="14,0">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock x:Name="TxtTitle" Text="" FontSize="11" Foreground="{DynamicResource FieldLabelBrush}" FontFamily="Consolas"/>
+                        <TextBlock x:Name="TxtTitle" Text="" FontSize="11" Foreground="{DynamicResource TitleTextBrush}" FontFamily="Consolas"/>
                     </StackPanel>
                 </Grid>
             </Border>
@@ -265,7 +265,8 @@
                                              BorderBrush="{DynamicResource InputBorderBrush}" BorderThickness="1"
                                              Padding="4,3" FontFamily="Consolas" FontSize="11"
                                              Margin="0,0,4,0"
-                                             VerticalContentAlignment="Center"/>
+                                             VerticalContentAlignment="Center"
+                                             Style="{StaticResource STxt}"/>
                                     <TextBlock Text="sec" Foreground="{DynamicResource LabelBrush}" FontSize="11" Margin="0,0,6,0" VerticalAlignment="Center"/>
                                     <Button x:Name="BtnCrazyActivate" Content="Activate" Style="{StaticResource FBtnOrange}" Click="CrazyMouse_Click"/>
                                 </StackPanel>
@@ -283,7 +284,8 @@
                                          Background="{DynamicResource SidebarCtrlBgBrush}" Foreground="{DynamicResource ContentTextBrush}"
                                          BorderBrush="{DynamicResource InputBorderBrush}" BorderThickness="1"
                                          Padding="6,4" FontFamily="Consolas" FontSize="11"
-                                         Margin="0,0,0,6" Height="28" VerticalContentAlignment="Center"/>
+                                         Margin="0,0,0,6" Height="28" VerticalContentAlignment="Center"
+                                         Style="{StaticResource STxt}"/>
                                 <Button x:Name="BtnSpeak" Content="Speak" HorizontalAlignment="Left" Style="{StaticResource FBtnPurple}" Click="Speak_Click"/>
                             </StackPanel>
                         </Border>
@@ -299,7 +301,8 @@
                                          Background="{DynamicResource SidebarCtrlBgBrush}" Foreground="{DynamicResource ContentTextBrush}"
                                          BorderBrush="{DynamicResource InputBorderBrush}" BorderThickness="1"
                                          Padding="6,4" FontFamily="Consolas" FontSize="11"
-                                         Margin="0,0,0,6" Height="28" VerticalContentAlignment="Center"/>
+                                         Margin="0,0,0,6" Height="28" VerticalContentAlignment="Center"
+                                         Style="{StaticResource STxt}"/>
                                 <Button x:Name="BtnMsgShow" Content="Show" HorizontalAlignment="Left" Style="{StaticResource FBtnOrange}" Click="MsgBox_Click"/>
                             </StackPanel>
                         </Border>
@@ -315,7 +318,8 @@
                                          Background="{DynamicResource SidebarCtrlBgBrush}" Foreground="{DynamicResource ContentTextBrush}"
                                          BorderBrush="{DynamicResource InputBorderBrush}" BorderThickness="1"
                                          Padding="6,4" FontFamily="Consolas" FontSize="10"
-                                         Margin="0,0,0,6" Height="26" VerticalContentAlignment="Center"/>
+                                         Margin="0,0,0,6" Height="26" VerticalContentAlignment="Center"
+                                         Style="{StaticResource STxt}"/>
                                 <Button x:Name="BtnOpenUrl" Content="Open" HorizontalAlignment="Left" Style="{StaticResource FBtnPurple}" Click="OpenUrl_Click"/>
                             </StackPanel>
                         </Border>

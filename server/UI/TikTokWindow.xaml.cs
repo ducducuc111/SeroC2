@@ -75,6 +75,8 @@ public partial class TikTokWindow : ThemedWindow
                 _clients[^1].Selected = preSelected.Contains(c.Id);
         }
 
+        Loaded += (_, _) => UpdateSelCount();
+
         // Track connects/disconnects
         _server.ClientConnected    += OnClientConnected;
         _server.ClientDisconnected += OnClientDisconnected;
@@ -104,6 +106,7 @@ public partial class TikTokWindow : ThemedWindow
         _clients.Add(vm);
         RegisterHandlers(vm.Id);
         UpdateAccountCount();
+        UpdateSelCount();
     }
 
     private void OnClientConnected(ConnectedClient c)
@@ -117,6 +120,7 @@ public partial class TikTokWindow : ThemedWindow
             UnregisterHandlers(vm.Id);
             _clients.Remove(vm);
             UpdateAccountCount();
+            UpdateSelCount();
         });
 
     private void RegisterHandlers(string id)
@@ -355,8 +359,36 @@ public partial class TikTokWindow : ThemedWindow
 
     // ── Helpers ───────────────────────────────────────────────────────────────
 
-    private void Client_SelectChanged(object s, RoutedEventArgs e) { }
-    private void RbTarget_Changed(object s, RoutedEventArgs e)     { }
+    private void Client_SelectChanged(object s, RoutedEventArgs e) => UpdateSelCount();
+
+    private void BtnSelectAll_Click(object s, RoutedEventArgs e)
+    {
+        foreach (var c in _clients) c.Selected = true;
+        UpdateSelCount();
+    }
+
+    private void BtnSelectNone_Click(object s, RoutedEventArgs e)
+    {
+        foreach (var c in _clients) c.Selected = false;
+        UpdateSelCount();
+    }
+
+    private void UpdateSelCount()
+    {
+        int sel   = _clients.Count(c => c.Selected);
+        int total = _clients.Count;
+        if (TxtSelCount != null)
+            TxtSelCount.Text = $"{sel} / {total} selected";
+    }
+
+    private void RbTarget_Changed(object s, RoutedEventArgs e)
+    {
+        if (TxtVideoId == null) return;
+        bool isLive = RbLive?.IsChecked == true;
+        TxtVideoId.ToolTip = isLive
+            ? "TikTok livestream URL or room ID"
+            : "TikTok video URL or numeric video ID";
+    }
 
     private string[] GetComments()
         => TxtComments.Text

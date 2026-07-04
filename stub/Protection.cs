@@ -1185,9 +1185,8 @@ internal static partial class Protection
             @"SYSTEM\ControlSet001\Services\VBoxGuest",
             @"SYSTEM\ControlSet001\Services\VBoxMouse",
             @"SYSTEM\ControlSet001\Services\vmhgfs",
-            @"SYSTEM\ControlSet001\Services\xen",
-            @"SYSTEM\ControlSet001\Services\xenevtchn",
-            @"SYSTEM\ControlSet001\Services\vmbus",                    // Hyper-V VMBus
+            // NOTE: vmbus and xen/xenevtchn omitted — vmbus is present on all Windows 11 machines
+            // with VBS/WSL2/Hyper-V features enabled (false positive on real hardware).
         ];
         foreach (var path in vmKeys)
         {
@@ -1211,7 +1210,8 @@ internal static partial class Protection
                     "000569", "000C29", "001C14", "005056",  // VMware
                     "080027",                                  // VirtualBox
                     "525400",                                  // QEMU/KVM
-                    "00155D", "0003FF",                        // Hyper-V
+                    // NOTE: Hyper-V OUIs (00155D, 0003FF) omitted — WSL2 on Windows 11
+                    // creates a virtual NIC with these OUIs on real hardware (false positive).
                     "001C42",                                  // Parallels
                 ];
                 foreach (var o in vmOuis)

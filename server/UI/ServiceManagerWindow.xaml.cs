@@ -60,7 +60,7 @@ public class ServiceEntryVM : INotifyPropertyChanged
     }
 
     private static readonly Brush _green = Freeze(new SolidColorBrush(Color.FromRgb(0x22, 0xC5, 0x5E)));
-    private static readonly Brush _dim   = Freeze(new SolidColorBrush(Color.FromRgb(0x40, 0x48, 0x70)));
+    private static readonly Brush _dim   = Freeze(new SolidColorBrush(Color.FromRgb(0x80, 0x90, 0xB0)));
     private static readonly Brush _amber = Freeze(new SolidColorBrush(Color.FromRgb(0xF5, 0x9E, 0x0B)));
     private static readonly Brush _blue  = Freeze(new SolidColorBrush(Color.FromRgb(0x4A, 0x85, 0xF5)));
     private static readonly Brush _red   = Freeze(new SolidColorBrush(Color.FromRgb(0xEF, 0x44, 0x44)));
@@ -80,6 +80,7 @@ public partial class ServiceManagerWindow : ThemedWindow
     public ServiceManagerWindow(TlsServer server, string clientId, string label)
     {
         InitializeComponent();
+        RubberBandSelector.Enable(GridServices);
         _server   = server;
         _clientId = clientId;
         TxtTitle.Text = label;

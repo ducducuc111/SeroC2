@@ -26,6 +26,7 @@ public partial class FileManagerWindow : ThemedWindow
     public FileManagerWindow(TlsServer server, string clientId, string clientLabel)
     {
         InitializeComponent();
+        RubberBandSelector.Enable(GridFiles);
         _server   = server;
         _clientId = clientId;
         TxtTitle.Text = clientLabel;

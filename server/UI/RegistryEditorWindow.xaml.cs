@@ -49,6 +49,7 @@ public partial class RegistryEditorWindow : ThemedWindow
         _clientId = clientId;
         TxtTitle.Text = label;
         GridValues.ItemsSource = _values;
+        RubberBandSelector.Enable(GridValues);
 
         _server.RegisterHandler(clientId, PacketType.RegChildrenResult, OnChildren);
         _server.RegisterHandler(clientId, PacketType.RegAck, OnAck);
@@ -344,17 +345,21 @@ public partial class RegistryEditorWindow : ThemedWindow
 
     private static string? SimpleInput(string prompt, string? def = null)
     {
+        static Brush R(string key, Color fallback) =>
+            Application.Current.TryFindResource(key) as Brush
+            ?? new SolidColorBrush(fallback);
+
         var dlg = new Window
         {
             Title = "Registry Editor", Width = 420, Height = 130,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
             ResizeMode = ResizeMode.NoResize, WindowStyle = WindowStyle.ToolWindow,
-            Background = new SolidColorBrush(Color.FromRgb(0x0C, 0x0D, 0x18))
+            Background = R("WindowBgBrush", Color.FromRgb(0x0C, 0x0D, 0x18))
         };
         var sp  = new StackPanel { Margin = new Thickness(14) };
-        var lbl = new System.Windows.Controls.TextBlock { Text = prompt, Foreground = Brushes.White, Margin = new Thickness(0,0,0,7), FontFamily = new System.Windows.Media.FontFamily("Segoe UI"), FontSize = 12 };
-        var txt = new System.Windows.Controls.TextBox   { Text = def ?? "", Background = new SolidColorBrush(Color.FromRgb(0x0A, 0x0C, 0x1C)), Foreground = Brushes.White, BorderBrush = new SolidColorBrush(Color.FromRgb(0x4A, 0x85, 0xF5)), BorderThickness = new Thickness(1), Padding = new Thickness(6, 5, 6, 5), Margin = new Thickness(0,0,0,10), FontFamily = new System.Windows.Media.FontFamily("Consolas"), FontSize = 11 };
-        var btn = new System.Windows.Controls.Button    { Content = "OK", Width = 80, HorizontalAlignment = HorizontalAlignment.Right, Background = new SolidColorBrush(Color.FromRgb(0x4A, 0x85, 0xF5)), Foreground = Brushes.White, BorderThickness = new Thickness(0), Padding = new Thickness(0, 6, 0, 6) };
+        var lbl = new System.Windows.Controls.TextBlock { Text = prompt, Foreground = R("FieldLabelBrush", Colors.White), Margin = new Thickness(0,0,0,7), FontFamily = new System.Windows.Media.FontFamily("Segoe UI"), FontSize = 12 };
+        var txt = new System.Windows.Controls.TextBox   { Text = def ?? "", Background = R("InputBgBrush", Color.FromRgb(0x0A, 0x0C, 0x1C)), Foreground = R("ContentTextBrush", Colors.White), BorderBrush = R("AccentBrush", Color.FromRgb(0x4A, 0x85, 0xF5)), BorderThickness = new Thickness(1), Padding = new Thickness(6, 5, 6, 5), Margin = new Thickness(0,0,0,10), FontFamily = new System.Windows.Media.FontFamily("Consolas"), FontSize = 11 };
+        var btn = new System.Windows.Controls.Button    { Content = "OK", Width = 80, HorizontalAlignment = HorizontalAlignment.Right, Background = R("AccentBrush", Color.FromRgb(0x4A, 0x85, 0xF5)), Foreground = Brushes.White, BorderThickness = new Thickness(0), Padding = new Thickness(0, 6, 0, 6) };
         btn.Click += (_, _) => dlg.DialogResult = true;
         txt.KeyDown += (_, ke) => { if (ke.Key == Key.Enter) dlg.DialogResult = true; };
         sp.Children.Add(lbl); sp.Children.Add(txt); sp.Children.Add(btn);

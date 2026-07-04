@@ -33,6 +33,7 @@ public partial class InstalledAppsWindow : ThemedWindow
     public InstalledAppsWindow(TlsServer server, string clientId, string label)
     {
         InitializeComponent();
+        RubberBandSelector.Enable(GridApps);
         _server   = server;
         _clientId = clientId;
         TxtTitle.Text = label;

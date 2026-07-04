@@ -1,4 +1,4 @@
-<dx:ThemedWindow x:Class="SeroServer.UI.RegistryEditorWindow"
+﻿<dx:ThemedWindow x:Class="SeroServer.UI.RegistryEditorWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
@@ -47,11 +47,12 @@
             </Style.Triggers>
         </Style>
         <Style TargetType="DataGridCell">
+            <Setter Property="OverridesDefaultStyle" Value="True"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="DataGridCell">
-                        <Border Background="{TemplateBinding Background}" Padding=" 10,4 "><ContentPresenter VerticalAlignment="Center"/></Border>
+                        <Border Background="{TemplateBinding Background}" Padding="10,4"><ContentPresenter VerticalAlignment="Center"/></Border>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
@@ -84,7 +85,7 @@
             <Border DockPanel.Dock="Top" Height="42" Background="{DynamicResource TitleBgBrush}" BorderBrush="{DynamicResource TitleBorderBrush}" BorderThickness="0,0,0,1">
                 <Grid Margin="14,0">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock x:Name="TxtTitle" FontSize="11" Foreground="{DynamicResource FieldLabelBrush}" FontFamily="Consolas" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="TxtTitle" FontSize="11" Foreground="{DynamicResource TitleTextBrush}" FontFamily="Consolas" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Grid>
             </Border>
@@ -142,7 +143,7 @@
                           RowBackground="Transparent" AlternatingRowBackground="{DynamicResource AlternatingRowBgBrush}"
                           GridLinesVisibility="All" HorizontalGridLinesBrush="{DynamicResource SectionBorderBrush}" VerticalGridLinesBrush="{DynamicResource SectionBorderBrush}"
                           HeadersVisibility="Column" FontFamily="Consolas" FontSize="11"
-                          SelectionMode="Single" CanUserAddRows="False"
+                          SelectionMode="Single" SelectionUnit="FullRow" CanUserAddRows="False"
                           VirtualizingStackPanel.IsVirtualizing="True"
                           VirtualizingStackPanel.VirtualizationMode="Recycling"
                           EnableColumnVirtualization="True"

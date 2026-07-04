@@ -48,6 +48,41 @@ public class ClientRecord : INotifyPropertyChanged
         get => _flagImage;
         set { if (!ReferenceEquals(_flagImage, value)) { _flagImage = value; Notify(); } }
     }
+
+    // Live reference to the connected client — null when offline.
+    // Subscribes to the live client's PropertyChanged to forward real-time status changes
+    // (idle seconds → StatusColor/Tooltip) to the AllClients DataGrid row.
+    [JsonIgnore]
+    private ConnectedClient? _liveClient;
+
+    [JsonIgnore]
+    public ConnectedClient? LiveClient
+    {
+        get => _liveClient;
+        set
+        {
+            if (_liveClient != null) _liveClient.PropertyChanged -= OnLiveClientChanged;
+            _liveClient = value;
+            if (_liveClient != null) _liveClient.PropertyChanged += OnLiveClientChanged;
+            Notify(nameof(StatusColor));
+            Notify(nameof(StatusTooltip));
+        }
+    }
+
+    private void OnLiveClientChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(ConnectedClient.StatusColor) or nameof(ConnectedClient.StatusTooltip))
+        {
+            Notify(nameof(StatusColor));
+            Notify(nameof(StatusTooltip));
+        }
+        if (e.PropertyName == nameof(ConnectedClient.IsOperatorBusy))
+            Notify(nameof(IsOperatorBusy));
+    }
+
+    [JsonIgnore] public string StatusColor    => _liveClient?.StatusColor    ?? "Grey";
+    [JsonIgnore] public string StatusTooltip  => _liveClient?.StatusTooltip  ?? "Offline";
+    [JsonIgnore] public bool   IsOperatorBusy => _liveClient?.IsOperatorBusy ?? false;
 }
 
 public class ActivityEntry

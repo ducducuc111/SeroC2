@@ -472,39 +472,41 @@ public partial class HvncWindow : ThemedWindow
 
     private void BtnCustomPath_Click(object s, RoutedEventArgs e)
     {
+        var res = System.Windows.Application.Current.Resources;
+        var bgBrush     = res["WindowBgBrush"]      as System.Windows.Media.Brush ?? System.Windows.Media.Brushes.Black;
+        var fgBrush     = res["ContentTextBrush"]   as System.Windows.Media.Brush ?? System.Windows.Media.Brushes.White;
+        var labelBrush  = res["FieldLabelBrush"]    as System.Windows.Media.Brush ?? System.Windows.Media.Brushes.Gray;
+        var inputBg     = res["InputBgBrush"]        as System.Windows.Media.Brush ?? System.Windows.Media.Brushes.DarkBlue;
+        var inputBorder = res["InputBorderBrush"]    as System.Windows.Media.Brush ?? System.Windows.Media.Brushes.Gray;
+
         var win = new Window
         {
-            Title = "Custom path",
+            Title = Lang.Get("HVNC_CUSTOM_PATH_TITLE"),
             Width = 500, Height = 148,
             WindowStyle = WindowStyle.ToolWindow,
             ResizeMode = ResizeMode.NoResize,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
             Owner = this,
-            Background = new System.Windows.Media.SolidColorBrush(
-                System.Windows.Media.Color.FromRgb(0x07, 0x09, 0x0F))
+            Background = bgBrush
         };
 
-        var stack = new System.Windows.Controls.StackPanel { Margin = new Thickness(10) };
+        var stack = new System.Windows.Controls.StackPanel { Margin = new Thickness(12) };
 
         var hint = new System.Windows.Controls.TextBlock
         {
-            Text = "Path on the client machine (env vars expanded, e.g. %APPDATA%\\app.exe)",
-            Foreground = new System.Windows.Media.SolidColorBrush(
-                System.Windows.Media.Color.FromRgb(0x50, 0x58, 0x80)),
+            Text = Lang.Get("HVNC_CUSTOM_PATH_HINT"),
+            Foreground = labelBrush,
             FontSize = 10, Margin = new Thickness(0, 0, 0, 4)
         };
 
         var tb = new System.Windows.Controls.TextBox
         {
-            Background = new System.Windows.Media.SolidColorBrush(
-                System.Windows.Media.Color.FromRgb(0x0E, 0x16, 0x30)),
-            Foreground = new System.Windows.Media.SolidColorBrush(
-                System.Windows.Media.Color.FromRgb(0xB0, 0xC8, 0xFF)),
-            BorderBrush = new System.Windows.Media.SolidColorBrush(
-                System.Windows.Media.Color.FromRgb(0x1E, 0x2A, 0x50)),
-            CaretBrush = new System.Windows.Media.SolidColorBrush(
-                System.Windows.Media.Color.FromRgb(0xB0, 0xC8, 0xFF)),
-            FontSize = 11, Height = 26, Margin = new Thickness(0, 0, 0, 8)
+            Background  = inputBg,
+            Foreground  = fgBrush,
+            BorderBrush = inputBorder,
+            CaretBrush  = fgBrush,
+            FontSize = 11, Height = 26, Margin = new Thickness(0, 0, 0, 8),
+            Padding = new Thickness(6, 0, 6, 0)
         };
         tb.KeyDown += (_, ke) =>
         {
@@ -514,13 +516,11 @@ public partial class HvncWindow : ThemedWindow
 
         var btn = new System.Windows.Controls.Button
         {
-            Content = "LAUNCH", Height = 26,
-            Background = new System.Windows.Media.SolidColorBrush(
-                System.Windows.Media.Color.FromRgb(0x0A, 0x20, 0x10)),
-            Foreground = new System.Windows.Media.SolidColorBrush(
-                System.Windows.Media.Color.FromRgb(0x22, 0xC5, 0x5E)),
-            BorderBrush = new System.Windows.Media.SolidColorBrush(
-                System.Windows.Media.Color.FromRgb(0x22, 0xC5, 0x5E))
+            Content = Lang.Get("ACT_LAUNCH"), Height = 28,
+            Background  = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(80, 0x22, 0xC5, 0x5E)),
+            Foreground  = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0x22, 0xC5, 0x5E)),
+            BorderBrush = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0x22, 0xC5, 0x5E)),
+            FontWeight  = System.Windows.FontWeights.SemiBold, FontSize = 11
         };
         btn.Click += (_, _) => { win.DialogResult = true; win.Close(); };
 

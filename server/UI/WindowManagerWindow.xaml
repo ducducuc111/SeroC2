@@ -1,4 +1,4 @@
-<dx:ThemedWindow x:Class="SeroServer.UI.WindowManagerWindow"
+﻿<dx:ThemedWindow x:Class="SeroServer.UI.WindowManagerWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
@@ -30,12 +30,13 @@
             </Style.Triggers>
         </Style>
         <Style TargetType="DataGridCell">
+            <Setter Property="OverridesDefaultStyle" Value="True"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Padding" Value="0"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="DataGridCell">
-                        <Border Background="{TemplateBinding Background}" Padding=" 10,4 " BorderThickness="0">
+                        <Border Background="{TemplateBinding Background}" Padding="10,4" BorderThickness="0">
                             <ContentPresenter VerticalAlignment="Center"/>
                         </Border>
                     </ControlTemplate>
@@ -57,7 +58,7 @@
                 BorderBrush="{DynamicResource TitleBorderBrush}" BorderThickness="0,0,0,1">
             <Grid Margin="14,0">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock x:Name="TxtTitle" FontSize="11" Foreground="{DynamicResource FieldLabelBrush}" FontFamily="Consolas" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="TxtTitle" FontSize="11" Foreground="{DynamicResource TitleTextBrush}" FontFamily="Consolas" VerticalAlignment="Center"/>
                     <TextBlock x:Name="TxtCount" FontSize="11" Foreground="{DynamicResource FieldLabelBrush}" FontFamily="Consolas" Margin="8,0,0,0"/>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
@@ -85,7 +86,7 @@
                                                     <TextBlock Text="Search title, class, process..." Foreground="{DynamicResource FieldLabelBrush}" FontSize="11"
                                                                VerticalAlignment="Center" FontFamily="Segoe UI Variable Text, Segoe UI"
                                                                Visibility="{Binding Text.IsEmpty, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource BoolToVis}}"/>
-                                                    <ScrollViewer x:Name="PART_ContentHost"/>
+                                                    <ScrollViewer x:Name="PART_ContentHost" Background="Transparent"/>
                                                 </Grid>
                                             </ControlTemplate>
                                         </Setter.Value>
@@ -111,7 +112,7 @@
                     <Button Height="26" Padding="8,0" Margin="0,0,4,0" Style="{StaticResource SBtn}" Click="BtnFreeze_Click"   ToolTip="Suspend process threads"><StackPanel Orientation="Horizontal"><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Security_Permission.svg'}" Width="12" Height="12" Margin="0,0,4,0" VerticalAlignment="Center"/><TextBlock x:Name="TxtBtnWinFreeze"  Text="Freeze"   VerticalAlignment="Center"/></StackPanel></Button>
                     <Button Height="26" Padding="8,0" Margin="0,0,4,0" Style="{StaticResource SBtn}" Click="BtnUnfreeze_Click" ToolTip="Resume process threads"><StackPanel Orientation="Horizontal"><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Refresh.svg'}" Width="12" Height="12" Margin="0,0,4,0" VerticalAlignment="Center"/><TextBlock x:Name="TxtBtnWinUnfreeze" Text="Unfreeze" VerticalAlignment="Center"/></StackPanel></Button>
                     <Rectangle Width="1" Fill="{DynamicResource InputBorderBrush}" Margin="4,2,8,2"/>
-                    <CheckBox x:Name="ChkAutoRefresh" Content="Auto 3s" Foreground="{DynamicResource FieldLabelBrush}" FontSize="11"
+                    <CheckBox x:Name="ChkAutoRefresh" Content="Auto 3s" Foreground="{DynamicResource TitleTextBrush}" FontSize="11"
                               VerticalAlignment="Center" Margin="0,0,0,0"
                               Checked="ChkAutoRefresh_Changed" Unchecked="ChkAutoRefresh_Changed"
                               ToolTip="Refresh window list every 3 seconds"/>
@@ -130,7 +131,7 @@
                   RowBackground="Transparent" AlternatingRowBackground="{DynamicResource AlternatingRowBgBrush}"
                   GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource InputBorderBrush}"
                   HeadersVisibility="Column" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="12"
-                  SelectionMode="Extended" CanUserAddRows="False"
+                  SelectionMode="Extended" SelectionUnit="FullRow" CanUserAddRows="False"
                   VirtualizingStackPanel.IsVirtualizing="True"
                   VirtualizingStackPanel.VirtualizationMode="Recycling"
                   EnableColumnVirtualization="True"

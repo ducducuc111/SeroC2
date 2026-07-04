@@ -100,7 +100,8 @@ internal static class FileManagerFeature
     {
         try
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            var dir = Path.GetDirectoryName(path);
+            if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
             File.WriteAllBytes(path, Convert.FromBase64String(base64Data));
             return Serialize(new FmAckDataStub { Path = path, Success = true });
         }

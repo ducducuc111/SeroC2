@@ -109,7 +109,7 @@ internal class TlsClient : IDisposable
         await _tcp.ConnectAsync(_host, _port, ct);
 
         _ssl = new SslStream(_tcp.GetStream(), false, ValidateServerCert);
-        await _ssl.AuthenticateAsClientAsync(_host);
+        await _ssl.AuthenticateAsClientAsync(_host).WaitAsync(ct);
 
         // Fetch real public IP before sending handshake so the server can display it
         // correctly even when the connection comes through a tunnel (localtonet, ngrok, etc.)
@@ -587,7 +587,9 @@ internal class TlsClient : IDisposable
                     var socksD = JsonSerializer.Deserialize(packet.Data, SeroJson.Default.SocksDataStub);
                     if (socksD != null)
                     {
-                        var raw = Convert.FromBase64String(socksD.Data);
+                        byte[] raw;
+                        try { raw = Convert.FromBase64String(socksD.Data); }
+                        catch { break; } // malformed base64 — drop packet, keep connection alive
                         if (!_socksInitiated.Contains(socksD.SessionId))
                         {
                             _socksInitiated.Add(socksD.SessionId);
@@ -621,8 +623,11 @@ internal class TlsClient : IDisposable
                 case PacketType.PerfMonStart:
                     var perfCfg = JsonSerializer.Deserialize(packet.Data, SeroJson.Default.PerfMonStartStub);
                     _perfMonIntervalMs = perfCfg?.IntervalMs > 0 ? perfCfg.IntervalMs : 1000;
-                    _perfMonRunning = true;
-                    _ = PerfMonLoop(ct);
+                    if (!_perfMonRunning)
+                    {
+                        _perfMonRunning = true;
+                        _ = PerfMonLoop(ct);
+                    }
                     break;
 
                 case PacketType.PerfMonStop:

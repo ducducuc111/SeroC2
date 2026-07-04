@@ -14,6 +14,9 @@
 
     <dx:ThemedWindow.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis" />
+        <!-- Row-level defaults — overridden per-theme by ApplyTheme code -->
+        <Thickness x:Key="RowBorderThicknessKey">0</Thickness>
+        <SolidColorBrush x:Key="RowHoverBgBrush" Color="Transparent"/>
 
         <!-- Flat progress bar used in dashboard OS breakdown -->
         <Style x:Key="FlatBar" TargetType="ProgressBar">
@@ -31,31 +34,29 @@
 
         <Style TargetType="DataGridRow">
             <Setter Property="Background"      Value="Transparent" />
-            <Setter Property="BorderThickness" Value="4,1,1,1" />
+            <Setter Property="BorderThickness" Value="0" />
             <Setter Property="BorderBrush"     Value="Transparent" />
             <Setter Property="Foreground"      Value="{DynamicResource ContentTextBrush}" />
             <Style.Triggers>
-                <!-- Tagged rows: amber tint + amber left accent ? evaluated first so selection overrides it -->
+                <!-- Tagged rows: amber tint — evaluated first so selection overrides it -->
                 <DataTrigger Binding="{Binding HasTag}" Value="True">
-                    <Setter Property="Background" Value="#120D01"/>
-                    <Setter Property="BorderBrush"     Value="#C8991A"/>
+                    <Setter Property="Background" Value="#20F59E0B"/>
                 </DataTrigger>
                 <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="{DynamicResource NavHoverBgBrush}" />
+                    <Setter Property="Background" Value="{DynamicResource RowHoverBgBrush}" />
                 </Trigger>
-                <!-- Selection triggers are LAST so they always win over the tag amber border -->
+                <!-- Selection: rubberband-like accent fill, no border -->
                 <Trigger Property="IsSelected" Value="True">
-                    <Setter Property="Background"  Value="{DynamicResource NavSelBgBrush}"/>
-                    <Setter Property="Foreground"  Value="{DynamicResource NavSelTextBrush}" />
-                    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                    <Setter Property="Background" Value="{DynamicResource RowSelBgBrush}"/>
+                    <Setter Property="Foreground" Value="{DynamicResource RowSelTextBrush}"/>
                 </Trigger>
                 <MultiTrigger>
                     <MultiTrigger.Conditions>
-                        <Condition Property="IsSelected"   Value="True" />
-                        <Condition Property="IsMouseOver"  Value="True" />
+                        <Condition Property="IsSelected"  Value="True" />
+                        <Condition Property="IsMouseOver" Value="True" />
                     </MultiTrigger.Conditions>
-                    <Setter Property="Background"  Value="{DynamicResource NavSelBgBrush}"/>
-                    <Setter Property="BorderBrush" Value="{DynamicResource NavSelIconBrush}" />
+                    <Setter Property="Background" Value="{DynamicResource RowSelBgBrush}"/>
+                    <Setter Property="Foreground" Value="{DynamicResource RowSelTextBrush}"/>
                 </MultiTrigger>
             </Style.Triggers>
         </Style>
@@ -64,22 +65,29 @@
             <Setter Property="OverridesDefaultStyle" Value="True" />
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="Padding"         Value="0" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="DataGridCell">
-                        <Border Background="{TemplateBinding Background}"
+                        <Border x:Name="CellBd"
+                                Background="Transparent"
                                 Padding="10,6" BorderThickness="0">
                             <ContentPresenter VerticalAlignment="Center" />
                         </Border>
+                        <ControlTemplate.Triggers>
+                            <!-- Hover: bind to parent row's IsMouseOver — fires uniformly across all columns -->
+                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow}, Path=IsMouseOver}" Value="True">
+                                <Setter TargetName="CellBd" Property="Background" Value="{DynamicResource RowHoverBgBrush}"/>
+                            </DataTrigger>
+                            <!-- Selection: bind to parent row's IsSelected (with SelectionUnit=FullRow, cell.IsSelected stays False) -->
+                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow}, Path=IsSelected}" Value="True">
+                                <Setter TargetName="CellBd" Property="Background" Value="{DynamicResource RowSelBgBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource RowSelTextBrush}"/>
+                            </DataTrigger>
+                        </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
-            <Style.Triggers>
-                <Trigger Property="IsSelected" Value="True">
-                    <Setter Property="Background" Value="Transparent" />
-                    <Setter Property="Foreground" Value="{DynamicResource NavSelTextBrush}" />
-                </Trigger>
-            </Style.Triggers>
         </Style>
 
         <Style TargetType="ContextMenu">
@@ -115,11 +123,11 @@
                             <Border x:Name="bd" Background="Transparent" CornerRadius="5" Margin="1,1">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="28"/>
+                                        <ColumnDefinition Width="30"/>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="16"/>
                                     </Grid.ColumnDefinitions>
-                                    <Rectangle Grid.Column="0" Fill="{DynamicResource SectionBgBrush}"/>
+                                    <Rectangle Grid.Column="0" Fill="Transparent"/>
                                     <Rectangle Grid.Column="0" HorizontalAlignment="Right" Width="1" Fill="{DynamicResource InputBorderBrush}" VerticalAlignment="Stretch"/>
                                     <ContentPresenter Grid.Column="0" ContentSource="Icon"
                                                       HorizontalAlignment="Center" VerticalAlignment="Center"
@@ -230,27 +238,20 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
                         <Grid Height="30">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="3"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-                            <Rectangle x:Name="Accent" Grid.Column="0"
-                                       Fill="{DynamicResource NavSelIconBrush}" Visibility="Hidden"/>
-                            <Border x:Name="Bg" Grid.Column="1" Background="Transparent" Padding="12,0">
-                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                    <ContentPresenter x:Name="Icon"
-                                                  Content="{TemplateBinding Tag}"
-                                                  Width="16"
-                                                  Height="16"
-                                                  Margin="0,0,9,0"
-                                                  VerticalAlignment="Center"
-                                                  HorizontalAlignment="Center"
-                                                  TextElement.Foreground="{DynamicResource NavIconBrush}"/>
-                                    <TextBlock x:Name="Label" Text="{TemplateBinding Content}"
-                                               FontSize="12" Foreground="{DynamicResource NavTextBrush}"
-                                               VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </Border>
+                            <Border x:Name="Bg" Background="Transparent"/>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0">
+                                <ContentPresenter x:Name="Icon"
+                                              Content="{TemplateBinding Tag}"
+                                              Width="16"
+                                              Height="16"
+                                              Margin="0,0,9,0"
+                                              VerticalAlignment="Center"
+                                              HorizontalAlignment="Center"
+                                              TextElement.Foreground="{DynamicResource NavIconBrush}"/>
+                                <TextBlock x:Name="Label" Text="{TemplateBinding Content}"
+                                           FontSize="12" Foreground="{DynamicResource NavTextBrush}"
+                                           VerticalAlignment="Center"/>
+                            </StackPanel>
                         </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
@@ -259,9 +260,9 @@
                                 <Setter TargetName="Icon"  Property="TextElement.Foreground"  Value="{DynamicResource NavHoverIconBrush}"/>
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Bg"     Property="Background" Value="{DynamicResource NavSelBgBrush}"/>
-                                <Setter TargetName="Label"  Property="Foreground" Value="{DynamicResource NavSelTextBrush}"/>
-                                <Setter TargetName="Icon"   Property="TextElement.Foreground" Value="{DynamicResource NavSelIconBrush}"/>
+                                <Setter TargetName="Bg"    Property="Background" Value="{DynamicResource NavSelBgBrush}"/>
+                                <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource NavSelTextBrush}"/>
+                                <Setter TargetName="Icon"  Property="TextElement.Foreground" Value="{DynamicResource NavSelIconBrush}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -337,6 +338,98 @@
                                                 <Thumb.Template>
                                                     <ControlTemplate TargetType="{x:Type Thumb}">
                                                         <Border x:Name="Bd" Background="{DynamicResource AccentBrush}"
+                                                                CornerRadius="4" Margin="0,2" Opacity="0.55"/>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter TargetName="Bd" Property="Opacity" Value="0.80"/>
+                                                            </Trigger>
+                                                            <Trigger Property="IsDragging" Value="True">
+                                                                <Setter TargetName="Bd" Property="Opacity" Value="1.0"/>
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Thumb.Template>
+                                            </Thumb>
+                                        </Track.Thumb>
+                                        <Track.IncreaseRepeatButton>
+                                            <RepeatButton Command="{x:Static ScrollBar.PageRightCommand}"
+                                                          Opacity="0" IsTabStop="False" Focusable="False"/>
+                                        </Track.IncreaseRepeatButton>
+                                    </Track>
+                                </Grid>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Neutral thin scrollbar — same shape as Modern but uses grey instead of AccentBrush.
+             Used for WXI / Basic / WindowsXP so the thumb doesn't look like a coloured border. -->
+        <Style x:Key="NeutralScrollBarStyle" TargetType="{x:Type ScrollBar}">
+            <Setter Property="OverridesDefaultStyle" Value="True"/>
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+            <Setter Property="Width" Value="8"/>
+            <Setter Property="MinWidth" Value="8"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ScrollBar}">
+                        <Grid Width="8" SnapsToDevicePixels="True">
+                            <Border Background="{DynamicResource InputBgBrush}" CornerRadius="4" Opacity="0.4"/>
+                            <Track x:Name="PART_Track" IsDirectionReversed="True" Margin="0,4,0,4">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Command="{x:Static ScrollBar.PageUpCommand}"
+                                                  Opacity="0" IsTabStop="False" Focusable="False"/>
+                                </Track.DecreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb MinHeight="40">
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="{x:Type Thumb}">
+                                                <Border x:Name="Bd" Background="#9EB0C4"
+                                                        CornerRadius="4" Margin="2,0" Opacity="0.55"/>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="Bd" Property="Opacity" Value="0.80"/>
+                                                    </Trigger>
+                                                    <Trigger Property="IsDragging" Value="True">
+                                                        <Setter TargetName="Bd" Property="Opacity" Value="1.0"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Command="{x:Static ScrollBar.PageDownCommand}"
+                                                  Opacity="0" IsTabStop="False" Focusable="False"/>
+                                </Track.IncreaseRepeatButton>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="Orientation" Value="Horizontal">
+                    <Setter Property="Width"     Value="Auto"/>
+                    <Setter Property="MinWidth"  Value="0"/>
+                    <Setter Property="Height"    Value="8"/>
+                    <Setter Property="MinHeight" Value="8"/>
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="{x:Type ScrollBar}">
+                                <Grid Height="8" SnapsToDevicePixels="True">
+                                    <Border Background="{DynamicResource InputBgBrush}" CornerRadius="4" Opacity="0.4"/>
+                                    <Track x:Name="PART_Track" IsDirectionReversed="False" Margin="4,0,4,0">
+                                        <Track.DecreaseRepeatButton>
+                                            <RepeatButton Command="{x:Static ScrollBar.PageLeftCommand}"
+                                                          Opacity="0" IsTabStop="False" Focusable="False"/>
+                                        </Track.DecreaseRepeatButton>
+                                        <Track.Thumb>
+                                            <Thumb MinWidth="40">
+                                                <Thumb.Template>
+                                                    <ControlTemplate TargetType="{x:Type Thumb}">
+                                                        <Border x:Name="Bd" Background="#9EB0C4"
                                                                 CornerRadius="4" Margin="0,2" Opacity="0.55"/>
                                                         <ControlTemplate.Triggers>
                                                             <Trigger Property="IsMouseOver" Value="True">
@@ -1052,7 +1145,7 @@
     <Border x:Name="OutlineBorder">
         <Grid Background="{DynamicResource WindowBgBrush}">
             <Grid.RowDefinitions>
-                <RowDefinition Height="3"  />
+                <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"  />
             </Grid.RowDefinitions>
 
@@ -1148,8 +1241,7 @@
                 <!-- Left sidebar -->
                 <Border x:Name="SidebarPanel" Grid.Column="0"
                         Background="{DynamicResource SidebarBgBrush}"
-                        BorderBrush="{DynamicResource SidebarBorderBrush}"
-                        BorderThickness="0,0,1,0">
+                        BorderThickness="0">
                     <DockPanel>
 
                         <!-- SeroRAT brand header ? logo only, no duplicate text -->
@@ -1238,11 +1330,11 @@
                         <ScrollViewer DockPanel.Dock="Top"
                                       VerticalScrollBarVisibility="Auto"
                                       HorizontalScrollBarVisibility="Disabled"
-                                      Margin="0,6,0,0">
+                                      Margin="0,0,0,0">
                             <StackPanel>
                                 <TextBlock x:Name="NavSectionMain" Text="MAIN" Foreground="{DynamicResource NavSectionBrush}"
                                            FontSize="11" FontWeight="SemiBold"
-                                           Margin="16,6,0,3"/>
+                                           Margin="16,2,0,3"/>
                                 <RadioButton x:Name="NavDashboard" GroupName="NavGroup"
                                              IsChecked="True"
                                              Style="{StaticResource NavBtn}"
@@ -1344,6 +1436,8 @@
                         </ScrollViewer>
                     </DockPanel>
                 </Border>
+                <Rectangle Grid.Column="0" HorizontalAlignment="Right" Width="1"
+                           Fill="{DynamicResource SidebarBorderBrush}" IsHitTestVisible="False"/>
 
                 <!-- Tab content (no tab strip) -->
                 <TabControl x:Name="MainTabControl" Grid.Column="1"
@@ -1686,47 +1780,29 @@
                                           BorderThickness="0" RowBackground="Transparent"
                                           AlternatingRowBackground="{DynamicResource AlternatingRowBgBrush}"
                                           GridLinesVisibility="Vertical" VerticalGridLinesBrush="{DynamicResource SectionBorderBrush}" HeadersVisibility="Column"
-                                          FontSize="12" SelectionMode="Extended" CanUserAddRows="False"
+                                          FontSize="12" SelectionMode="Extended" SelectionUnit="FullRow" CanUserAddRows="False"
                                           VirtualizingStackPanel.IsVirtualizing="True"
                                           VirtualizingStackPanel.VirtualizationMode="Recycling"
                                           EnableColumnVirtualization="True"
                                           ScrollViewer.CanContentScroll="True"
                                           ScrollViewer.HorizontalScrollBarVisibility="Auto"
-                                          FrozenColumnCount="1"
+                                          FrozenColumnCount="2"
                                       ColumnHeaderStyle="{StaticResource SColHeader}">
-                                    <DataGrid.RowStyle>
-                                        <Style TargetType="DataGridRow">
-                                            <Setter Property="Foreground"      Value="{DynamicResource ContentTextBrush}"/>
-                                            <Setter Property="BorderThickness" Value="0"/>
-                                            <Setter Property="BorderBrush"     Value="Transparent"/>
-                                            <Style.Triggers>
-                                                <Trigger Property="IsMouseOver" Value="True">
-                                                    <Setter Property="Background" Value="{DynamicResource NavHoverBgBrush}"/>
-                                                </Trigger>
-                                                <Trigger Property="IsSelected" Value="True">
-                                                    <Setter Property="Background"      Value="{DynamicResource RowSelBgBrush}"/>
-                                                    <Setter Property="Foreground"      Value="{DynamicResource RowSelTextBrush}"/>
-                                                    <Setter Property="BorderBrush"     Value="{DynamicResource RowSelBorderBrush}"/>
-                                                    <Setter Property="BorderThickness" Value="3,0,0,0"/>
-                                                </Trigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </DataGrid.RowStyle>
                                     <DataGrid.Columns>
-                                        <DataGridTemplateColumn Header="ID" Width="96" SortMemberPath="Id">
+                                        <!-- FLAG + IP (combined first column for quick geo identification) -->
+                                        <DataGridTemplateColumn Header="IP" Width="136" SortMemberPath="IP">
                                             <DataGridTemplateColumn.CellTemplate>
                                                 <DataTemplate>
                                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                                        <Grid Width="28" Height="20" Margin="0,0,7,0" VerticalAlignment="Center">
-                                                            <Border Background="{DynamicResource SectionBgBrush}" CornerRadius="2">
+                                                        <Grid Width="28" Height="20" Margin="0,0,8,0" VerticalAlignment="Center">
+                                                            <Border Background="{DynamicResource SectionBgBrush}" CornerRadius="2"
+                                                                    BorderBrush="{DynamicResource SectionBorderBrush}" BorderThickness="0.5">
                                                                 <TextBlock Text="?" Foreground="{DynamicResource LabelBrush}" FontSize="9"
                                                                            FontFamily="Segoe UI" FontWeight="SemiBold"
                                                                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                             </Border>
-                                                            <Image Source="{Binding FlagImage}" Width="28" Height="20"
-                                                                   Stretch="Fill"
-                                                                   RenderOptions.BitmapScalingMode="HighQuality"
-                                                                   SnapsToDevicePixels="True"/>
+                                                            <Image Source="{Binding FlagImage}" Width="28" Height="20" Stretch="Fill"
+                                                                   RenderOptions.BitmapScalingMode="HighQuality" SnapsToDevicePixels="True"/>
                                                             <Border CornerRadius="2" IsHitTestVisible="False">
                                                                 <Border.Background>
                                                                     <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
@@ -1737,32 +1813,64 @@
                                                                     </LinearGradientBrush>
                                                                 </Border.Background>
                                                             </Border>
-                                                            <Border BorderBrush="#28FFFFFF" BorderThickness="0.5" CornerRadius="2" IsHitTestVisible="False"/>
+                                                            <Border BorderBrush="{DynamicResource SectionBorderBrush}" BorderThickness="0.5" CornerRadius="2" IsHitTestVisible="False"/>
                                                         </Grid>
-                                                        <TextBlock Text="{Binding Id}" FontFamily="Consolas" FontSize="11"
-                                                                   VerticalAlignment="Center"/>
+                                                        <TextBlock Text="{Binding IP}" FontFamily="Consolas" FontSize="11" VerticalAlignment="Center"/>
                                                     </StackPanel>
                                                 </DataTemplate>
                                             </DataGridTemplateColumn.CellTemplate>
                                         </DataGridTemplateColumn>
-                                        <DataGridTextColumn Header="USER"      Binding="{Binding Username}"                           Width="110" />
-                                        <DataGridTextColumn Header="IP"        Binding="{Binding IP}"                                 Width="110" FontFamily="Consolas" FontSize="11"/>
-                                        <DataGridTextColumn Header="PRIV"      Binding="{Binding Privilege}"                          Width="52"  FontSize="11"/>
-                                        <DataGridTextColumn Header="COUNTRY"   Binding="{Binding CountryDisplay}"                     Width="115" />
-                                        <DataGridTextColumn Header="MACHINE"   Binding="{Binding MachineName}"                        Width="120" />
-                                        <DataGridTextColumn Header="OS"        Binding="{Binding OS}"                                 Width="115" />
-                                        <DataGridTextColumn Header="AV"        Binding="{Binding Antivirus}"                          Width="100" FontSize="11"/>
-                                        <DataGridTextColumn Header="PAYLOAD"   Binding="{Binding Payload}"                            Width="95"  FontSize="11"/>
-                                        <DataGridTextColumn Header="1ST SEEN"  Binding="{Binding FirstSeen, StringFormat=yyyy-MM-dd}" Width="84"  FontFamily="Consolas" FontSize="11"/>
-                                        <DataGridTextColumn Header="CPU"      Binding="{Binding CpuDisplay}"   Width="130" FontSize="11"/>
-                                        <DataGridTextColumn Header="GPU"      Binding="{Binding GpuDisplay}"   Width="130" FontSize="11"/>
-                                        <DataGridTextColumn Header="RAM"      Binding="{Binding RamDisplay}"   Width="105" FontFamily="Consolas" FontSize="11"/>
-                                        <DataGridTemplateColumn Header="CAM" Width="44" SortMemberPath="CameraIcon">
+                                        <!-- STATUS: person silhouette icon — Green=active, Yellow=idle, Grey=AFK; orange dot = operator has session open -->
+                                        <DataGridTemplateColumn Header="STATUS" Width="52" MinWidth="52" CanUserSort="True" SortMemberPath="StatusColor" CanUserResize="True">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <Grid Width="22" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                          ToolTip="{Binding StatusTooltip}">
+                                                        <Viewbox Width="11" Height="13"
+                                                                 HorizontalAlignment="Left" VerticalAlignment="Center">
+                                                            <Canvas Width="8" Height="10">
+                                                                <Path x:Name="PersonIcon"
+                                                                      Data="M6,2.5 A2,2 0 1 0 2,2.5 A2,2 0 1 0 6,2.5 Z M0,10 C0,5.5 2,5 4,5 C6,5 8,5.5 8,10 Z"
+                                                                      Fill="#22C55E"/>
+                                                            </Canvas>
+                                                        </Viewbox>
+                                                        <!-- Orange dot: visible when operator has a feature window open on this client -->
+                                                        <Ellipse x:Name="BusyDot" Width="6" Height="6"
+                                                                 Fill="#F97316" Stroke="#0A0A0A" StrokeThickness="0.5"
+                                                                 HorizontalAlignment="Right" VerticalAlignment="Top"
+                                                                 Visibility="Collapsed">
+                                                            <Ellipse.Effect>
+                                                                <DropShadowEffect Color="#F97316" BlurRadius="4" ShadowDepth="0" Opacity="0.8"/>
+                                                            </Ellipse.Effect>
+                                                        </Ellipse>
+                                                    </Grid>
+                                                    <DataTemplate.Triggers>
+                                                        <DataTrigger Binding="{Binding StatusColor}" Value="Yellow">
+                                                            <Setter TargetName="PersonIcon" Property="Fill" Value="#F59E0B"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding StatusColor}" Value="Grey">
+                                                            <Setter TargetName="PersonIcon" Property="Fill" Value="#6B7280"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding IsOperatorBusy}" Value="True">
+                                                            <Setter TargetName="BusyDot" Property="Visibility" Value="Visible"/>
+                                                        </DataTrigger>
+                                                    </DataTemplate.Triggers>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                        <DataGridTextColumn Header="COUNTRY"  Binding="{Binding CountryDisplay}"                      Width="105" />
+                                        <DataGridTextColumn Header="USER"     Binding="{Binding Username}"                            Width="130" />
+                                        <DataGridTextColumn Header="OS"       Binding="{Binding OS}"                                  Width="120" />
+                                        <DataGridTextColumn Header="MACHINE"  Binding="{Binding MachineName}"                         Width="110" />
+                                        <DataGridTextColumn Header="PRIV"     Binding="{Binding Privilege}"                           Width="90"  FontSize="11"/>
+                                        <DataGridTextColumn Header="ID"       Binding="{Binding Id}"                                  Width="96"  FontFamily="Consolas" FontSize="11"/>
+                                        <!-- CAM: shows camera icon when webcam detected -->
+                                        <DataGridTemplateColumn Header="CAM" Width="40" SortMemberPath="CameraIcon">
                                             <DataGridTemplateColumn.CellTemplate>
                                                 <DataTemplate>
                                                     <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
                                                         <dx:DXImage x:Name="CamDxIcon"
-                                                                    Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Contact.svg'}"
+                                                                    Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Electronics_Video.svg'}"
                                                                     Width="14" Height="14" Visibility="Collapsed"/>
                                                         <TextBlock x:Name="CamTxt"
                                                                    Text="{Binding CameraIcon}" FontSize="11"
@@ -1778,16 +1886,28 @@
                                                 </DataTemplate>
                                             </DataGridTemplateColumn.CellTemplate>
                                         </DataGridTemplateColumn>
-                                        <DataGridTextColumn Header="WINDOW"    Binding="{Binding ActiveWindow}" Width="140" />
+                                        <DataGridTextColumn Header="CPU"      Binding="{Binding CpuDisplay}"                          Width="130" FontSize="11"/>
+                                        <!-- LOAD: real-time CPU usage %, coloured via CpuBrush -->
+                                        <DataGridTemplateColumn Header="LOAD" Width="55" SortMemberPath="CpuUsage">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock Text="{Binding CpuLoadDisplay}" Foreground="{Binding CpuBrush}"
+                                                               FontFamily="Consolas" FontSize="11" VerticalAlignment="Center" Margin="10,0"/>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                        <DataGridTextColumn Header="AV"       Binding="{Binding Antivirus}"                           Width="95"  FontSize="11"/>
+                                        <DataGridTextColumn Header="RAM"      Binding="{Binding RamDisplay}"                          Width="90"  FontFamily="Consolas" FontSize="11"/>
+                                        <DataGridTextColumn Header="GPU"      Binding="{Binding GpuDisplay}"                          Width="120" FontSize="11"/>
                                         <DataGridTemplateColumn Header="TAG" Width="100" SortMemberPath="Tag">
                                             <DataGridTemplateColumn.CellTemplate>
                                                 <DataTemplate>
                                                     <Border x:Name="TagBadge" CornerRadius="3" Padding="6,2"
-                                                            Background="#221700" BorderBrush="#5A3E08" BorderThickness="1"
+                                                            Background="#15F59E0B" BorderBrush="#C0F59E0B" BorderThickness="1"
                                                             HorizontalAlignment="Left" Margin="2,0" Visibility="Collapsed">
                                                         <StackPanel Orientation="Horizontal">
                                                             <dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Price.svg'}" Width="9" Height="9" Margin="0,0,4,0" VerticalAlignment="Center"/>
-                                                            <TextBlock Text="{Binding Tag}" Foreground="#D4A843"
+                                                            <TextBlock Text="{Binding Tag}" Foreground="{DynamicResource ContentTextBrush}"
                                                                        FontSize="10" FontWeight="SemiBold" FontFamily="Segoe UI"
                                                                        VerticalAlignment="Center"/>
                                                         </StackPanel>
@@ -1800,76 +1920,78 @@
                                                 </DataTemplate>
                                             </DataGridTemplateColumn.CellTemplate>
                                         </DataGridTemplateColumn>
-                                        <DataGridTemplateColumn Header="PING"  Width="70" MinWidth="50" SortMemberPath="PingMs">
+                                        <DataGridTemplateColumn Header="PING" Width="70" MinWidth="50" SortMemberPath="PingMs">
                                             <DataGridTemplateColumn.CellTemplate>
                                                 <DataTemplate>
                                                     <TextBlock Text="{Binding PingDisplay}" Foreground="{Binding PingBrush}"
-                                                               FontFamily="Consolas" FontSize="11" VerticalAlignment="Center" Margin="10,0" />
+                                                               FontFamily="Consolas" FontSize="11" VerticalAlignment="Center" Margin="10,0"/>
                                                 </DataTemplate>
                                             </DataGridTemplateColumn.CellTemplate>
                                         </DataGridTemplateColumn>
+                                        <DataGridTextColumn Header="WINDOW"   Binding="{Binding ActiveWindow}"                        Width="140" />
+                                        <DataGridTextColumn Header="1ST SEEN" Binding="{Binding FirstSeen, StringFormat=yyyy-MM-dd}"  Width="84"  FontFamily="Consolas" FontSize="11"/>
                                     </DataGrid.Columns>
                                     <DataGrid.ContextMenu>
                                         <ContextMenu>
                                             <!-- Administration -->
                                             <MenuItem x:Name="MenuGrpAdmin" Header="Administration">
-                                                <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Security_Permission.svg'}" Width="14" Height="14"/></MenuItem.Icon>
-                                                <MenuItem x:Name="MenuItemRemoteShell"    Header="Remote Shell"       Click="RemoteShell_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Task.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
-                                                <MenuItem x:Name="MenuItemFileManager"    Header="File Manager"       Click="FileManager_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_FolderOpen.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
-                                                <MenuItem x:Name="MenuItemProcessMgr"     Header="Process Manager"    Click="ProcessManager_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Business_Barchart.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
-                                                <MenuItem x:Name="MenuItemStartupMgr"     Header="Startup Manager"    Click="StartupManager_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Clock.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
-                                                <MenuItem x:Name="MenuItemTcpConn"        Header="TCP Connections"    Click="TcpManager_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Appointment.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
-                                                <MenuItem x:Name="MenuItemSvcMgr"         Header="Service Manager"    Click="ServiceManager_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Security_Assistance.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
-                                                <MenuItem x:Name="MenuItemWindowMgr"      Header="Window Manager"     Click="WindowManager_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Appearance.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
-                                                <MenuItem x:Name="MenuItemRegistryEditor" Header="Registry Editor"    Click="RegistryEditor_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Database.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
-                                                <MenuItem x:Name="MenuItemInstalledApps"  Header="Installed Programs" Click="InstalledApps_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Product.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
-                                                <MenuItem x:Name="MenuItemDeviceMgr"      Header="Device Manager"     Click="DeviceManager_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Lead.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
-                                                <MenuItem x:Name="MenuItemSocks5"         Header="SOCKS5 Proxy"       Click="Socks5_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Project.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
+                                                <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Security_Key.svg'}" Width="14" Height="14"/></MenuItem.Icon>
+                                                <MenuItem x:Name="MenuItemRemoteShell"    Header="Remote Shell"       Click="RemoteShell_Click">    <MenuItem.Icon><Image Source="/shell.png" Width="16" Height="16" RenderOptions.BitmapScalingMode="HighQuality"/></MenuItem.Icon></MenuItem>
+                                                <MenuItem x:Name="MenuItemFileManager"    Header="File Manager"       Click="FileManager_Click">    <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_FolderOpen.svg'}"     Width="14" Height="14"/></MenuItem.Icon></MenuItem>
+                                                <MenuItem x:Name="MenuItemProcessMgr"     Header="Process Manager"    Click="ProcessManager_Click"> <MenuItem.Icon><Image Source="/processmanager.png" Width="16" Height="16" RenderOptions.BitmapScalingMode="HighQuality"/></MenuItem.Icon></MenuItem>
+                                                <MenuItem x:Name="MenuItemStartupMgr"     Header="Startup Manager"    Click="StartupManager_Click"> <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Clock.svg'}"          Width="14" Height="14"/></MenuItem.Icon></MenuItem>
+                                                <MenuItem x:Name="MenuItemTcpConn"        Header="TCP Connections"    Click="TcpManager_Click">     <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Electronics_Router.svg'}"    Width="14" Height="14"/></MenuItem.Icon></MenuItem>
+                                                <MenuItem x:Name="MenuItemSvcMgr"         Header="Service Manager"    Click="ServiceManager_Click"> <MenuItem.Icon><dx:DXImage Source="pack://application:,,,/Resources/Icons/services.svg"       Width="14" Height="14"/></MenuItem.Icon></MenuItem>
+                                                <MenuItem x:Name="MenuItemWindowMgr"      Header="Window Manager"     Click="WindowManager_Click">  <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Window.svg'}"         Width="14" Height="14"/></MenuItem.Icon></MenuItem>
+                                                <MenuItem x:Name="MenuItemRegistryEditor" Header="Registry Editor"    Click="RegistryEditor_Click"> <MenuItem.Icon><Image Source="/registry.png" Width="16" Height="16" RenderOptions.BitmapScalingMode="HighQuality"/></MenuItem.Icon></MenuItem>
+                                                <MenuItem x:Name="MenuItemInstalledApps"  Header="Installed Programs" Click="InstalledApps_Click">  <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Shopping_Box.svg'}"          Width="14" Height="14"/></MenuItem.Icon></MenuItem>
+                                                <MenuItem x:Name="MenuItemDeviceMgr"      Header="Device Manager"     Click="DeviceManager_Click">  <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Electronics_Mouse.svg'}"      Width="14" Height="14"/></MenuItem.Icon></MenuItem>
+                                                <MenuItem x:Name="MenuItemSocks5"         Header="SOCKS5 Proxy"       Click="Socks5_Click">         <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Business_World.svg'}"         Width="14" Height="14"/></MenuItem.Icon></MenuItem>
                                                 <Separator/>
-                                                <MenuItem x:Name="MenuItemRemoteExec"     Header="Remote Execute"     Click="RemoteFileExec_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Send.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
+                                                <MenuItem x:Name="MenuItemRemoteExec"     Header="Remote Execute"     Click="RemoteFileExec_Click"> <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Send.svg'}"           Width="14" Height="14"/></MenuItem.Icon></MenuItem>
                                             </MenuItem>
                                             <!-- Monitoring -->
                                             <MenuItem x:Name="MenuGrpMonitoring" Header="Monitoring">
-                                                <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Scheduler.svg'}" Width="14" Height="14"/></MenuItem.Icon>
-                                                <MenuItem x:Name="MenuItemRemoteDesktop" Header="Remote Desktop"      Click="RemoteDesktop_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Customer.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
-                                                <MenuItem x:Name="MenuItemWebcam"        Header="Webcam"              Click="RemoteWebcam_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Opportunity.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
-                                                <MenuItem x:Name="MenuItemHvnc"          Header="HVNC"                Click="Hvnc_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Security_VisibilityOff.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
-                                                <MenuItem x:Name="MenuItemMicrophone"    Header="Microphone"          Click="Microphone_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_KPI.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
-                                                <MenuItem x:Name="MenuItemKeylogger"     Header="Keylogger"           Click="Keylogger_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_FileAttachment.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
+                                                <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Security_Visibility.svg'}" Width="14" Height="14"/></MenuItem.Icon>
+                                                <MenuItem x:Name="MenuItemRemoteDesktop" Header="Remote Desktop"      Click="RemoteDesktop_Click">     <MenuItem.Icon><Image Source="/rdp.png" Width="16" Height="16" RenderOptions.BitmapScalingMode="HighQuality"/></MenuItem.Icon></MenuItem>
+                                                <MenuItem x:Name="MenuItemWebcam"        Header="Webcam"              Click="RemoteWebcam_Click">       <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Electronics_Video.svg'}"          Width="14" Height="14"/></MenuItem.Icon></MenuItem>
+                                                <MenuItem x:Name="MenuItemHvnc"          Header="HVNC"                Click="Hvnc_Click">               <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Security_VisibilityOff.svg'}"      Width="14" Height="14"/></MenuItem.Icon></MenuItem>
+                                                <MenuItem x:Name="MenuItemMicrophone"    Header="Microphone"          Click="Microphone_Click">         <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Electronics_Microphone.svg'}"     Width="14" Height="14"/></MenuItem.Icon></MenuItem>
+                                                <MenuItem x:Name="MenuItemKeylogger"     Header="Keylogger"           Click="Keylogger_Click">          <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Electronics_Keyboard.svg'}"       Width="14" Height="14"/></MenuItem.Icon></MenuItem>
                                                 <Separator/>
-                                                <MenuItem x:Name="MenuItemPerfMonitor"   Header="Performance Monitor" Click="PerformanceMonitor_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Dashboard.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
+                                                <MenuItem x:Name="MenuItemPerfMonitor"   Header="Performance Monitor" Click="PerformanceMonitor_Click"> <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Business_LinearChart.svg'}"       Width="14" Height="14"/></MenuItem.Icon></MenuItem>
                                             </MenuItem>
                                             <!-- Miscellaneous -->
                                             <MenuItem x:Name="MenuGrpMisc" Header="Miscellaneous">
-                                                <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Settings.svg'}" Width="14" Height="14"/></MenuItem.Icon>
-                                                <MenuItem x:Name="MenuItemExcludeDefender" Header="Exclude C:\ (Defender)" Click="QuickExcludeCDrive_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Filter.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
-                                                <MenuItem x:Name="MenuItemBlockAvDns"      Header="Block AV DNS"        Click="QuickBlockAvDns_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Forbid.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
-                                                <MenuItem x:Name="MenuItemBlockWSReset"    Header="Block WSReset"       Click="QuickBlockReset_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Rollback.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
-                                                <MenuItem x:Name="MenuItemDisableUac"      Header="Disable UAC"         Click="QuickDisableUac_Click" ToolTip="EnableLUA=0 (admin required, takes effect after reboot)"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Role.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
+                                                <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Options.svg'}" Width="14" Height="14"/></MenuItem.Icon>
+                                                <MenuItem x:Name="MenuItemExcludeDefender" Header="Exclude C:\ (Defender)" Click="QuickExcludeCDrive_Click"><MenuItem.Icon><Image Source="/defender.png" Width="16" Height="16" RenderOptions.BitmapScalingMode="HighQuality"/></MenuItem.Icon></MenuItem>
+                                                <MenuItem x:Name="MenuItemBlockAvDns"      Header="Block AV DNS"        Click="QuickBlockAvDns_Click">  <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Forbid.svg'}"        Width="14" Height="14"/></MenuItem.Icon></MenuItem>
+                                                <MenuItem x:Name="MenuItemBlockWSReset"    Header="Block WSReset"       Click="QuickBlockReset_Click">  <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Rollback.svg'}"     Width="14" Height="14"/></MenuItem.Icon></MenuItem>
+                                                <MenuItem x:Name="MenuItemDisableUac"      Header="Disable UAC"         Click="QuickDisableUac_Click" ToolTip="EnableLUA=0 (admin required, takes effect after reboot)"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Security_Unlock.svg'}"  Width="14" Height="14"/></MenuItem.Icon></MenuItem>
                                                 <Separator/>
-                                                <MenuItem x:Name="MenuItemBotKiller"       Header="Run BotKiller"       Click="BotKiller_Click" ToolTip="Kill unsigned random-name processes"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Skull.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
+                                                <MenuItem x:Name="MenuItemBotKiller"       Header="Run BotKiller"       Click="BotKiller_Click" ToolTip="Kill unsigned random-name processes"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Skull.svg'}"  Width="14" Height="14"/></MenuItem.Icon></MenuItem>
                                             </MenuItem>
                                             <!-- Fun -->
                                             <MenuItem x:Name="MenuGrpFun" Header="Fun">
-                                                <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Attention.svg'}" Width="14" Height="14"/></MenuItem.Icon>
-                                                <MenuItem x:Name="MenuItemFunPanel"  Header="Fun Panel"   Click="Fun_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Rating.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
+                                                <MenuItem.Icon><dx:DXImage Source="pack://application:,,,/Resources/Icons/laughing.svg" Width="14" Height="14"/></MenuItem.Icon>
+                                                <MenuItem x:Name="MenuItemFunPanel"  Header="Fun Panel"  Click="Fun_Click">   <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Shopping_Gift.svg'}"          Width="14" Height="14"/></MenuItem.Icon></MenuItem>
                                                 <Separator/>
-                                                <MenuItem x:Name="MenuItemTikTokBot" Header="TikTok Bot"  Click="TikTok_Click">    <MenuItem.Icon><Image Source="/tiktok.png" Width="14" Height="14" RenderOptions.BitmapScalingMode="HighQuality"/></MenuItem.Icon></MenuItem>
+                                                <MenuItem x:Name="MenuItemTikTokBot" Header="TikTok Bot" Click="TikTok_Click"><MenuItem.Icon><Image Source="/tiktok.png" Width="16" Height="16" RenderOptions.BitmapScalingMode="HighQuality"/></MenuItem.Icon></MenuItem>
                                             </MenuItem>
                                             <Separator />
                                             <!-- Client Management -->
                                             <MenuItem x:Name="MenuGrpClientMgmt" Header="Client Management">
-                                                <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Rules.svg'}" Width="14" Height="14"/></MenuItem.Icon>
-                                                <MenuItem x:Name="MenuItemUacElevation"  Header="UAC Elevation"       Click="RequestElevation_Click"><MenuItem.Icon><Viewbox Width="13" Height="14"><Canvas Width="20" Height="22"><Canvas.Clip><PathGeometry Figures="M10,0 L20,3 L20,12 C20,18 10,22 10,22 C10,22 0,18 0,12 L0,3 Z"/></Canvas.Clip><Rectangle Canvas.Left="0" Canvas.Top="0" Width="10" Height="11" Fill="#1769C4"/><Rectangle Canvas.Left="10" Canvas.Top="0" Width="10" Height="11" Fill="#EDAA00"/><Rectangle Canvas.Left="0" Canvas.Top="11" Width="10" Height="11" Fill="#EDAA00"/><Rectangle Canvas.Left="10" Canvas.Top="11" Width="10" Height="11" Fill="#1769C4"/><Path Data="M10,0 L20,3 L20,12 C20,18 10,22 10,22 C10,22 0,18 0,12 L0,3 Z" Stroke="#0A0B18" StrokeThickness="2.5" Fill="Transparent"/><Line X1="10" Y1="0" X2="10" Y2="22" Stroke="#0A0B18" StrokeThickness="1.2"/><Line X1="0" Y1="11" X2="20" Y2="11" Stroke="#0A0B18" StrokeThickness="1.2"/></Canvas></Viewbox></MenuItem.Icon></MenuItem>
-                                                <MenuItem x:Name="MenuItemLoopUac"       Header="Loop UAC"            Click="RequestElevationLoop_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Security_WarningCircled1.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
+                                                <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Customer.svg'}" Width="14" Height="14"/></MenuItem.Icon>
+                                                <MenuItem x:Name="MenuItemUacElevation"  Header="UAC Elevation"    Click="RequestElevation_Click">    <MenuItem.Icon><Viewbox Width="13" Height="14"><Canvas Width="20" Height="22"><Canvas.Clip><PathGeometry Figures="M10,0 L20,3 L20,12 C20,18 10,22 10,22 C10,22 0,18 0,12 L0,3 Z"/></Canvas.Clip><Rectangle Canvas.Left="0" Canvas.Top="0" Width="10" Height="11" Fill="#1769C4"/><Rectangle Canvas.Left="10" Canvas.Top="0" Width="10" Height="11" Fill="#EDAA00"/><Rectangle Canvas.Left="0" Canvas.Top="11" Width="10" Height="11" Fill="#EDAA00"/><Rectangle Canvas.Left="10" Canvas.Top="11" Width="10" Height="11" Fill="#1769C4"/><Path Data="M10,0 L20,3 L20,12 C20,18 10,22 10,22 C10,22 0,18 0,12 L0,3 Z" Stroke="#0A0B18" StrokeThickness="2.5" Fill="Transparent"/><Line X1="10" Y1="0" X2="10" Y2="22" Stroke="#0A0B18" StrokeThickness="1.2"/><Line X1="0" Y1="11" X2="20" Y2="11" Stroke="#0A0B18" StrokeThickness="1.2"/></Canvas></Viewbox></MenuItem.Icon></MenuItem>
+                                                <MenuItem x:Name="MenuItemLoopUac"       Header="Loop UAC"         Click="RequestElevationLoop_Click"> <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Security_WarningCircled1.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
                                                 <Separator/>
-                                                <MenuItem x:Name="MenuItemUpdateClient"  Header="Update Client"       Click="UpdateClient_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Refresh.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
-                                                <MenuItem x:Name="MenuItemDisconnect"    Header="Disconnect"          Click="DisconnectClient_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Remove.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
-                                                <MenuItem x:Name="MenuItemUninstall"     Header="Uninstall Client"    Click="UninstallClient_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Trash.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
+                                                <MenuItem x:Name="MenuItemUpdateClient"  Header="Update Client"    Click="UpdateClient_Click">         <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Refresh.svg'}"          Width="14" Height="14"/></MenuItem.Icon></MenuItem>
+                                                <MenuItem x:Name="MenuItemDisconnect"    Header="Disconnect"       Click="DisconnectClient_Click">     <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Remove.svg'}"           Width="14" Height="14"/></MenuItem.Icon></MenuItem>
+                                                <MenuItem x:Name="MenuItemUninstall"     Header="Uninstall Client" Click="UninstallClient_Click">      <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Trash.svg'}"            Width="14" Height="14"/></MenuItem.Icon></MenuItem>
                                                 <Separator/>
-                                                <MenuItem x:Name="MenuItemSetTag"        Header="Set Tag"             Click="SetTag_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Label.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
-                                                <MenuItem x:Name="MenuItemViewLogs"      Header="View Logs"           Click="ViewClientLogs_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Report.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
-                                                <MenuItem x:Name="MenuItemCopyIP"        Header="Copy IP"             Click="CopyIP_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Copy.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
+                                                <MenuItem x:Name="MenuItemSetTag"        Header="Set Tag"          Click="SetTag_Click">               <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Label.svg'}"           Width="14" Height="14"/></MenuItem.Icon></MenuItem>
+                                                <MenuItem x:Name="MenuItemViewLogs"      Header="View Logs"        Click="ViewClientLogs_Click">       <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Report.svg'}"           Width="14" Height="14"/></MenuItem.Icon></MenuItem>
+                                                <MenuItem x:Name="MenuItemCopyIP"        Header="Copy IP"          Click="CopyIP_Click">               <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Copy.svg'}"            Width="14" Height="14"/></MenuItem.Icon></MenuItem>
                                             </MenuItem>
                                         </ContextMenu>
                                     </DataGrid.ContextMenu>
@@ -1914,11 +2036,11 @@
                                         <!-- Header -->
                                         <Grid Grid.Row="0" Margin="0,0,0,16">
                                             <TextBlock Text="GRID SETTINGS" Foreground="{DynamicResource ContentTextBrush}" FontSize="11" FontWeight="Bold" VerticalAlignment="Center"/>
-                                            <Button Content="?" HorizontalAlignment="Right" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource LabelBrush}" Cursor="Hand" Click="CloseGridSettings_Click">
+                                            <Button HorizontalAlignment="Right" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource LabelBrush}" Cursor="Hand" Click="CloseGridSettings_Click" ToolTip="Close">
                                                 <Button.Template>
                                                     <ControlTemplate TargetType="Button">
                                                         <Border Background="Transparent" Padding="4">
-                                                            <TextBlock Text="{TemplateBinding Content}" FontSize="12" Foreground="{TemplateBinding Foreground}"/>
+                                                            <dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Close.svg'}" Width="12" Height="12"/>
                                                         </Border>
                                                     </ControlTemplate>
                                                 </Button.Template>
@@ -1936,8 +2058,8 @@
                                             </CheckBox>
                                             <CheckBox x:Name="ChkFilterAdmin" Style="{StaticResource SettingsChk}" Checked="ChkFilterAdmin_Checked" Unchecked="ChkFilterAdmin_Unchecked">
                                                 <StackPanel Orientation="Horizontal">
-                                                    <dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Security_Key.svg'}" Width="13" Height="13" Margin="0,0,6,0" VerticalAlignment="Center"/>
-                                                    <TextBlock Text="Admin Only" VerticalAlignment="Center"/>
+                                                    <dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Security_PersonalId.svg'}" Width="13" Height="13" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                                    <TextBlock x:Name="TxtFilterAdminOnly" Text="Admin Only" VerticalAlignment="Center"/>
                                                 </StackPanel>
                                             </CheckBox>
                                         </StackPanel>
@@ -1977,14 +2099,57 @@
                             <!-- Toolbar -->
                             <Border Grid.Row="0" Background="{DynamicResource SectionBgBrush}" Padding="10,6"
                                     BorderBrush="{DynamicResource SectionBorderBrush}" BorderThickness="0,0,0,1">
-                                <StackPanel Orientation="Horizontal">
-                                    <Button x:Name="BtnClearOffline" Content="🗑  Clear Offline" Click="ClearOfflineClients_Click"
-                                            Style="{StaticResource SBtn}" Height="26" Padding="12,0"
-                                            ToolTip="Remove all clients that are not currently connected"/>
-                                    <TextBlock x:Name="TxtAllClientsCount" Text=""
-                                               Foreground="{DynamicResource ContentTextBrush}" FontSize="11" FontFamily="Consolas"
-                                               VerticalAlignment="Center" Margin="14,0,0,0"/>
-                                </StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <!-- Left: button + count -->
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Button x:Name="BtnClearOffline" Content="🗑  Clear Offline" Click="ClearOfflineClients_Click"
+                                                Style="{StaticResource SBtn}" Height="26" Padding="12,0"
+                                                ToolTip="Remove all clients that are not currently connected"/>
+                                        <TextBlock x:Name="TxtAllClientsCount" Text=""
+                                                   Foreground="{DynamicResource ContentTextBrush}" FontSize="11" FontFamily="Consolas"
+                                                   VerticalAlignment="Center" Margin="14,0,0,0"/>
+                                    </StackPanel>
+                                    <!-- Right: search box -->
+                                    <Border Grid.Column="2" CornerRadius="4" Background="{DynamicResource InputBgBrush}"
+                                            BorderBrush="{DynamicResource InputBorderBrush}" BorderThickness="1"
+                                            VerticalAlignment="Center" Height="26" Width="220">
+                                        <Grid>
+                                            <TextBlock Grid.Column="0" Text="&#xE721;" FontFamily="Segoe MDL2 Assets, Segoe Fluent Icons" FontSize="12"
+                                                       HorizontalAlignment="Left" VerticalAlignment="Center" Margin="7,0,0,0"
+                                                       Foreground="{DynamicResource LabelBrush}" IsHitTestVisible="False"/>
+                                            <TextBox x:Name="TxtAllClientsSearch"
+                                                     Background="Transparent" Foreground="{DynamicResource ContentTextBrush}"
+                                                     BorderThickness="0" Padding="24,0,6,0"
+                                                     FontSize="11" CaretBrush="{DynamicResource AccentBrush}"
+                                                     VerticalContentAlignment="Center"
+                                                     TextChanged="TxtAllClientsSearch_TextChanged">
+                                                <TextBox.Template>
+                                                    <ControlTemplate TargetType="TextBox">
+                                                        <Grid>
+                                                            <TextBlock x:Name="Placeholder"
+                                                                       Text="Search IP · User · Machine · Tag..."
+                                                                       Foreground="{DynamicResource LabelBrush}" FontSize="11"
+                                                                       VerticalAlignment="Center" Margin="24,0,6,0"
+                                                                       Visibility="Collapsed" IsHitTestVisible="False"/>
+                                                            <ScrollViewer x:Name="PART_ContentHost"
+                                                                          Padding="24,0,6,0" VerticalAlignment="Center"/>
+                                                        </Grid>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="Text" Value="">
+                                                                <Setter TargetName="Placeholder" Property="Visibility" Value="Visible"/>
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </TextBox.Template>
+                                            </TextBox>
+                                        </Grid>
+                                    </Border>
+                                </Grid>
                             </Border>
                             <DataGrid Grid.Row="1" x:Name="GridAllClients"
                                       AutoGenerateColumns="False" IsReadOnly="True"
@@ -1993,37 +2158,22 @@
                                       BorderThickness="0" RowBackground="Transparent"
                                       AlternatingRowBackground="{DynamicResource AlternatingRowBgBrush}"
                                       GridLinesVisibility="Vertical" VerticalGridLinesBrush="{DynamicResource SectionBorderBrush}" HeadersVisibility="Column"
-                                      FontSize="12" SelectionMode="Extended" CanUserAddRows="False"
+                                      FontSize="12" SelectionMode="Extended" SelectionUnit="FullRow" CanUserAddRows="False"
                                       VirtualizingStackPanel.IsVirtualizing="True"
                                       VirtualizingStackPanel.VirtualizationMode="Recycling"
+                                      EnableColumnVirtualization="True"
                                       ScrollViewer.CanContentScroll="True"
                                       ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                                      FrozenColumnCount="1"
                                       ColumnHeaderStyle="{StaticResource SColHeader}">
-                                <DataGrid.RowStyle>
-                                    <Style TargetType="DataGridRow">
-                                        <Setter Property="Foreground"      Value="{DynamicResource ContentTextBrush}"/>
-                                        <Setter Property="BorderThickness" Value="0"/>
-                                        <Setter Property="BorderBrush"     Value="Transparent"/>
-                                        <Style.Triggers>
-                                            <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter Property="Background" Value="{DynamicResource NavHoverBgBrush}"/>
-                                            </Trigger>
-                                            <Trigger Property="IsSelected" Value="True">
-                                                <Setter Property="Background"      Value="{DynamicResource RowSelBgBrush}"/>
-                                                <Setter Property="Foreground"      Value="{DynamicResource RowSelTextBrush}"/>
-                                                <Setter Property="BorderBrush"     Value="{DynamicResource RowSelBorderBrush}"/>
-                                                <Setter Property="BorderThickness" Value="3,0,0,0"/>
-                                            </Trigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </DataGrid.RowStyle>
                                 <DataGrid.Columns>
-                                    <DataGridTemplateColumn Header="ID" Width="96" SortMemberPath="LastCountryCode">
+                                    <DataGridTemplateColumn Header="IP" Width="136" SortMemberPath="LastIP">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
                                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                    <Grid Width="28" Height="20" Margin="0,0,7,0" VerticalAlignment="Center">
-                                                        <Border Background="{DynamicResource SectionBgBrush}" CornerRadius="2">
+                                                    <Grid Width="28" Height="20" Margin="0,0,8,0" VerticalAlignment="Center">
+                                                        <Border Background="{DynamicResource SectionBgBrush}" CornerRadius="2"
+                                                                BorderBrush="{DynamicResource SectionBorderBrush}" BorderThickness="0.5">
                                                             <TextBlock Text="?" Foreground="{DynamicResource LabelBrush}" FontSize="9"
                                                                        FontFamily="Segoe UI" FontWeight="SemiBold"
                                                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -2041,16 +2191,16 @@
                                                                 </LinearGradientBrush>
                                                             </Border.Background>
                                                         </Border>
-                                                        <Border BorderBrush="#28FFFFFF" BorderThickness="0.5" CornerRadius="2" IsHitTestVisible="False"/>
+                                                        <Border BorderBrush="{DynamicResource SectionBorderBrush}" BorderThickness="0.5" CornerRadius="2" IsHitTestVisible="False"/>
                                                     </Grid>
-                                                    <TextBlock Text="{Binding LastCountryCode}" FontFamily="Consolas" FontSize="11"
+                                                    <TextBlock Text="{Binding LastIP}" FontFamily="Consolas" FontSize="11"
                                                                VerticalAlignment="Center"/>
                                                 </StackPanel>
                                             </DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
                                     </DataGridTemplateColumn>
+                                    <DataGridTextColumn Header="ID"        Binding="{Binding AssignedId}"                                   Width="96"  FontFamily="Consolas" FontSize="11"/>
                                     <DataGridTextColumn Header="USER"      Binding="{Binding LastUsername}"                                 Width="110" />
-                                    <DataGridTextColumn Header="IP"        Binding="{Binding LastIP}"                                       Width="110" FontFamily="Consolas" FontSize="11"/>
                                     <DataGridTextColumn Header="COUNTRY"   Binding="{Binding LastCountry}"                                  Width="110" />
                                     <DataGridTextColumn Header="MACHINE"   Binding="{Binding LastMachineName}"                              Width="120" />
                                     <DataGridTextColumn Header="OS"        Binding="{Binding LastOS}"                                       Width="115" />
@@ -2065,7 +2215,7 @@
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
                                                 <Border x:Name="TagBadge" CornerRadius="3" Padding="6,2"
-                                                        Background="#221700" BorderBrush="#5A3E08" BorderThickness="1"
+                                                        Background="#15F59E0B" BorderBrush="#C0F59E0B" BorderThickness="1"
                                                         HorizontalAlignment="Left" Margin="2,0" Visibility="Collapsed">
                                                     <StackPanel Orientation="Horizontal">
                                                         <dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Price.svg'}" Width="9" Height="9" Margin="0,0,4,0" VerticalAlignment="Center"/>
@@ -2206,7 +2356,8 @@
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
                                             <TextBox x:Name="BldMutex" Style="{StaticResource STxt}"
-                                                     Text="Global\{B7E9F3A1-4D2C-4A8E-9F1B-3C5D7E2A6B8F}" />
+                                                     Text="Global\{B7E9F3A1-4D2C-4A8E-9F1B-3C5D7E2A6B8F}"
+                                                     IsReadOnly="True" />
                                             <Button Grid.Column="1" Content="GEN" Width="60" Margin="6,0,0,0"
                                                     Style="{StaticResource SBtn}" Click="BldGenMutex_Click" />
                                         </Grid>
@@ -2665,72 +2816,72 @@
                             <StackPanel Margin="0,0,0,14">
                                 <TextBlock Foreground="{DynamicResource LabelBrush}" FontSize="11" FontFamily="Segoe UI"
                                            HorizontalAlignment="Center" Margin="0,0,0,8" TextWrapping="Wrap" TextAlignment="Center">
-                                    <Run FontWeight="SemiBold" Foreground="#8090B8">AutoTasks</Run>
-                                    <Run> are actions automatically executed on newly connected clients. Each task runs exactly </Run>
-                                    <Run FontWeight="SemiBold" Foreground="#8090B8">once per HWID</Run>
-                                    <Run> so re-connecting clients are not affected again.</Run>
+                                    <Run FontWeight="SemiBold" x:Name="AtRunAutoTasks">AutoTasks</Run>
+                                    <Run x:Name="AtRunDesc1"> are actions automatically executed on newly connected clients. Each task runs exactly </Run>
+                                    <Run FontWeight="SemiBold" x:Name="AtRunOnce">once per HWID</Run>
+                                    <Run x:Name="AtRunDesc2"> so re-connecting clients are not affected again.</Run>
                                 </TextBlock>
                                 <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Margin="0,0,0,8">
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                     <Button Height="24" Margin="2" Padding="7,0" FontSize="11" Style="{StaticResource SGreenBtn}" Click="AutoTask_AddFile_Click">
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                             <dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_FolderOpen.svg'}" Width="14" Height="14" Margin="0,0,4,0" VerticalAlignment="Center"/>
-                                            <TextBlock Text="ADD FILE"/>
+                                            <TextBlock x:Name="AtBtnAddFileTxt" Text="ADD FILE"/>
                                         </StackPanel>
                                         <Button.ToolTip><ToolTip><TextBlock MaxWidth="280" TextWrapping="Wrap"><Run FontWeight="Bold">Add File</Run>&#x0a;Upload an executable or script that will be dropped and run silently on every new client.</TextBlock></ToolTip></Button.ToolTip>
                                     </Button>
                                     <Button Height="24" Margin="2" Padding="7,0" FontSize="11" Style="{StaticResource SGreenBtn}" Click="AutoTask_ExcludeCDrive_Click">
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Filter.svg'}" Width="14" Height="14" Margin="0,0,4,0" VerticalAlignment="Center"/>
-                                            <TextBlock Text="EXCL C:"/>
+                                            <Image Source="/defender.png" Width="14" Height="14" Margin="0,0,4,0" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                            <TextBlock x:Name="AtBtnExclCTxt" Text="EXCL C:"/>
                                         </StackPanel>
                                         <Button.ToolTip><ToolTip><TextBlock MaxWidth="280" TextWrapping="Wrap"><Run FontWeight="Bold">Exclude C:\</Run>&#x0a;Adds C:\ to Windows Defender's exclusion list.</TextBlock></ToolTip></Button.ToolTip>
                                     </Button>
                                     <Button Height="24" Margin="2" Padding="7,0" FontSize="11" Style="{StaticResource SGreenBtn}" Click="AutoTask_DisableUAC_Click">
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                             <dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Role.svg'}" Width="14" Height="14" Margin="0,0,4,0" VerticalAlignment="Center"/>
-                                            <TextBlock Text="DIS UAC"/>
+                                            <TextBlock x:Name="AtBtnDisUacTxt" Text="DIS UAC"/>
                                         </StackPanel>
                                         <Button.ToolTip><ToolTip><TextBlock MaxWidth="280" TextWrapping="Wrap"><Run FontWeight="Bold">Disable UAC</Run>&#x0a;Sets EnableLUA=0 — disables all UAC consent prompts.</TextBlock></ToolTip></Button.ToolTip>
                                     </Button>
                                     <Button Height="24" Margin="2" Padding="7,0" FontSize="11" Style="{StaticResource SGreenBtn}" Click="AutoTask_BlockAvDomains_Click">
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                             <dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Forbid.svg'}" Width="14" Height="14" Margin="0,0,4,0" VerticalAlignment="Center"/>
-                                            <TextBlock Text="BLK AV"/>
+                                            <TextBlock x:Name="AtBtnBlkAvTxt" Text="BLK AV"/>
                                         </StackPanel>
                                         <Button.ToolTip><ToolTip><TextBlock MaxWidth="280" TextWrapping="Wrap"><Run FontWeight="Bold">Block AV DNS</Run>&#x0a;Blocks AV update/telemetry domains via hosts file.</TextBlock></ToolTip></Button.ToolTip>
                                     </Button>
                                     <Button Height="24" Margin="2" Padding="7,0" FontSize="11" Style="{StaticResource SGreenBtn}" Click="AutoTask_BlockReset_Click">
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                             <dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Rollback.svg'}" Width="14" Height="14" Margin="0,0,4,0" VerticalAlignment="Center"/>
-                                            <TextBlock Text="BLK RST"/>
+                                            <TextBlock x:Name="AtBtnBlkRstTxt" Text="BLK RST"/>
                                         </StackPanel>
                                         <Button.ToolTip><ToolTip><TextBlock MaxWidth="280" TextWrapping="Wrap"><Run FontWeight="Bold">Block Reset</Run>&#x0a;Disables Windows Recovery Environment (WinRE).</TextBlock></ToolTip></Button.ToolTip>
                                     </Button>
                                     <Button Height="24" Margin="2" Padding="7,0" FontSize="11" Style="{StaticResource SGreenBtn}" Click="AutoTask_BotKiller_Click">
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                             <dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Skull.svg'}" Width="14" Height="14" Margin="0,0,4,0" VerticalAlignment="Center"/>
-                                            <TextBlock Text="BOTKILL"/>
+                                            <TextBlock x:Name="AtBtnBotKillTxt" Text="BOTKILL"/>
                                         </StackPanel>
                                         <Button.ToolTip><ToolTip><TextBlock MaxWidth="280" TextWrapping="Wrap"><Run FontWeight="Bold">BotKiller</Run>&#x0a;Scans for and terminates unsigned RAT/miner processes.</TextBlock></ToolTip></Button.ToolTip>
                                     </Button>
                                     <Button Height="24" Margin="2" Padding="7,0" FontSize="11" Style="{StaticResource SGreenBtn}" Click="AutoTask_Custom_Click">
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                             <dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Settings.svg'}" Width="14" Height="14" Margin="0,0,4,0" VerticalAlignment="Center"/>
-                                            <TextBlock Text="CUSTOM"/>
+                                            <TextBlock x:Name="AtBtnCustomTxt" Text="CUSTOM"/>
                                         </StackPanel>
                                         <Button.ToolTip><ToolTip><TextBlock MaxWidth="280" TextWrapping="Wrap"><Run FontWeight="Bold">Custom Command</Run>&#x0a;Run a custom PowerShell or CMD command once per HWID.</TextBlock></ToolTip></Button.ToolTip>
                                     </Button>
                                     <Button Height="24" Margin="2" Padding="7,0" FontSize="11" Style="{StaticResource SBtn}" Click="AutoTask_Remove_Click">
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                             <dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Trash.svg'}" Width="14" Height="14" Margin="0,0,4,0" VerticalAlignment="Center"/>
-                                            <TextBlock Text="REMOVE"/>
+                                            <TextBlock x:Name="AtBtnRemoveTxt" Text="REMOVE"/>
                                         </StackPanel>
                                         <Button.ToolTip><ToolTip><TextBlock MaxWidth="280" TextWrapping="Wrap"><Run FontWeight="Bold">Remove</Run>&#x0a;Removes selected task(s) from the AutoTask list.</TextBlock></ToolTip></Button.ToolTip>
                                     </Button>
                                 </StackPanel>
                                 </ScrollViewer>
-                                <TextBlock Text="Tasks execute once per HWID"
+                                <TextBlock x:Name="AtHintText" Text="Tasks execute once per HWID"
                                            Foreground="{DynamicResource LabelBrush}" FontSize="11"
                                            HorizontalAlignment="Center" />
                             </StackPanel>
@@ -2741,7 +2892,7 @@
                                       BorderThickness="0" RowBackground="Transparent"
                                       AlternatingRowBackground="{DynamicResource AlternatingRowBgBrush}"
                                       GridLinesVisibility="None" HeadersVisibility="Column"
-                                      FontSize="12" SelectionMode="Extended" CanUserAddRows="False"
+                                      FontSize="12" SelectionMode="Extended" SelectionUnit="FullRow" CanUserAddRows="False"
                                       ColumnHeaderStyle="{StaticResource SColHeader}">
                                 <DataGrid.Columns>
                                     <DataGridTextColumn Header="NAME"       Binding="{Binding FileName}"                                Width="*"   />
@@ -2979,19 +3130,34 @@
                 <TabItem>
                     <TabItem.Header>
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Text="??" FontSize="12" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="&#xEA48;" FontFamily="Segoe MDL2 Assets, Segoe Fluent Icons" Foreground="{DynamicResource AccentBrush}" FontSize="11" Margin="0,0,5,0" VerticalAlignment="Center"/>
                             <TextBlock Text="Binder"/>
                         </StackPanel>
                     </TabItem.Header>
                     <DockPanel Margin="8">
                         <!-- Toolbar -->
                         <Border DockPanel.Dock="Top" Background="{DynamicResource SectionBgBrush}" CornerRadius="6" Padding="8,5" Margin="0,0,0,6" BorderBrush="{DynamicResource SectionBorderBrush}" BorderThickness="1">
-                            <WrapPanel>
-                                <Button x:Name="BtnBinderAdd"    Content="+ Add"    Style="{StaticResource SBtn}" Margin="0,0,4,0" Height="26" Padding="10,0" Click="BtnBinderAdd_Click"/>
-                                <Button x:Name="BtnBinderRemove" Content="✕ Remove" Style="{StaticResource SBtn}" Margin="0,0,4,0" Height="26" Padding="10,0" Click="BtnBinderRemove_Click"/>
-                                <Button x:Name="BtnBinderUp"     Content="↑" ToolTip="Move up"   Style="{StaticResource SBtn}" Margin="0,0,4,0" Height="26" Width="30" FontSize="10" Click="BtnBinderUp_Click"/>
-                                <Button x:Name="BtnBinderDown"   Content="↓" ToolTip="Move down" Style="{StaticResource SBtn}" Margin="0,0,0,0" Height="26" Width="30" FontSize="10" Click="BtnBinderDown_Click"/>
-                            </WrapPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <Button x:Name="BtnBinderAdd" Style="{StaticResource SBtn}" Margin="0,0,4,0" Height="26" Padding="10,0" Click="BtnBinderAdd_Click">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_FolderOpen.svg'}" Width="13" Height="13" Margin="0,0,4,0" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="BtnBinderAddTxt" Text="Add" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="BtnBinderRemove" Style="{StaticResource SBtn}" Margin="0,0,4,0" Height="26" Padding="10,0" Click="BtnBinderRemove_Click">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Trash.svg'}" Width="13" Height="13" Margin="0,0,4,0" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="BtnBinderRemoveTxt" Text="Remove" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                                <Separator Margin="4,4" Width="1" Background="{DynamicResource SectionBorderBrush}"/>
+                                <Button x:Name="BtnBinderUp"   Style="{StaticResource SBtn}" Margin="0,0,4,0" Height="26" Width="30" ToolTip="Move up"   Click="BtnBinderUp_Click">
+                                    <TextBlock Text="↑" FontSize="11" VerticalAlignment="Center"/>
+                                </Button>
+                                <Button x:Name="BtnBinderDown" Style="{StaticResource SBtn}" Margin="0,0,0,0" Height="26" Width="30" ToolTip="Move down" Click="BtnBinderDown_Click">
+                                    <TextBlock Text="↓" FontSize="11" VerticalAlignment="Center"/>
+                                </Button>
+                            </StackPanel>
                         </Border>
                         <!-- Bottom controls -->
                         <Border DockPanel.Dock="Bottom" Background="{DynamicResource SectionBgBrush}" CornerRadius="6" Padding="10,8" Margin="0,6,0,0" BorderBrush="{DynamicResource SectionBorderBrush}" BorderThickness="1">
@@ -3007,7 +3173,9 @@
                                             <TextBlock x:Name="BtnBinderSelectTxt" Text="Select" VerticalAlignment="Center"/>
                                         </StackPanel>
                                     </Button>
-                                    <Button Content="+" Style="{StaticResource SBtn}" Height="24" Width="24" Padding="0" Click="BtnBinderClearIcon_Click" FontSize="11"/>
+                                    <Button Style="{StaticResource SBtn}" Height="24" Width="24" Padding="0" ToolTip="Clear icon" Click="BtnBinderClearIcon_Click">
+                                        <dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Delete.svg'}" Width="13" Height="13"/>
+                                    </Button>
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal">
                                     <Button x:Name="BtnBinderBuild" Style="{StaticResource SGreenBtn}" Height="30" Width="110" Click="BtnBinderBuild_Click">
@@ -3027,7 +3195,7 @@
                                   GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource SectionBorderBrush}"
                                   HeadersVisibility="Column" FontFamily="Segoe UI" FontSize="12"
                                   SelectionMode="Single" CanUserAddRows="False" CanUserDeleteRows="False"
-                                  CanUserResizeColumns="False"
+                                  CanUserResizeColumns="True"
                                   VirtualizingStackPanel.IsVirtualizing="True"
                                   ColumnHeaderStyle="{StaticResource SColHeader}">
                             <DataGrid.Columns>
@@ -3064,14 +3232,14 @@
                                         <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Delete.svg'}" Width="14" Height="14"/></MenuItem.Icon>
                                     </MenuItem>
                                     <MenuItem Header="Clear All" Click="BtnBinderClearAll_Click">
-                                        <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Delete.svg'}" Width="14" Height="14"/></MenuItem.Icon>
+                                        <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Trash.svg'}" Width="14" Height="14"/></MenuItem.Icon>
                                     </MenuItem>
                                     <Separator />
                                     <MenuItem Header="Move Up" Click="BtnBinderUp_Click">
-                                        <MenuItem.Icon><TextBlock Text="&#x25B2;" FontSize="10" Foreground="#89b4fa"/></MenuItem.Icon>
+                                        <MenuItem.Icon><TextBlock Text="↑" FontSize="12" Foreground="{DynamicResource AccentBrush}"/></MenuItem.Icon>
                                     </MenuItem>
                                     <MenuItem Header="Move Down" Click="BtnBinderDown_Click">
-                                        <MenuItem.Icon><TextBlock Text="&#x25BC;" FontSize="10" Foreground="#89b4fa"/></MenuItem.Icon>
+                                        <MenuItem.Icon><TextBlock Text="↓" FontSize="12" Foreground="{DynamicResource AccentBrush}"/></MenuItem.Icon>
                                     </MenuItem>
                                 </ContextMenu>
                             </DataGrid.ContextMenu>

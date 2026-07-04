@@ -40,7 +40,7 @@
                             BorderThickness="0,0,0,1" Padding="10,6">
                         <Grid>
                             <TextBlock Text="CLIENTS" FontSize="9" FontWeight="Bold"
-                                       Foreground="#C07C5CE8" FontFamily="Consolas" VerticalAlignment="Center"/>
+                                       Foreground="{DynamicResource LabelBrush}" FontFamily="Consolas" VerticalAlignment="Center"/>
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                                 <Button Content="All" Height="20" Padding="8,0" Margin="0,0,4,0"
                                         Style="{StaticResource SBtn}" FontSize="9" Click="BtnSelectAll_Click"/>
@@ -101,10 +101,10 @@
 
                 <!-- Launch app -->
                 <Border Padding="12,10" CornerRadius="6" Margin="0,0,0,8"
-                        Background="#07FFFFFF" BorderThickness="1" BorderBrush="#18283040">
+                        Background="{DynamicResource SectionBgBrush}" BorderThickness="1" BorderBrush="{DynamicResource SectionBorderBrush}">
                     <StackPanel>
                         <TextBlock Text="LAUNCH APP ON ALL SELECTED" FontSize="9" FontWeight="Bold"
-                                   Foreground="#C07C5CE8" FontFamily="Consolas" Margin="0,0,0,8"/>
+                                   Foreground="{DynamicResource LabelBrush}" FontFamily="Consolas" Margin="0,0,0,8"/>
                         <StackPanel Orientation="Horizontal">
                             <ComboBox x:Name="CmbApp" Style="{StaticResource SCombo}" Width="180" Height="28" Margin="0,0,8,0"/>
                             <Button Content="Launch" Height="28" Padding="14,0"
@@ -115,10 +115,10 @@
 
                 <!-- Custom exe -->
                 <Border Padding="12,10" CornerRadius="6" Margin="0,0,0,8"
-                        Background="#07FFFFFF" BorderThickness="1" BorderBrush="#18283040">
+                        Background="{DynamicResource SectionBgBrush}" BorderThickness="1" BorderBrush="{DynamicResource SectionBorderBrush}">
                     <StackPanel>
                         <TextBlock Text="CUSTOM EXECUTABLE PATH" FontSize="9" FontWeight="Bold"
-                                   Foreground="#C07C5CE8" FontFamily="Consolas" Margin="0,0,0,8"/>
+                                   Foreground="{DynamicResource LabelBrush}" FontFamily="Consolas" Margin="0,0,0,8"/>
                         <StackPanel Orientation="Horizontal">
                             <TextBox x:Name="TxtCustomPath" Style="{StaticResource STxt}" Height="28"
                                      Width="240" Margin="0,0,8,0" FontSize="11"
@@ -131,10 +131,10 @@
 
                 <!-- Open URL -->
                 <Border Padding="12,10" CornerRadius="6" Margin="0,0,0,8"
-                        Background="#07FFFFFF" BorderThickness="1" BorderBrush="#18283040">
+                        Background="{DynamicResource SectionBgBrush}" BorderThickness="1" BorderBrush="{DynamicResource SectionBorderBrush}">
                     <StackPanel>
                         <TextBlock Text="OPEN URL" FontSize="9" FontWeight="Bold"
-                                   Foreground="#C07C5CE8" FontFamily="Consolas" Margin="0,0,0,8"/>
+                                   Foreground="{DynamicResource LabelBrush}" FontFamily="Consolas" Margin="0,0,0,8"/>
                         <StackPanel Orientation="Horizontal">
                             <TextBox x:Name="TxtUrl" Style="{StaticResource STxt}" Height="28"
                                      Width="240" Margin="0,0,8,0" FontSize="11"/>
@@ -146,10 +146,10 @@
 
                 <!-- Type text / keyboard shortcut -->
                 <Border Padding="12,10" CornerRadius="6" Margin="0,0,0,8"
-                        Background="#07FFFFFF" BorderThickness="1" BorderBrush="#18283040">
+                        Background="{DynamicResource SectionBgBrush}" BorderThickness="1" BorderBrush="{DynamicResource SectionBorderBrush}">
                     <StackPanel>
                         <TextBlock Text="SEND KEYBOARD SHORTCUT" FontSize="9" FontWeight="Bold"
-                                   Foreground="#C07C5CE8" FontFamily="Consolas" Margin="0,0,0,8"/>
+                                   Foreground="{DynamicResource LabelBrush}" FontFamily="Consolas" Margin="0,0,0,8"/>
                         <WrapPanel>
                             <Button Content="Ctrl+A" Height="26" Padding="10,0" Margin="0,0,5,5"
                                     Style="{StaticResource SBtn}" FontSize="10" Click="BtnKey_Click" Tag="Ctrl+A"/>
@@ -171,10 +171,10 @@
 
                 <!-- Type text and send -->
                 <Border Padding="12,10" CornerRadius="6" Margin="0,0,0,8"
-                        Background="#07FFFFFF" BorderThickness="1" BorderBrush="#18283040">
+                        Background="{DynamicResource SectionBgBrush}" BorderThickness="1" BorderBrush="{DynamicResource SectionBorderBrush}">
                     <StackPanel>
                         <TextBlock Text="TYPE TEXT" FontSize="9" FontWeight="Bold"
-                                   Foreground="#C07C5CE8" FontFamily="Consolas" Margin="0,0,0,8"/>
+                                   Foreground="{DynamicResource LabelBrush}" FontFamily="Consolas" Margin="0,0,0,8"/>
                         <StackPanel Orientation="Horizontal">
                             <TextBox x:Name="TxtTypeText" Style="{StaticResource STxt}" Height="28"
                                      Width="240" Margin="0,0,8,0" FontSize="12"
@@ -190,7 +190,7 @@
                         Background="{DynamicResource SectionBgBrush}" BorderThickness="1" BorderBrush="{DynamicResource SectionBorderBrush}">
                     <StackPanel>
                         <TextBlock Text="&#xF4A5;  TIKTOK SIGNUP WORKFLOW" FontSize="9" FontWeight="Bold"
-                                   Foreground="#C0f38ba8" FontFamily="Consolas" Margin="0,0,0,8"/>
+                                   Foreground="{DynamicResource LabelBrush}" FontFamily="Consolas" Margin="0,0,0,8"/>
                         <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource FieldLabelBrush}" FontSize="10" FontFamily="Segoe UI Variable Text, Segoe UI"
                                    Margin="0,0,0,10"
                                    Text="Opens Chrome with the existing profile (Google already logged in) then navigates to TikTok signup. You then view each HVNC and click Continue with Google."/>
@@ -215,7 +215,7 @@
                         Background="{DynamicResource SectionBgBrush}" BorderThickness="1" BorderBrush="{DynamicResource SectionBorderBrush}">
                     <StackPanel>
                         <TextBlock Text="&#xF4A5;  TIKTOK COMMENT BROADCAST" FontSize="9" FontWeight="Bold"
-                                   Foreground="#C0f38ba8" FontFamily="Consolas" Margin="0,0,0,8"/>
+                                   Foreground="{DynamicResource LabelBrush}" FontFamily="Consolas" Margin="0,0,0,8"/>
                         <TextBlock Text="Target URL (video or live)" Style="{StaticResource SFieldLabel}"/>
                         <TextBox x:Name="TxtTtTargetUrl" Style="{StaticResource STxt}" Height="28"
                                  FontSize="11" Margin="0,0,0,8"
@@ -243,21 +243,36 @@
 
                 <!-- Log -->
                 <Border Padding="12,10" CornerRadius="6"
-                        Background="#07FFFFFF" BorderThickness="1" BorderBrush="#18283040">
+                        Background="{DynamicResource SectionBgBrush}" BorderThickness="1" BorderBrush="{DynamicResource SectionBorderBrush}">
                     <StackPanel>
                         <Grid Margin="0,0,0,8">
                             <TextBlock Text="LOG" FontSize="9" FontWeight="Bold"
-                                       Foreground="#C07C5CE8" FontFamily="Consolas" VerticalAlignment="Center"/>
+                                       Foreground="{DynamicResource LabelBrush}" FontFamily="Consolas" VerticalAlignment="Center"/>
                             <Button Content="Clear" Height="20" Padding="8,0" HorizontalAlignment="Right"
                                     Style="{StaticResource SBtn}" FontSize="9" Click="BtnClearLog_Click"/>
                         </Grid>
                         <Border Background="{DynamicResource WindowBgBrush}" CornerRadius="4" Height="100">
-                            <ScrollViewer x:Name="LogScroll" VerticalScrollBarVisibility="Auto">
+                            <ScrollViewer x:Name="LogScroll" VerticalScrollBarVisibility="Auto" Background="Transparent">
                                 <TextBox x:Name="TxtLog"
                                          Background="Transparent" Foreground="{DynamicResource ContentTextBrush}"
                                          FontFamily="Consolas" FontSize="11"
                                          BorderThickness="0" Padding="8,6"
-                                         IsReadOnly="True" TextWrapping="Wrap" AcceptsReturn="True"/>
+                                         IsReadOnly="True" TextWrapping="Wrap" AcceptsReturn="True">
+                                    <TextBox.Style>
+                                        <Style TargetType="TextBox">
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="TextBox">
+                                                        <ScrollViewer x:Name="PART_ContentHost" Focusable="False"
+                                                                      HorizontalScrollBarVisibility="Disabled"
+                                                                      VerticalScrollBarVisibility="Disabled"
+                                                                      Background="Transparent"/>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </Style>
+                                    </TextBox.Style>
+                                </TextBox>
                             </ScrollViewer>
                         </Border>
                     </StackPanel>

@@ -31,15 +31,19 @@ public partial class KeyloggerWindow : ThemedWindow
         _autoRefresh.Tick += (_, _) => { if (_capturing) RequestLogs(); };
         Lang.LanguageChanged += ApplyLanguage;
         ApplyLanguage();
-        Closed += (_, _) =>
+        // Unregister early (Closing) so no packets arrive while dispatcher is shutting down
+        Closing += (_, _) =>
         {
+            _autoRefresh.Stop();
             _server.UnregisterHandler(clientId, PacketType.KeyloggerLogsResult);
             _server.UnregisterHandler(clientId, PacketType.KeyloggerFilesResult);
             _server.UnregisterHandler(clientId, PacketType.KeyloggerFileContent);
-            _autoRefresh.Stop();
+            Lang.LanguageChanged -= ApplyLanguage;
+        };
+        Closed += (_, _) =>
+        {
             ServerWindow.ReportGlobalActivity("Keylogger stopped", _clientId, "complete");
             ServerWindow.LogGlobal($"[KEYLOG] Keylogger stopped for client {_clientId}.");
-            Lang.LanguageChanged -= ApplyLanguage;
         };
 
         // Auto-start capturing on open + immediately fetch live buffer + file list
@@ -83,6 +87,7 @@ public partial class KeyloggerWindow : ThemedWindow
     {
         var data = JsonConvert.DeserializeObject<KeyloggerLogsResultData>(pkt.Data);
         if (data == null) return;
+        if (Dispatcher.HasShutdownStarted || Dispatcher.HasShutdownFinished) return;
         Dispatcher.BeginInvoke(() =>
         {
             _capturing = data.IsRunning;
@@ -102,6 +107,7 @@ public partial class KeyloggerWindow : ThemedWindow
     {
         var data = JsonConvert.DeserializeObject<KeyloggerFilesResultData>(pkt.Data);
         if (data == null) return;
+        if (Dispatcher.HasShutdownStarted || Dispatcher.HasShutdownFinished) return;
         Dispatcher.BeginInvoke(() =>
         {
             _capturing = data.IsRunning;
@@ -119,6 +125,7 @@ public partial class KeyloggerWindow : ThemedWindow
     {
         var data = JsonConvert.DeserializeObject<KeyloggerFileContentData>(pkt.Data);
         if (data == null) return;
+        if (Dispatcher.HasShutdownStarted || Dispatcher.HasShutdownFinished) return;
         Dispatcher.BeginInvoke(() =>
         {
             TxtLog.Text = data.Content;

@@ -114,6 +114,17 @@ public partial class RemoteDesktopWindow : ThemedWindow
         TxtClientId.Text = $"[ {clientId} ]";
         TxtStatus.Text = "Connecting...";
         Lang.LanguageChanged += ApplyLanguage;
+
+        // Warn when server and client share the same machine (loopback/localhost)
+        if (_server.ConnectedClients.TryGetValue(clientId, out var selfCheck))
+        {
+            var ip = selfCheck.IP;
+            bool isLocal = ip == "127.0.0.1" || ip == "::1"
+                || ip.StartsWith("127.", StringComparison.Ordinal)
+                || string.Equals(ip, System.Net.Dns.GetHostName(), StringComparison.OrdinalIgnoreCase);
+            if (isLocal && LocalhostWarning != null)
+                LocalhostWarning.Visibility = Visibility.Visible;
+        }
         ApplyLanguage();
 
         if (_server.ConnectedClients.TryGetValue(_clientId, out var client))
@@ -497,15 +508,7 @@ public partial class RemoteDesktopWindow : ThemedWindow
         
         if (_server.ConnectedClients.TryGetValue(_clientId, out var client))
         {
-            int ping = client.PingMs;
-            TxtPing.Text = $"{ping} ms";
-            if (ping < 100) {
-                SignalIcon.Foreground = new SolidColorBrush(Color.FromRgb(0x22, 0xC5, 0x5E));
-            } else if (ping < 250) {
-                SignalIcon.Foreground = new SolidColorBrush(Color.FromRgb(0xF5, 0x9E, 0x0B));
-            } else {
-                SignalIcon.Foreground = new SolidColorBrush(Color.FromRgb(0xEF, 0x44, 0x44));
-            }
+            TxtPing.Text = $"{client.PingMs} ms";
         }
     }
 
@@ -689,9 +692,10 @@ public partial class RemoteDesktopWindow : ThemedWindow
     {
         if (_hookHandle != 0) return;
         _hookProc = HookCallback;
-        using var proc = System.Diagnostics.Process.GetCurrentProcess();
-        using var mod  = proc.MainModule!;
-        _hookHandle = SetWindowsHookEx(WH_KEYBOARD_LL, _hookProc, GetModuleHandle(mod.ModuleName), 0);
+        // GetModuleHandle(null) returns the current executable's HINSTANCE — more reliable
+        // than Process.MainModule which can return null in certain security contexts.
+        var hMod = GetModuleHandle(null);
+        _hookHandle = SetWindowsHookEx(WH_KEYBOARD_LL, _hookProc, hMod, 0);
     }
 
     private void UninstallHook()

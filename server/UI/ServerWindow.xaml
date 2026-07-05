@@ -1786,7 +1786,8 @@
                                           EnableColumnVirtualization="True"
                                           ScrollViewer.CanContentScroll="True"
                                           ScrollViewer.HorizontalScrollBarVisibility="Auto"
-                                          FrozenColumnCount="2"
+                                          ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                          MinHeight="300"
                                       ColumnHeaderStyle="{StaticResource SColHeader}">
                                     <DataGrid.Columns>
                                         <!-- FLAG + IP (combined first column for quick geo identification) -->

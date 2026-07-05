@@ -3180,8 +3180,7 @@
                                         <TextBlock x:Name="BtnBinderRemoveTxt" Text="Remove" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
-                                <Separator Style="{StaticResource VSeparator}" Margin="4,0"/>
-                                <Button x:Name="BtnBinderClearAll" Style="{StaticResource SBtn}" Height="26" Padding="10,0" Click="BtnBinderClearAll_Click">
+                                <Button x:Name="BtnBinderClearAll" Style="{StaticResource SBtn}" Margin="4,0,0,0" Height="26" Padding="10,0" Click="BtnBinderClearAll_Click">
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                         <dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Trash.svg'}" Width="13" Height="13" Margin="0,0,4,0" VerticalAlignment="Center"/>
                                         <TextBlock x:Name="BtnBinderClearAllTxt" Text="Clear All" VerticalAlignment="Center"/>

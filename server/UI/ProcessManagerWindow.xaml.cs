@@ -97,11 +97,11 @@ public class ProcEntryVM : INotifyPropertyChanged
     public Brush CpuHeatBrush => HeatBrush(CpuUsage);
     public Brush MemHeatBrush => HeatBrush(Memory > 0 ? Math.Min(100f, Memory / 10240f * 100f) : 0f);
     public Brush CpuTextBrush => IsLightTheme()
-        ? (CpuUsage > 60 ? Brushes.Black : new SolidColorBrush(Color.FromRgb(0x40, 0x60, 0xA0)))
-        : (CpuUsage > 60 ? Brushes.White : new SolidColorBrush(Color.FromRgb(0xAA, 0xB8, 0xD8)));
+        ? (CpuUsage > 60 ? Brushes.Black : new SolidColorBrush(Color.FromRgb(0x1E, 0x40, 0x8A)))
+        : (CpuUsage > 60 ? Brushes.White : new SolidColorBrush(Color.FromRgb(0xC0, 0xD0, 0xE8)));
     public Brush MemTextBrush => IsLightTheme()
-        ? (Memory > 512 * 1024 ? Brushes.Black : new SolidColorBrush(Color.FromRgb(0x40, 0x60, 0xA0)))
-        : (Memory > 512 * 1024 ? Brushes.White : new SolidColorBrush(Color.FromRgb(0xAA, 0xB8, 0xD8)));
+        ? (Memory > 512 * 1024 ? Brushes.Black : new SolidColorBrush(Color.FromRgb(0x1E, 0x40, 0x8A)))
+        : (Memory > 512 * 1024 ? Brushes.White : new SolidColorBrush(Color.FromRgb(0xC0, 0xD0, 0xE8)));
 
     private static Brush HeatBrush(float pct)
     {

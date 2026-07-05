@@ -2238,7 +2238,7 @@
                                     <DataGridTextColumn Header="RAM"        Binding="{Binding LastRamDisplay}"                               Width="105" FontFamily="Consolas" FontSize="11" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
                                     <DataGridTextColumn Header="FIRST SEEN" Binding="{Binding FirstSeen, StringFormat=yyyy-MM-dd HH:mm}"   Width="118" FontFamily="Consolas" FontSize="11" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
                                     <DataGridTextColumn Header="LAST SEEN"  Binding="{Binding LastSeen,  StringFormat=yyyy-MM-dd HH:mm}"   Width="118" FontFamily="Consolas" FontSize="11" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
-                                    <DataGridTemplateColumn Header="TAG" Width="160" SortMemberPath="Tag">
+                                    <DataGridTemplateColumn Header="TAG" Width="*" SortMemberPath="Tag">
                                         <DataGridTemplateColumn.CellStyle>
                                             <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}"/>
                                         </DataGridTemplateColumn.CellStyle>
@@ -2849,9 +2849,9 @@
                                 <TextBlock Foreground="{DynamicResource LabelBrush}" FontSize="11" FontFamily="Segoe UI"
                                            HorizontalAlignment="Center" Margin="0,0,0,8" TextWrapping="Wrap" TextAlignment="Center">
                                     <Run FontWeight="SemiBold" x:Name="AtRunAutoTasks">AutoTasks</Run>
-                                    <Run x:Name="AtRunDesc1"> are actions automatically executed on newly connected clients. Each task runs exactly </Run>
-                                    <Run FontWeight="SemiBold" x:Name="AtRunOnce">once per HWID</Run>
-                                    <Run x:Name="AtRunDesc2"> so re-connecting clients are not affected again.</Run>
+                                    <Run x:Name="AtRunDesc1"> sont des actions exécutées automatiquement sur les nouveaux clients connectés. Chaque tâche s'exécute exactement </Run>
+                                    <Run FontWeight="SemiBold" x:Name="AtRunOnce">une fois par HWID</Run>
+                                    <Run x:Name="AtRunDesc2"> — les clients qui se reconnectent ne sont donc pas affectés de nouveau.</Run>
                                 </TextBlock>
                                 <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Margin="0,0,0,8">
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">

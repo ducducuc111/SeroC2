@@ -5932,8 +5932,9 @@ Read-Host 'Press Enter to close'
                 res["BtnPressedBgBrush"]       = B("#C4C8D4");
                 res["BtnFgBrush"]              = B("#1A1C2E");
                 res["AlternatingRowBgBrush"]   = B("#E8E9ED");
-                res["RowSelBgBrush"]           = B("#C0C8DC");
-                res["RowSelTextBrush"]         = B("#1A1C2E");
+                res["RowHoverBgBrush"]         = B("#D8E2F0");
+                res["RowSelBgBrush"]           = B("#B0C4E0");
+                res["RowSelTextBrush"]         = B("#0E1A30");
                 res["RowSelBorderBrush"]       = B("#4070B0");
                 res["ColHeaderBgBrush"]        = B("#C8CAD4");
                 res["ColHeaderFgBrush"]        = B("#1A1C2E");
@@ -6298,8 +6299,9 @@ Read-Host 'Press Enter to close'
                 res["BtnPressedBgBrush"]       = B("#B8D0F0");
                 res["BtnFgBrush"]              = B("#1A1A2E");
                 res["AlternatingRowBgBrush"]   = B("#E8EFF8");
-                res["RowSelBgBrush"]           = B("#BCCFE8");
-                res["RowSelTextBrush"]         = B("#1A1A2E");
+                res["RowHoverBgBrush"]         = B("#D4E4F4");
+                res["RowSelBgBrush"]           = B("#ACCCE8");
+                res["RowSelTextBrush"]         = B("#0E1A30");
                 res["RowSelBorderBrush"]       = B("#3E6FA8");
                 res["ColHeaderBgBrush"]        = B("#C8DCF0");
                 res["ColHeaderFgBrush"]        = B("#1A1A2E");
@@ -6457,10 +6459,11 @@ Read-Host 'Press Enter to close'
                 res["BtnBorderBrush"]          = B("#AABDD4");
                 res["BtnHoverBorderBrush"]     = B("#4A8CC8");
                 res["BtnFgBrush"]              = B("#1A2840");
-                res["AlternatingRowBgBrush"]   = B("#F0F5FA");
-                res["RowSelBgBrush"]           = B("#B8DAFA");
-                res["RowSelTextBrush"]         = B("#0E2848");
-                res["RowSelBorderBrush"]       = B("#5CA8E0");
+                res["AlternatingRowBgBrush"]   = B("#EBF2FA");
+                res["RowHoverBgBrush"]         = B("#D0E8FA");
+                res["RowSelBgBrush"]           = B("#A8D4F8");
+                res["RowSelTextBrush"]         = B("#0A1E38");
+                res["RowSelBorderBrush"]       = B("#4090D0");
                 res["ColHeaderBgBrush"]        = B("#C4D8F0");
                 res["ColHeaderFgBrush"]        = B("#0E2848");
                 res["ColHeaderBorderBrush"]    = B("#8ABCDC");
@@ -6571,23 +6574,23 @@ Read-Host 'Press Enter to close'
                 res["CardBgBrush"]           = cardBrush;
                 res["ChartBgBrush"]          = chartBrush;
                 res["ProgressTrackBrush"]    = trackBrush;
-                // Light themes: visible cool accent-tinted alternating stripe
+                // Light themes: subtle alternating stripe
                 var altBrushL = new System.Windows.Media.SolidColorBrush(
-                    System.Windows.Media.Color.FromArgb(0x28, color.R, color.G, color.B));
+                    System.Windows.Media.Color.FromArgb(0x18, color.R, color.G, color.B));
                 altBrushL.Freeze();
                 res["AlternatingRowBgBrush"] = altBrushL;
 
-                // Light theme row hover: gentle accent tint at 15% opacity
+                // Light theme row hover: clear accent tint at 22% opacity
                 var hoverBrushL = new System.Windows.Media.SolidColorBrush(
-                    System.Windows.Media.Color.FromArgb(0x26, color.R, color.G, color.B));
+                    System.Windows.Media.Color.FromArgb(0x38, color.R, color.G, color.B));
                 hoverBrushL.Freeze();
                 res["RowHoverBgBrush"] = hoverBrushL;
-                // Light theme row selection: soft accent fill at 35% opacity — relies on border for visibility
+                // Light theme row selection: solid accent fill at 55% opacity — clearly visible, still readable
                 var selBrushL = new System.Windows.Media.SolidColorBrush(
-                    System.Windows.Media.Color.FromArgb(0x59, color.R, color.G, color.B));
+                    System.Windows.Media.Color.FromArgb(0x8C, color.R, color.G, color.B));
                 selBrushL.Freeze();
                 res["RowSelBgBrush"]     = selBrushL;
-                // Selection text: always dark — semi-transparent accent on a light bg stays light
+                // Selection text: always dark
                 res["RowSelTextBrush"]   = B("#0A1428");
                 res["RowSelBorderBrush"] = accentBrush;
 
@@ -6617,24 +6620,24 @@ Read-Host 'Press Enter to close'
                 res["ProgressTrackBrush"]    = dTrackBrush;
                 // Dark themes: subtle accent-tinted stripe for alternating rows
                 var altBrushD = new System.Windows.Media.SolidColorBrush(
-                    System.Windows.Media.Color.FromArgb(0x20, color.R, color.G, color.B));
+                    System.Windows.Media.Color.FromArgb(0x18, color.R, color.G, color.B));
                 altBrushD.Freeze();
                 res["AlternatingRowBgBrush"] = altBrushD;
 
-                // Dark theme row hover: accent overlay at 28% opacity — smooth and noticeable
+                // Dark theme row hover: accent overlay at 32% opacity — smooth and noticeable
                 var hoverBrushD = new System.Windows.Media.SolidColorBrush(
-                    System.Windows.Media.Color.FromArgb(0x47, color.R, color.G, color.B));
+                    System.Windows.Media.Color.FromArgb(0x52, color.R, color.G, color.B));
                 hoverBrushD.Freeze();
                 res["RowHoverBgBrush"] = hoverBrushD;
-                // Dark theme row selection: strong accent fill at 75% opacity — gorgeous and distinct
+                // Dark theme row selection: strong accent fill at 82% opacity — clear and distinct
                 var selBrushD = new System.Windows.Media.SolidColorBrush(
-                    System.Windows.Media.Color.FromArgb(0xBF, color.R, color.G, color.B));
+                    System.Windows.Media.Color.FromArgb(0xD1, color.R, color.G, color.B));
                 selBrushD.Freeze();
                 res["RowSelBgBrush"] = selBrushD;
                 {
                     bool hasHue = Math.Max(color.R, Math.Max(color.G, color.B)) - Math.Min(color.R, Math.Min(color.G, color.B)) > 30
                                   && (color.R + color.G + color.B) > 100;
-                    res["RowSelTextBrush"]   = hasHue ? B("#FFFFFF") : B("#B8C8DC");
+                    res["RowSelTextBrush"]   = hasHue ? B("#FFFFFF") : B("#C8D8EC");
                     res["RowSelBorderBrush"] = accentBrush;
                 }
 

@@ -20,19 +20,20 @@
         <!-- Gradient slider -->
         <Style x:Key="SlimSlider" TargetType="Slider">
             <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Cursor"            Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Slider">
-                        <Grid>
+                        <Grid Cursor="Hand">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/>
                             </Grid.RowDefinitions>
                             <Track x:Name="PART_Track" Grid.Row="1">
                                 <Track.DecreaseRepeatButton>
-                                    <RepeatButton Command="Slider.DecreaseLarge" Focusable="False">
+                                    <RepeatButton Command="Slider.DecreaseLarge" Focusable="False" Cursor="Hand">
                                         <RepeatButton.Template>
                                             <ControlTemplate TargetType="RepeatButton">
-                                                <Border Height="3" CornerRadius="1.5">
+                                                <Border Height="3" CornerRadius="1.5" Cursor="Hand">
                                                     <Border.Background>
                                                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
                                                             <GradientStop Color="{DynamicResource AccentColor}" Offset="0"/>
@@ -66,10 +67,10 @@
                                     </Thumb>
                                 </Track.Thumb>
                                 <Track.IncreaseRepeatButton>
-                                    <RepeatButton Command="Slider.IncreaseLarge" Focusable="False">
+                                    <RepeatButton Command="Slider.IncreaseLarge" Focusable="False" Cursor="Hand">
                                         <RepeatButton.Template>
                                             <ControlTemplate TargetType="RepeatButton">
-                                                <Border Height="3" Background="{DynamicResource SectionBorderBrush}" CornerRadius="1.5"/>
+                                                <Border Height="3" Background="{DynamicResource SectionBorderBrush}" CornerRadius="1.5" Cursor="Hand"/>
                                             </ControlTemplate>
                                         </RepeatButton.Template>
                                     </RepeatButton>

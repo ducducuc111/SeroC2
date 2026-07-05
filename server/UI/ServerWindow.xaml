@@ -2236,7 +2236,7 @@
                                     <DataGridTextColumn Header="RAM"        Binding="{Binding LastRamDisplay}"                               Width="105" FontFamily="Consolas" FontSize="11" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
                                     <DataGridTextColumn Header="FIRST SEEN" Binding="{Binding FirstSeen, StringFormat=yyyy-MM-dd HH:mm}"   Width="118" FontFamily="Consolas" FontSize="11" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
                                     <DataGridTextColumn Header="LAST SEEN"  Binding="{Binding LastSeen,  StringFormat=yyyy-MM-dd HH:mm}"   Width="118" FontFamily="Consolas" FontSize="11" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
-                                    <DataGridTemplateColumn Header="TAG" Width="160" SortMemberPath="Tag">
+                                    <DataGridTemplateColumn Header="TAG" Width="*" MinWidth="120" SortMemberPath="Tag">
                                         <DataGridTemplateColumn.CellStyle>
                                             <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}"/>
                                         </DataGridTemplateColumn.CellStyle>
@@ -2265,10 +2265,10 @@
                                 </DataGrid.Columns>
                                 <DataGrid.ContextMenu>
                                     <ContextMenu>
-                                        <MenuItem Header="Set Tag"    Click="SetTagRecord_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Label.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
-                                        <MenuItem Header="View Logs"  Click="ViewRecordLogs_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Report.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
+                                        <MenuItem x:Name="RecMenuSetTag" Header="Set Tag"    Click="SetTagRecord_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Label.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
+                                        <MenuItem x:Name="RecMenuViewLogs" Header="View Logs"  Click="ViewRecordLogs_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Report.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
                                         <Separator />
-                                        <MenuItem Header="Copy HWID"  Click="CopyRecordHwid_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Copy.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
+                                        <MenuItem x:Name="RecMenuCopyHwid" Header="Copy HWID"  Click="CopyRecordHwid_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Copy.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
                                     </ContextMenu>
                                 </DataGrid.ContextMenu>
                             </DataGrid>
@@ -3180,17 +3180,24 @@
                                         <TextBlock x:Name="BtnBinderRemoveTxt" Text="Remove" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
+                                <Separator Style="{StaticResource VSeparator}" Margin="4,0"/>
+                                <Button x:Name="BtnBinderClearAll" Style="{StaticResource SBtn}" Height="26" Padding="10,0" Click="BtnBinderClearAll_Click">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Trash.svg'}" Width="13" Height="13" Margin="0,0,4,0" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="BtnBinderClearAllTxt" Text="Clear All" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
                             </StackPanel>
                         </Border>
                         <!-- Bottom controls -->
                         <Border DockPanel.Dock="Bottom" Background="{DynamicResource SectionBgBrush}" CornerRadius="6" Padding="10,8" Margin="0,6,0,0" BorderBrush="{DynamicResource SectionBorderBrush}" BorderThickness="1">
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                                    <TextBlock Text="Icon :" Foreground="{DynamicResource LabelBrush}" Width="52" VerticalAlignment="Center" FontSize="11"/>
+                                    <TextBlock x:Name="LblBinderIcon" Text="Icon :" Foreground="{DynamicResource LabelBrush}" Width="52" VerticalAlignment="Center" FontSize="11"/>
                                     <Border Width="22" Height="22" Margin="0,0,6,0" VerticalAlignment="Center" Background="{DynamicResource InputBgBrush}" CornerRadius="3">
                                         <Image x:Name="BinderIconPreview" Width="16" Height="16" RenderOptions.BitmapScalingMode="HighQuality"/>
                                     </Border>
-                                    <Button Style="{StaticResource SBtn}" Height="24" Padding="8,0" Margin="0,0,4,0" Click="BtnBinderSelectIcon_Click" FontSize="11">
+                                    <Button x:Name="BtnBinderSelectIcon" Style="{StaticResource SBtn}" Height="24" Padding="8,0" Margin="0,0,4,0" Click="BtnBinderSelectIcon_Click" FontSize="11">
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                             <dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_FileAttachment.svg'}" Width="13" Height="13" Margin="0,0,4,0" VerticalAlignment="Center"/>
                                             <TextBlock x:Name="BtnBinderSelectTxt" Text="Select" VerticalAlignment="Center"/>
@@ -3225,7 +3232,7 @@
                                   ScrollViewer.HorizontalScrollBarVisibility="Auto"
                                   MinHeight="200">
                             <DataGrid.Columns>
-                                <DataGridTemplateColumn x:Name="BinderColIcon" Header="" Width="44" CanUserSort="False" CanUserResize="False">
+                                <DataGridTemplateColumn x:Name="BinderColIcon" Header="ICON" Width="50" CanUserSort="False" CanUserResize="False">
                                     <DataGridTemplateColumn.CellStyle>
                                         <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}">
                                             <Setter Property="Padding" Value="4,2"/>

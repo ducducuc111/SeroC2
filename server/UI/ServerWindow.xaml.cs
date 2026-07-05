@@ -7259,15 +7259,28 @@ Read-Host 'Press Enter to close'
         }
 
         // ── DataGrid column headers — Binder grid ──
-        if (BinderColFile != null)    BinderColFile.Header    = Lang.Get("BND_COL_FILE");
-        if (BinderColSize != null)    BinderColSize.Header    = Lang.Get("BND_COL_SIZE");
-        if (BinderColRunOnce != null) BinderColRunOnce.Header = Lang.Get("BND_COL_RUNONCE");
+        if (BinderColIcon != null)      BinderColIcon.Header      = Lang.Get("BND_COL_ICON");
+        if (BinderColFile != null)      BinderColFile.Header      = Lang.Get("BND_COL_FILE");
+        if (BinderColSize != null)      BinderColSize.Header      = Lang.Get("BND_COL_SIZE");
+        if (BinderColRunOnce != null)   BinderColRunOnce.Header   = Lang.Get("BND_COL_RUNONCE");
 
         // ── Binder context menu items ──
         if (BinderMenuRemove != null)   BinderMenuRemove.Header   = Lang.Get("BND_REMOVE");
         if (BinderMenuClearAll != null) BinderMenuClearAll.Header = Lang.Get("BND_CLEAR_ALL");
         if (BinderMenuUp != null)       BinderMenuUp.Header       = Lang.Get("BND_MOVE_UP");
         if (BinderMenuDown != null)     BinderMenuDown.Header     = Lang.Get("BND_MOVE_DOWN");
+
+        // ── Binder toolbar buttons and labels ──
+        if (BtnBinderAddTxt != null)        BtnBinderAddTxt.Text        = Lang.Get("BND_ADD");
+        if (BtnBinderRemoveTxt != null)     BtnBinderRemoveTxt.Text     = Lang.Get("BND_REMOVE_BTN");
+        if (BtnBinderClearAllTxt != null)   BtnBinderClearAllTxt.Text   = Lang.Get("BND_CLEAR_ALL");
+        if (LblBinderIcon != null)          LblBinderIcon.Text          = Lang.Get("BND_ICON_LBL");
+        if (BtnBinderSelectTxt != null)     BtnBinderSelectTxt.Text     = Lang.Get("BND_SELECT_ICON");
+
+        // ── All Clients context menu ──
+        if (RecMenuSetTag != null)      RecMenuSetTag.Header      = Lang.Get("REC_SET_TAG");
+        if (RecMenuViewLogs != null)    RecMenuViewLogs.Header    = Lang.Get("REC_VIEW_LOGS");
+        if (RecMenuCopyHwid != null)    RecMenuCopyHwid.Header    = Lang.Get("REC_COPY_HWID");
 
         // ── Context menu group headers ──
         if (MenuGrpAdmin      != null) MenuGrpAdmin.Header      = Lang.Get("FEAT_GRP_ADMIN");

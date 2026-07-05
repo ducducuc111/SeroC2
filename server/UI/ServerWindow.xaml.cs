@@ -583,6 +583,21 @@ public partial class ServerWindow : ThemedWindow
             UpdateClientCount();
             ScreenPanel.Children.Clear();
             _screenTiles.Clear();
+
+            // Close all feature windows
+            foreach (var window in _featureWindows.Values.ToList())
+            {
+                try { window.Close(); }
+                catch { }
+            }
+            _featureWindows.Clear();
+
+            // Close other open windows
+            _tikTokWindow?.Close();
+            _tikTokWindow = null;
+            _broadcastWindow?.Close();
+            _broadcastWindow = null;
+
             // Status is now handled by the Activity Panel
             Log("[*] Server stopped.");
         }

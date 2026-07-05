@@ -5545,6 +5545,15 @@ Read-Host 'Press Enter to close'
             // Restore DataGridCell implicit style — DX may have overwritten it in Application.Resources
             if (Application.Current.TryFindResource("SDGCell") is System.Windows.Style dgcStyle)
                 Application.Current.Resources[typeof(System.Windows.Controls.DataGridCell)] = dgcStyle;
+
+            // Adapt selection brush to theme — lighter for dark themes, darker for light themes
+            var selectionColor = _snapName == "SeroDark" || _snapName == "TheBezier"
+                ? System.Windows.Media.Color.FromRgb(0x65, 0xA0, 0xFF)  // Light blue for dark themes
+                : System.Windows.Media.Color.FromRgb(0x3A, 0x6C, 0xD1);  // Darker blue for light themes
+            var selectionBrush = new System.Windows.Media.SolidColorBrush(selectionColor);
+            selectionBrush.Freeze();
+            r2["RowSelBgBrush"] = selectionBrush;
+            Resources["RowSelBgBrush"] = selectionBrush;
         }, System.Windows.Threading.DispatcherPriority.ContextIdle);
 
         // Write to Application.Current.Resources so ALL open windows update immediately

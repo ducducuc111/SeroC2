@@ -71,7 +71,7 @@
                     <ControlTemplate TargetType="DataGridCell">
                         <Border x:Name="CellBd"
                                 Background="{DynamicResource InputBgBrush}"
-                                Padding="10,6" BorderThickness="0">
+                                Padding="10,6" BorderThickness="0,0,1,0" BorderBrush="{DynamicResource SectionBorderBrush}">
                             <ContentPresenter VerticalAlignment="Center" />
                         </Border>
                         <ControlTemplate.Triggers>

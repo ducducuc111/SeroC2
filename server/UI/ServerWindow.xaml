@@ -2236,7 +2236,7 @@
                                     <DataGridTextColumn Header="RAM"        Binding="{Binding LastRamDisplay}"                               Width="105" FontFamily="Consolas" FontSize="11" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
                                     <DataGridTextColumn Header="FIRST SEEN" Binding="{Binding FirstSeen, StringFormat=yyyy-MM-dd HH:mm}"   Width="118" FontFamily="Consolas" FontSize="11" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
                                     <DataGridTextColumn Header="LAST SEEN"  Binding="{Binding LastSeen,  StringFormat=yyyy-MM-dd HH:mm}"   Width="118" FontFamily="Consolas" FontSize="11" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
-                                    <DataGridTemplateColumn Header="TAG" Width="SizeToCells" MinWidth="150" SortMemberPath="Tag">
+                                    <DataGridTemplateColumn Header="TAG" Width="160" SortMemberPath="Tag">
                                         <DataGridTemplateColumn.CellStyle>
                                             <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}"/>
                                         </DataGridTemplateColumn.CellStyle>

@@ -567,7 +567,11 @@ public partial class RemoteDesktopWindow : ThemedWindow
     // ── UI events ─────────────────────────────────────────────────────────────
 
     private void BtnStart_Click(object s, RoutedEventArgs e) => SendStart();
-    private void BtnStop_Click(object s, RoutedEventArgs e)  => SendStop();
+    private void BtnStop_Click(object s, RoutedEventArgs e)
+    {
+        SendStop();
+        _wasStreaming = false;  // Prevent auto-resume on reconnect if user explicitly stops
+    }
 
     private void CmbMonitor_Changed(object s, System.Windows.Controls.SelectionChangedEventArgs e)
     {

@@ -436,7 +436,11 @@ public partial class WebcamWindow : ThemedWindow
         UiPrefs.Set("WcamAutoStart", ChkAutoStart.IsChecked == true ? 1 : 0);
 
     private void BtnStart_Click(object s, RoutedEventArgs e) => SendStart();
-    private void BtnStop_Click(object s, RoutedEventArgs e)  => SendStop();
+    private void BtnStop_Click(object s, RoutedEventArgs e)
+    {
+        SendStop();
+        _wasStreaming = false;  // Prevent auto-resume on reconnect if user explicitly stops
+    }
     private void Close_Click(object s, RoutedEventArgs e)    => Close();
 
     private void BtnRemoteDesktop_Click(object s, RoutedEventArgs e)

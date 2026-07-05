@@ -3214,18 +3214,21 @@
                         <!-- File list -->
                         <DataGrid x:Name="BinderGrid" AutoGenerateColumns="False" IsReadOnly="False"
                                   Background="{DynamicResource InputBgBrush}" Foreground="{DynamicResource ContentTextBrush}" BorderThickness="0"
-                                  RowBackground="Transparent" AlternatingRowBackground="{DynamicResource AlternatingRowBgBrush}"
-                                  GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource SectionBorderBrush}"
+                                  RowBackground="{DynamicResource InputBgBrush}" AlternatingRowBackground="{DynamicResource AlternatingRowBgBrush}"
+                                  GridLinesVisibility="Vertical" VerticalGridLinesBrush="{DynamicResource SectionBorderBrush}"
                                   HeadersVisibility="Column" FontFamily="Segoe UI" FontSize="12"
                                   SelectionMode="Single" CanUserAddRows="False" CanUserDeleteRows="False"
-                                  CanUserResizeColumns="True"
+                                  CanUserResizeColumns="True" AlternationCount="2"
                                   VirtualizingStackPanel.IsVirtualizing="True"
-                                  ColumnHeaderStyle="{StaticResource SColHeader}">
+                                  ColumnHeaderStyle="{StaticResource SColHeader}"
+                                  ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                  ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                                  MinHeight="200">
                             <DataGrid.Columns>
-                                <DataGridTemplateColumn Width="44" CanUserSort="False">
+                                <DataGridTemplateColumn x:Name="BinderColIcon" Header="" Width="44" CanUserSort="False" CanUserResize="False">
                                     <DataGridTemplateColumn.CellStyle>
                                         <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}">
-                                            <Setter Property="Padding" Value="0"/>
+                                            <Setter Property="Padding" Value="4,2"/>
                                         </Style>
                                     </DataGridTemplateColumn.CellStyle>
                                     <DataGridTemplateColumn.CellTemplate>
@@ -3237,9 +3240,9 @@
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
-                                <DataGridTextColumn Header="FILE"    Binding="{Binding FileName}"    Width="*"   IsReadOnly="True"/>
-                                <DataGridTextColumn Header="SIZE"    Binding="{Binding SizeDisplay}" Width="80"  IsReadOnly="True" FontFamily="Consolas" FontSize="11"/>
-                                <DataGridTemplateColumn Header="RUN ONCE" Width="85" CanUserSort="False">
+                                <DataGridTextColumn x:Name="BinderColFile" Header="FILE" Binding="{Binding FileName}" Width="*" IsReadOnly="True" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
+                                <DataGridTextColumn x:Name="BinderColSize" Header="SIZE" Binding="{Binding SizeDisplay}" Width="100" IsReadOnly="True" FontFamily="Consolas" FontSize="11" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
+                                <DataGridTemplateColumn x:Name="BinderColRunOnce" Header="RUN ONCE" Width="100" CanUserSort="False">
                                     <DataGridTemplateColumn.CellStyle>
                                         <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}"/>
                                     </DataGridTemplateColumn.CellStyle>
@@ -3254,17 +3257,17 @@
                             </DataGrid.Columns>
                             <DataGrid.ContextMenu>
                                 <ContextMenu>
-                                    <MenuItem Header="Remove Entry" Click="BtnBinderRemove_Click">
+                                    <MenuItem x:Name="BinderMenuRemove" Header="Remove Entry" Click="BtnBinderRemove_Click">
                                         <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Delete.svg'}" Width="14" Height="14"/></MenuItem.Icon>
                                     </MenuItem>
-                                    <MenuItem Header="Clear All" Click="BtnBinderClearAll_Click">
+                                    <MenuItem x:Name="BinderMenuClearAll" Header="Clear All" Click="BtnBinderClearAll_Click">
                                         <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Trash.svg'}" Width="14" Height="14"/></MenuItem.Icon>
                                     </MenuItem>
                                     <Separator />
-                                    <MenuItem Header="Move Up" Click="BtnBinderUp_Click">
+                                    <MenuItem x:Name="BinderMenuUp" Header="Move Up" Click="BtnBinderUp_Click">
                                         <MenuItem.Icon><TextBlock Text="↑" FontSize="12" Foreground="{DynamicResource AccentBrush}"/></MenuItem.Icon>
                                     </MenuItem>
-                                    <MenuItem Header="Move Down" Click="BtnBinderDown_Click">
+                                    <MenuItem x:Name="BinderMenuDown" Header="Move Down" Click="BtnBinderDown_Click">
                                         <MenuItem.Icon><TextBlock Text="↓" FontSize="12" Foreground="{DynamicResource AccentBrush}"/></MenuItem.Icon>
                                     </MenuItem>
                                 </ContextMenu>

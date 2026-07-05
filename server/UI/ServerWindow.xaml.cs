@@ -7258,6 +7258,17 @@ Read-Host 'Press Enter to close'
             UpdateColHeader(GridAllClients, "TAG",        Lang.Get("COL_TAG"));
         }
 
+        // ── DataGrid column headers — Binder grid ──
+        if (BinderColFile != null)    BinderColFile.Header    = Lang.Get("BND_COL_FILE");
+        if (BinderColSize != null)    BinderColSize.Header    = Lang.Get("BND_COL_SIZE");
+        if (BinderColRunOnce != null) BinderColRunOnce.Header = Lang.Get("BND_COL_RUNONCE");
+
+        // ── Binder context menu items ──
+        if (BinderMenuRemove != null)   BinderMenuRemove.Header   = Lang.Get("BND_REMOVE");
+        if (BinderMenuClearAll != null) BinderMenuClearAll.Header = Lang.Get("BND_CLEAR_ALL");
+        if (BinderMenuUp != null)       BinderMenuUp.Header       = Lang.Get("BND_MOVE_UP");
+        if (BinderMenuDown != null)     BinderMenuDown.Header     = Lang.Get("BND_MOVE_DOWN");
+
         // ── Context menu group headers ──
         if (MenuGrpAdmin      != null) MenuGrpAdmin.Header      = Lang.Get("FEAT_GRP_ADMIN");
         if (MenuGrpMonitoring != null) MenuGrpMonitoring.Header = Lang.Get("FEAT_GRP_MONITORING");

@@ -1166,6 +1166,20 @@ public partial class ServerWindow : ThemedWindow
         if (row != null) { row.IsSelected = true; GridClients.Focus(); }
     }
 
+    // Right-click auto-selects the row under cursor (WPF doesn't do this by default).
+    // Right-click on empty space suppresses the context menu entirely.
+    private void GridClients_PreviewMouseRightButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        var row = ItemsControl.ContainerFromElement(GridClients, e.OriginalSource as DependencyObject) as DataGridRow;
+        if (row == null) { e.Handled = true; return; } // empty space — block context menu
+        if (!row.IsSelected) GridClients.SelectedItem = row.Item;
+    }
+
+    private void GridClients_ContextMenuOpening(object sender, ContextMenuEventArgs e)
+    {
+        if (GridClients.SelectedItems.Count == 0) e.Handled = true;
+    }
+
     private void GridAllClients_PreviewMouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
     {
         var row = ItemsControl.ContainerFromElement(GridAllClients, e.OriginalSource as DependencyObject) as DataGridRow;

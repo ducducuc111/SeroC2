@@ -1774,6 +1774,8 @@
                                           AutoGenerateColumns="False" IsReadOnly="True"
                                           PreviewKeyDown="GridClients_PreviewKeyDown"
                                           PreviewMouseLeftButtonDown="GridClients_PreviewMouseLeftButtonDown"
+                                          PreviewMouseRightButtonDown="GridClients_PreviewMouseRightButtonDown"
+                                          ContextMenuOpening="GridClients_ContextMenuOpening"
                                           Sorting="GridClients_Sorting"
                                           SelectionChanged="GridClients_SelectionChanged"
                                           Background="{DynamicResource InputBgBrush}" Foreground="{DynamicResource ContentTextBrush}"

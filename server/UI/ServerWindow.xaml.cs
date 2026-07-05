@@ -5557,7 +5557,7 @@ Read-Host 'Press Enter to close'
                     barColor = System.Windows.Media.Color.FromRgb(0x00, 0xD4, 0xFF);        // Bright cyan
                     break;
                 case "Seven":
-                    selectionColor = System.Windows.Media.Color.FromRgb(0x1A, 0x74, 0xC8);  // Seven blue
+                    selectionColor = System.Windows.Media.Color.FromRgb(0x8E, 0xCA, 0xE8);  // Seven light blue (matches NavSelBgBrush gradient)
                     barColor = System.Windows.Media.Color.FromRgb(0x2E, 0x8E, 0xD8);        // Seven bar
                     break;
                 default:

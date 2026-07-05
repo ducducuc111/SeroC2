@@ -221,6 +221,15 @@ public partial class ServerWindow : ThemedWindow
         _batchTimer.Tick += FlushClientQueue;
         _batchTimer.Start();
 
+        // Update client idle time every second so STATUS column updates
+        var idleTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+        idleTimer.Tick += (_, _) =>
+        {
+            foreach (var client in _onlineClients)
+                client.IdleSeconds++;
+        };
+        idleTimer.Start();
+
         // Connection health signal indicator — updates every 5 seconds
         var signalTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
         signalTimer.Tick += (_, _) => UpdateSignalHealth();
@@ -6516,23 +6525,26 @@ Read-Host 'Press Enter to close'
                 res["ProgressTrackBrush"]    = trackBrush;
                 // Light themes: visible cool accent-tinted alternating stripe
                 var altBrushL = new System.Windows.Media.SolidColorBrush(
-                    System.Windows.Media.Color.FromArgb(0x38, color.R, color.G, color.B));
+                    System.Windows.Media.Color.FromArgb(0x28, color.R, color.G, color.B));
                 altBrushL.Freeze();
                 res["AlternatingRowBgBrush"] = altBrushL;
 
-                // Light theme row hover: accent tint at 25% opacity
+                // Light theme row hover: subtle accent tint at 12% opacity — very gentle
                 var hoverBrushL = new System.Windows.Media.SolidColorBrush(
-                    System.Windows.Media.Color.FromArgb(0x40, color.R, color.G, color.B));
+                    System.Windows.Media.Color.FromArgb(0x20, color.R, color.G, color.B));
                 hoverBrushL.Freeze();
                 res["RowHoverBgBrush"] = hoverBrushL;
-                // Light theme row selection: rubberband-like accent fill at 70% opacity
+                // Light theme row selection: clean accent fill at 35% opacity — visible but not jarring
                 var selBrushL = new System.Windows.Media.SolidColorBrush(
-                    System.Windows.Media.Color.FromArgb(0x70, color.R, color.G, color.B));
+                    System.Windows.Media.Color.FromArgb(0x58, color.R, color.G, color.B));
                 selBrushL.Freeze();
                 res["RowSelBgBrush"]     = selBrushL;
                 // Selection text: always dark — semi-transparent accent on a light bg stays light
                 res["RowSelTextBrush"]   = B("#0A1428");
                 res["RowSelBorderBrush"] = accentBrush;
+
+                // Light theme flag unknown: light gray so it shows against light backgrounds
+                res["FlagUnknownBrush"] = B("#A0A8B8");
             }
             else
             {
@@ -6557,18 +6569,18 @@ Read-Host 'Press Enter to close'
                 res["ProgressTrackBrush"]    = dTrackBrush;
                 // Dark themes: subtle accent-tinted stripe for alternating rows
                 var altBrushD = new System.Windows.Media.SolidColorBrush(
-                    System.Windows.Media.Color.FromArgb(0x28, color.R, color.G, color.B));
+                    System.Windows.Media.Color.FromArgb(0x20, color.R, color.G, color.B));
                 altBrushD.Freeze();
                 res["AlternatingRowBgBrush"] = altBrushD;
 
-                // Dark theme row hover: accent overlay at 25% opacity
+                // Dark theme row hover: subtle accent overlay at 20% opacity — gentle and refined
                 var hoverBrushD = new System.Windows.Media.SolidColorBrush(
-                    System.Windows.Media.Color.FromArgb(0x40, color.R, color.G, color.B));
+                    System.Windows.Media.Color.FromArgb(0x32, color.R, color.G, color.B));
                 hoverBrushD.Freeze();
                 res["RowHoverBgBrush"] = hoverBrushD;
-                // Dark theme row selection: rubberband-like accent fill at 55% opacity
+                // Dark theme row selection: clean accent fill at 50% opacity — smooth and refined
                 var selBrushD = new System.Windows.Media.SolidColorBrush(
-                    System.Windows.Media.Color.FromArgb(0x55, color.R, color.G, color.B));
+                    System.Windows.Media.Color.FromArgb(0x80, color.R, color.G, color.B));
                 selBrushD.Freeze();
                 res["RowSelBgBrush"] = selBrushD;
                 {
@@ -6577,6 +6589,9 @@ Read-Host 'Press Enter to close'
                     res["RowSelTextBrush"]   = hasHue ? B("#FFFFFF") : B("#B8C8DC");
                     res["RowSelBorderBrush"] = accentBrush;
                 }
+
+                // Dark theme flag unknown: medium gray that shows on dark backgrounds
+                res["FlagUnknownBrush"] = B("#8A92A4");
             }
         }
 
@@ -6616,7 +6631,7 @@ Read-Host 'Press Enter to close'
             "ActivityBgBrush", "InputBgBrush", "InputBorderBrush", "ContentTextBrush", "LabelBrush",
             "FieldLabelBrush", "BtnBgBrush", "BtnBorderBrush", "BtnHoverBgBrush", "BtnHoverBorderBrush",
             "BtnPressedBgBrush", "BtnFgBrush", "CardBgBrush", "ChartBgBrush", "ProgressTrackBrush",
-            "AlternatingRowBgBrush", "RowSelBgBrush", "RowSelTextBrush", "RowSelBorderBrush"
+            "AlternatingRowBgBrush", "RowSelBgBrush", "RowSelTextBrush", "RowSelBorderBrush", "FlagUnknownBrush"
         })
             if (res.Contains(key)) wRes[key] = res[key];
 
@@ -6625,12 +6640,13 @@ Read-Host 'Press Enter to close'
         if (name == "Seven")
         {
             // Re-assert Seven's fixed Aero blue selection (auto-derivation above may have overridden it)
-            wRes["RowSelBgBrush"]     = B("#B8DAFA");
+            wRes["RowSelBgBrush"]     = B("#CEE6F8");
             wRes["RowSelTextBrush"]   = B("#0E2848");
             wRes["RowSelBorderBrush"] = B("#5CA8E0");
             wRes["RowBorderThicknessKey"] = new System.Windows.Thickness(0);
+            // Seven hover: more subtle light tint
             var sevenHover = new System.Windows.Media.SolidColorBrush(
-                System.Windows.Media.Color.FromArgb(80, 130, 185, 240));
+                System.Windows.Media.Color.FromArgb(60, 130, 185, 240));
             sevenHover.Freeze();
             wRes["RowHoverBgBrush"] = sevenHover;
         }

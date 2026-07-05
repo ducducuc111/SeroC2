@@ -46,12 +46,12 @@
         <SolidColorBrush x:Key="SectionBorderBrush"   Color="#1E2038"/>
         <SolidColorBrush x:Key="ActivityBgBrush"      Color="#0C0D18"/>
         <!-- DataGrid alternating row — overridden per theme by ApplyTheme() -->
-        <SolidColorBrush x:Key="AlternatingRowBgBrush" Color="#07101428"/>
+        <SolidColorBrush x:Key="AlternatingRowBgBrush" Color="#0D1A2540"/>
         <!-- DataGrid row selection — distinct from nav/sidebar selection; overridden by ApplyTheme() -->
-        <SolidColorBrush x:Key="RowSelBgBrush"    Color="#554A85F5"/>
+        <SolidColorBrush x:Key="RowSelBgBrush"    Color="#6A4A85F5"/>
         <SolidColorBrush x:Key="RowSelTextBrush"  Color="#FFFFFF"/>
-        <SolidColorBrush x:Key="RowSelBorderBrush" Color="#4A85F5"/>
-        <SolidColorBrush x:Key="RowHoverBgBrush"  Color="#1A4A85F5"/>
+        <SolidColorBrush x:Key="RowSelBorderBrush" Color="#6A85F5"/>
+        <SolidColorBrush x:Key="RowHoverBgBrush"  Color="#2A5AA5F5"/>
         <!-- Navigation hover/selection — shared with feature window DataGrid rows -->
         <SolidColorBrush x:Key="NavHoverBgBrush"      Color="#111830"/>
         <SolidColorBrush x:Key="NavSelBgBrush"        Color="#0E1A3A"/>
@@ -73,6 +73,8 @@
         <SolidColorBrush x:Key="ContentTextBrush"     Color="#DDE0F0"/>
         <SolidColorBrush x:Key="LabelBrush"           Color="#A0AAC8"/>
         <SolidColorBrush x:Key="FieldLabelBrush"      Color="#8090B4"/>
+        <!-- Unknown flag placeholder — bright/visible in both themes -->
+        <SolidColorBrush x:Key="FlagUnknownBrush"     Color="#9CA3AF"/>
         <!-- Column header — distinct from row content; overridden per theme by ApplyTheme() -->
         <SolidColorBrush x:Key="ColHeaderBgBrush"     Color="#0D0E1A"/>
         <SolidColorBrush x:Key="ColHeaderFgBrush"     Color="#8090B8"/>

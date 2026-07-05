@@ -1797,7 +1797,7 @@
                                                         <Grid Width="28" Height="20" Margin="0,0,8,0" VerticalAlignment="Center">
                                                             <Border Background="{DynamicResource SectionBgBrush}" CornerRadius="2"
                                                                     BorderBrush="{DynamicResource SectionBorderBrush}" BorderThickness="0.5">
-                                                                <TextBlock Text="?" Foreground="{DynamicResource LabelBrush}" FontSize="9"
+                                                                <TextBlock Text="?" Foreground="{DynamicResource FlagUnknownBrush}" FontSize="9"
                                                                            FontFamily="Segoe UI" FontWeight="SemiBold"
                                                                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                             </Border>
@@ -2153,7 +2153,7 @@
                                                     <Grid Width="28" Height="20" Margin="0,0,8,0" VerticalAlignment="Center">
                                                         <Border Background="{DynamicResource SectionBgBrush}" CornerRadius="2"
                                                                 BorderBrush="{DynamicResource SectionBorderBrush}" BorderThickness="0.5">
-                                                            <TextBlock Text="?" Foreground="{DynamicResource LabelBrush}" FontSize="9"
+                                                            <TextBlock Text="?" Foreground="{DynamicResource FlagUnknownBrush}" FontSize="9"
                                                                        FontFamily="Segoe UI" FontWeight="SemiBold"
                                                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                         </Border>

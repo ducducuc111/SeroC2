@@ -6548,14 +6548,14 @@ Read-Host 'Press Enter to close'
                 altBrushL.Freeze();
                 res["AlternatingRowBgBrush"] = altBrushL;
 
-                // Light theme row hover: gentle accent tint at 18% opacity
+                // Light theme row hover: accent tint at 20% opacity — subtle but visible
                 var hoverBrushL = new System.Windows.Media.SolidColorBrush(
-                    System.Windows.Media.Color.FromArgb(0x2E, color.R, color.G, color.B));
+                    System.Windows.Media.Color.FromArgb(0x33, color.R, color.G, color.B));
                 hoverBrushL.Freeze();
                 res["RowHoverBgBrush"] = hoverBrushL;
-                // Light theme row selection: strong accent fill at 55% opacity — clear and vibrant
+                // Light theme row selection: strong accent fill at 65% opacity — gorgeous and clear
                 var selBrushL = new System.Windows.Media.SolidColorBrush(
-                    System.Windows.Media.Color.FromArgb(0x8C, color.R, color.G, color.B));
+                    System.Windows.Media.Color.FromArgb(0xA6, color.R, color.G, color.B));
                 selBrushL.Freeze();
                 res["RowSelBgBrush"]     = selBrushL;
                 // Selection text: always dark — semi-transparent accent on a light bg stays light
@@ -6592,14 +6592,14 @@ Read-Host 'Press Enter to close'
                 altBrushD.Freeze();
                 res["AlternatingRowBgBrush"] = altBrushD;
 
-                // Dark theme row hover: gentle accent overlay at 25% opacity
+                // Dark theme row hover: accent overlay at 28% opacity — smooth and noticeable
                 var hoverBrushD = new System.Windows.Media.SolidColorBrush(
-                    System.Windows.Media.Color.FromArgb(0x40, color.R, color.G, color.B));
+                    System.Windows.Media.Color.FromArgb(0x47, color.R, color.G, color.B));
                 hoverBrushD.Freeze();
                 res["RowHoverBgBrush"] = hoverBrushD;
-                // Dark theme row selection: strong accent fill at 65% opacity — clear and vibrant
+                // Dark theme row selection: strong accent fill at 75% opacity — gorgeous and distinct
                 var selBrushD = new System.Windows.Media.SolidColorBrush(
-                    System.Windows.Media.Color.FromArgb(0xA6, color.R, color.G, color.B));
+                    System.Windows.Media.Color.FromArgb(0xBF, color.R, color.G, color.B));
                 selBrushD.Freeze();
                 res["RowSelBgBrush"] = selBrushD;
                 {

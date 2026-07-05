@@ -2189,7 +2189,7 @@
                                       ScrollViewer.CanContentScroll="True"
                                       ScrollViewer.HorizontalScrollBarVisibility="Auto"
                                       ScrollViewer.VerticalScrollBarVisibility="Auto"
-                                      Height="*" MinHeight="300"
+                                      VerticalAlignment="Stretch" MinHeight="300"
                                       ColumnHeaderStyle="{StaticResource SColHeader}">
                                 <DataGrid.Columns>
                                     <DataGridTemplateColumn Header="IP" Width="136" SortMemberPath="LastIP">

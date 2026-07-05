@@ -670,12 +670,18 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="DataGridCell">
-                        <Border x:Name="CellBd"
-                                Background="Transparent"
-                                BorderThickness="0"
-                                Padding="10,4">
-                            <ContentPresenter VerticalAlignment="Center"/>
-                        </Border>
+                        <Grid>
+                            <!-- Left accent bar — shows on selection -->
+                            <Border x:Name="SelBar" Width="3" HorizontalAlignment="Left"
+                                    Background="{DynamicResource AccentBrush}" Visibility="Collapsed"/>
+                            <!-- Main cell -->
+                            <Border x:Name="CellBd"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    Padding="10,4">
+                                <ContentPresenter VerticalAlignment="Center"/>
+                            </Border>
+                        </Grid>
                         <ControlTemplate.Triggers>
                             <!-- Hover: uniform across all columns via parent row's IsMouseOver -->
                             <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow}, Path=IsMouseOver}" Value="True">
@@ -684,6 +690,7 @@
                             <!-- Selection overrides hover; bind to row since SelectionUnit=FullRow keeps cell.IsSelected False -->
                             <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow}, Path=IsSelected}" Value="True">
                                 <Setter TargetName="CellBd" Property="Background" Value="{DynamicResource RowSelBgBrush}"/>
+                                <Setter TargetName="SelBar" Property="Visibility" Value="Visible"/>
                                 <Setter Property="Foreground" Value="{DynamicResource RowSelTextBrush}"/>
                             </DataTrigger>
                         </ControlTemplate.Triggers>

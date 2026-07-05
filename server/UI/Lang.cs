@@ -473,6 +473,20 @@ namespace SeroServer.UI
                 ["ru"] = "записей", ["zh"] = "条记录",   ["ar"] = "سجلات",
                 ["tr"] = "kayıt",
             },
+
+            // ── Grid and Dashboard Labels ──────────────────────────────────────
+            ["GRID_SETTINGS"] = new() { ["en"]="GRID SETTINGS",      ["fr"]="PARAMÈTRES GRILLE", ["es"]="CONFIGURACIÓN DE CUADRÍCULA",["de"]="RASTEREINSTELLUNGEN", ["pt"]="CONFIG. GRADE",   ["it"]="IMP. GRIGLIA",     ["ru"]="ПАРАМЕТРЫ СЕТКИ",  ["zh"]="网格设置",  ["ar"]="إعدادات الشبكة",["tr"]="GRID AYARLARI" },
+            ["FILTERS"]       = new() { ["en"]="FILTERS",            ["fr"]="FILTRES",           ["es"]="FILTROS",                  ["de"]="FILTER",             ["pt"]="FILTROS",         ["it"]="FILTRI",           ["ru"]="ФИЛЬТРЫ",          ["zh"]="筛选器",    ["ar"]="الفلاتر",        ["tr"]="FİLTRELER" },
+            ["COLUMN_VIS"]    = new() { ["en"]="COLUMN VISIBILITY",  ["fr"]="VISIBILITÉ COLONNES",["es"]="VISIBILIDAD DE COLUMNAS",["de"]="SPALTENSICHTBARKEIT",["pt"]="VISIB. COLUNA", ["it"]="VIS. COLONNA",     ["ru"]="ВИДИМОСТЬ КОЛОНОК",["zh"]="列可见性",["ar"]="رؤية الأعمدة",  ["tr"]="SÜTUN GÖRÜNÜRLÜĞü" },
+            ["WEBCAM_ONLY"]   = new() { ["en"]="Webcam Only",        ["fr"]="Webcam uniquement",  ["es"]="Solo Webcam",              ["de"]="Nur Webcam",         ["pt"]="Apenas Webcam",   ["it"]="Solo Webcam",      ["ru"]="Только вебкам",   ["zh"]="仅网络摄像头",["ar"]="الويبكام فقط",["tr"]="Sadece Webcam" },
+            ["ADMIN_ONLY"]    = new() { ["en"]="Admin Only",         ["fr"]="Admin uniquement",   ["es"]="Solo admin",               ["de"]="Nur Admin",          ["pt"]="Apenas admin",    ["it"]="Solo admin",       ["ru"]="Только админ",     ["zh"]="仅管理员",  ["ar"]="المسؤول فقط",   ["tr"]="Yalnızca Admin" },
+            ["NO_CLIENTS"]    = new() { ["en"]="No clients connected",["fr"]="Aucun client connecté",["es"]="Sin clientes conectados",["de"]="Keine Clients verbunden",["pt"]="Nenhum cliente",["it"]="Nessun client",     ["ru"]="Нет подключения", ["zh"]="未连接客户端",["ar"]="لا عملاء متصلين",["tr"]="Bağlı istemci yok" },
+            ["DASHBOARD"]     = new() { ["en"]="Dashboard",          ["fr"]="Tableau de bord",    ["es"]="Panel",                    ["de"]="Dashboard",          ["pt"]="Painel",          ["it"]="Dashboard",        ["ru"]="Панель",           ["zh"]="仪表板",    ["ar"]="لوحة القيادة",     ["tr"]="Panel" },
+            ["ALL_CLIENTS"]   = new() { ["en"]="All Clients",        ["fr"]="Tous les clients",   ["es"]="Todos los clientes",       ["de"]="Alle Clients",       ["pt"]="Todos os clientes",["it"]="Tutti i client",   ["ru"]="Все клиенты",      ["zh"]="所有客户端", ["ar"]="جميع العملاء",      ["tr"]="Tüm İstemciler" },
+            ["BUILDER"]       = new() { ["en"]="Builder",            ["fr"]="Constructeur",       ["es"]="Constructor",              ["de"]="Builder",            ["pt"]="Construtor",      ["it"]="Builder",          ["ru"]="Сборщик",          ["zh"]="构建器",    ["ar"]="المنشئ",         ["tr"]="Oluşturucu" },
+            ["LOGS"]          = new() { ["en"]="Logs",               ["fr"]="Journaux",           ["es"]="Registros",                ["de"]="Protokolle",         ["pt"]="Logs",            ["it"]="Log",              ["ru"]="Логи",             ["zh"]="日志",      ["ar"]="السجلات",        ["tr"]="Günlükler" },
+            ["SETTINGS"]      = new() { ["en"]="Settings",           ["fr"]="Paramètres",         ["es"]="Configuración",            ["de"]="Einstellungen",      ["pt"]="Configurações",   ["it"]="Impostazioni",     ["ru"]="Настройки",        ["zh"]="设置",      ["ar"]="الإعدادات",      ["tr"]="Ayarlar" },
+            ["ABOUT"]         = new() { ["en"]="About",              ["fr"]="À propos",           ["es"]="Acerca de",                ["de"]="Über",               ["pt"]="Sobre",           ["it"]="Informazioni",     ["ru"]="О нас",            ["zh"]="关于",      ["ar"]="حول",           ["tr"]="Hakkında" },
         };
 
         public static string Get(string key)

@@ -70,7 +70,7 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="DataGridCell">
                         <Border x:Name="CellBd"
-                                Background="Transparent"
+                                Background="{DynamicResource UniformRowBgBrush}"
                                 Padding="10,6" BorderThickness="0">
                             <ContentPresenter VerticalAlignment="Center" />
                         </Border>

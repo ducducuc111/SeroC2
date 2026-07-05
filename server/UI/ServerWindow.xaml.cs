@@ -5546,19 +5546,31 @@ Read-Host 'Press Enter to close'
             if (Application.Current.TryFindResource("SDGCell") is System.Windows.Style dgcStyle)
                 Application.Current.Resources[typeof(System.Windows.Controls.DataGridCell)] = dgcStyle;
 
-            // Adapt selection brush to theme — lighter for dark themes, darker for light themes
-            var selectionColor = _snapName == "SeroDark" || _snapName == "TheBezier"
-                ? System.Windows.Media.Color.FromRgb(0x65, 0xA0, 0xFF)  // Light blue for dark themes
-                : System.Windows.Media.Color.FromRgb(0x3A, 0x6C, 0xD1);  // Darker blue for light themes
+            // Sync selection brushes to match button colors for each theme
+            System.Windows.Media.Color selectionColor;
+            System.Windows.Media.Color barColor;
+
+            switch (_snapName)
+            {
+                case "SeroDark" or "TheBezier":
+                    selectionColor = System.Windows.Media.Color.FromRgb(0x65, 0xA0, 0xFF);  // Light blue
+                    barColor = System.Windows.Media.Color.FromRgb(0x00, 0xD4, 0xFF);        // Bright cyan
+                    break;
+                case "Seven":
+                    selectionColor = System.Windows.Media.Color.FromRgb(0x1A, 0x74, 0xC8);  // Seven blue
+                    barColor = System.Windows.Media.Color.FromRgb(0x2E, 0x8E, 0xD8);        // Seven bar
+                    break;
+                default:
+                    selectionColor = System.Windows.Media.Color.FromRgb(0x3A, 0x6C, 0xD1);  // Light theme blue
+                    barColor = System.Windows.Media.Color.FromRgb(0x00, 0xB8, 0xD4);        // Light cyan
+                    break;
+            }
+
             var selectionBrush = new System.Windows.Media.SolidColorBrush(selectionColor);
             selectionBrush.Freeze();
             r2["RowSelBgBrush"] = selectionBrush;
             Resources["RowSelBgBrush"] = selectionBrush;
 
-            // Adapt selection bar color to theme — cyan works well on dark, brighter cyan on light
-            var barColor = _snapName == "SeroDark" || _snapName == "TheBezier"
-                ? System.Windows.Media.Color.FromRgb(0x00, 0xD4, 0xFF)  // Bright cyan for dark themes
-                : System.Windows.Media.Color.FromRgb(0x00, 0xB8, 0xD4);  // Slightly muted cyan for light themes
             var barBrush = new System.Windows.Media.SolidColorBrush(barColor);
             barBrush.Freeze();
             r2["SelBarBrush"] = barBrush;

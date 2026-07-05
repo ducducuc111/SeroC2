@@ -2181,7 +2181,7 @@
                                       BorderThickness="0" RowBackground="{DynamicResource InputBgBrush}"
                                       AlternatingRowBackground="{DynamicResource AlternatingRowBgBrush}"
                                       AlternationCount="2"
-                                      GridLinesVisibility="Vertical" VerticalGridLinesBrush="{DynamicResource SectionBorderBrush}" HeadersVisibility="Column"
+                                      GridLinesVisibility="None" HeadersVisibility="Column"
                                       FontSize="12" SelectionMode="Extended" SelectionUnit="FullRow" CanUserAddRows="False"
                                       VirtualizingStackPanel.IsVirtualizing="True"
                                       VirtualizingStackPanel.VirtualizationMode="Recycling"

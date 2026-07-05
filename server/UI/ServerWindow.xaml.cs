@@ -6563,14 +6563,14 @@ Read-Host 'Press Enter to close'
                 altBrushL.Freeze();
                 res["AlternatingRowBgBrush"] = altBrushL;
 
-                // Light theme row hover: accent tint at 20% opacity — subtle but visible
+                // Light theme row hover: gentle accent tint at 15% opacity
                 var hoverBrushL = new System.Windows.Media.SolidColorBrush(
-                    System.Windows.Media.Color.FromArgb(0x33, color.R, color.G, color.B));
+                    System.Windows.Media.Color.FromArgb(0x26, color.R, color.G, color.B));
                 hoverBrushL.Freeze();
                 res["RowHoverBgBrush"] = hoverBrushL;
-                // Light theme row selection: strong accent fill at 65% opacity — gorgeous and clear
+                // Light theme row selection: soft accent fill at 35% opacity — relies on border for visibility
                 var selBrushL = new System.Windows.Media.SolidColorBrush(
-                    System.Windows.Media.Color.FromArgb(0xA6, color.R, color.G, color.B));
+                    System.Windows.Media.Color.FromArgb(0x59, color.R, color.G, color.B));
                 selBrushL.Freeze();
                 res["RowSelBgBrush"]     = selBrushL;
                 // Selection text: always dark — semi-transparent accent on a light bg stays light

@@ -48,7 +48,7 @@
         <!-- DataGrid alternating row — overridden per theme by ApplyTheme() -->
         <SolidColorBrush x:Key="AlternatingRowBgBrush" Color="#0D1A2540"/>
         <!-- DataGrid row selection — distinct from nav/sidebar selection; overridden by ApplyTheme() -->
-        <SolidColorBrush x:Key="RowSelBgBrush"    Color="#554A85F5"/>
+        <SolidColorBrush x:Key="RowSelBgBrush"    Color="#804A85F5"/>
         <SolidColorBrush x:Key="RowSelTextBrush"  Color="#FFFFFF"/>
         <SolidColorBrush x:Key="RowSelBorderBrush" Color="#6A85F5"/>
         <SolidColorBrush x:Key="RowHoverBgBrush"  Color="#2A4A85F5"/>

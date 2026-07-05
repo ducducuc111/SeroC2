@@ -487,6 +487,27 @@ namespace SeroServer.UI
             ["LOGS"]          = new() { ["en"]="Logs",               ["fr"]="Journaux",           ["es"]="Registros",                ["de"]="Protokolle",         ["pt"]="Logs",            ["it"]="Log",              ["ru"]="Логи",             ["zh"]="日志",      ["ar"]="السجلات",        ["tr"]="Günlükler" },
             ["SETTINGS"]      = new() { ["en"]="Settings",           ["fr"]="Paramètres",         ["es"]="Configuración",            ["de"]="Einstellungen",      ["pt"]="Configurações",   ["it"]="Impostazioni",     ["ru"]="Настройки",        ["zh"]="设置",      ["ar"]="الإعدادات",      ["tr"]="Ayarlar" },
             ["ABOUT"]         = new() { ["en"]="About",              ["fr"]="À propos",           ["es"]="Acerca de",                ["de"]="Über",               ["pt"]="Sobre",           ["it"]="Informazioni",     ["ru"]="О нас",            ["zh"]="关于",      ["ar"]="حول",           ["tr"]="Hakkında" },
+
+            // ── Theme & Appearance ─────────────────────────────────────────────
+            ["APPEARANCE"]       = new() { ["en"]="APPEARANCE",    ["fr"]="APPARENCE",     ["es"]="APARIENCIA",  ["de"]="AUSSEHEN",      ["pt"]="APARÊNCIA",   ["it"]="ASPETTO",      ["ru"]="ВНЕШНИЙ ВИД",["zh"]="外观",   ["ar"]="المظهر العام",  ["tr"]="GÖRÜNÜM" },
+            ["ACCENT_COLOR"]     = new() { ["en"]="ACCENT COLOR",  ["fr"]="COULEUR",       ["es"]="COLOR ACENTO",["de"]="AKZENTFARBE",   ["pt"]="COR DESTAQUE", ["it"]="COL. ACCENTO", ["ru"]="ЦВЕТ АКЦЕНТА",["zh"]="强调色",["ar"]="لون التركيز",   ["tr"]="VURGU RENGİ" },
+            ["HIGH_CONTRAST"]    = new() { ["en"]="High Contrast", ["fr"]="Contraste élevé",["es"]="Alto contraste",["de"]="Hoher Kontrast",["pt"]="Alt. contraste",["it"]="Alto contrasto",["ru"]="Высокий контраст",["zh"]="高对比度",["ar"]="تباين عالي",    ["tr"]="Yüksek Kontrast" },
+            ["DEVEXPRESS_DARK"]  = new() { ["en"]="DevExpress Dark Style",["fr"]="DevExpress Sombre",["es"]="DevExpress Oscuro",["de"]="DevExpress Dunkel",["pt"]="DevExpress Escuro",["it"]="DevExpress Scuro",["ru"]="DevExpress Тёмный",["zh"]="DevExpress 深色",["ar"]="DevExpress الداكن",["tr"]="DevExpress Koyu" },
+            ["DEVEXPRESS_LIGHT"] = new() { ["en"]="DevExpress Style",["fr"]="DevExpress",["es"]="DevExpress",["de"]="DevExpress",["pt"]="DevExpress",["it"]="DevExpress",["ru"]="DevExpress",["zh"]="DevExpress",["ar"]="DevExpress",["tr"]="DevExpress" },
+
+            // ── Builder Section ───────────────────────────────────────────────
+            ["RAT_BUILDER"]      = new() { ["en"]="RAT BUILDER",   ["fr"]="CONST. RAT",    ["es"]="CONST. RAT",  ["de"]="RAT-BUILDER",   ["pt"]="CONST. RAT",  ["it"]="BUILDER RAT",  ["ru"]="RAT-СТРОИТЕЛЬ",["zh"]="RAT构建器",["ar"]="مُنشئ RAT",      ["tr"]="RAT OLUŞTURUCU" },
+            ["XMR_MINER"]        = new() { ["en"]="XMR MINER",     ["fr"]="MINEUR XMR",    ["es"]="MINERO XMR",  ["de"]="XMR-MINER",     ["pt"]="MINEIRO XMR", ["it"]="MINATORE XMR", ["ru"]="XMR-МАЙНЕР",  ["zh"]="XMR矿工", ["ar"]="عامل تعدين XMR", ["tr"]="XMR MADENCİ" },
+            ["BUILD"]            = new() { ["en"]="BUILD",         ["fr"]="CONSTRUIRE",    ["es"]="CONSTRUIR",   ["de"]="ERSTELLEN",     ["pt"]="CONSTRUIR",   ["it"]="COSTRUIRE",    ["ru"]="СОЗДАТЬ",     ["zh"]="构建",   ["ar"]="بناء",          ["tr"]="İNŞA ET" },
+            ["DEPLOY"]           = new() { ["en"]="DEPLOY",        ["fr"]="DÉPLOYER",      ["es"]="DESPLEGAR",   ["de"]="BEREITSTELLEN",  ["pt"]="IMPLANTAR",   ["it"]="DISTRIBUIRE",  ["ru"]="РАЗВЕРНУТЬ",  ["zh"]="部署",   ["ar"]="نشر",          ["tr"]="DAĞIT" },
+            ["HOSTS"]            = new() { ["en"]="HOSTS",         ["fr"]="HÔTES",         ["es"]="HOSTS",       ["de"]="HOSTS",         ["pt"]="HOSTS",       ["it"]="HOST",         ["ru"]="ХОСТЫ",       ["zh"]="主机",   ["ar"]="المضيفون",     ["tr"]="HOSTLAR" },
+            ["CONNECTION"]       = new() { ["en"]="CONNECTION",    ["fr"]="CONNEXION",     ["es"]="CONEXIÓN",    ["de"]="VERBINDUNG",    ["pt"]="CONEXÃO",     ["it"]="CONNESSIONE",  ["ru"]="СОЕДИНЕНИЕ",  ["zh"]="连接",   ["ar"]="الاتصال",      ["tr"]="BAĞLANTI" },
+            ["PORT"]             = new() { ["en"]="PORT",          ["fr"]="PORT",          ["es"]="PUERTO",      ["de"]="PORT",          ["pt"]="PORTA",       ["it"]="PORTA",        ["ru"]="ПОРТ",        ["zh"]="端口",   ["ar"]="المنفذ",       ["tr"]="PORT" },
+            ["PASSWORD"]         = new() { ["en"]="PASSWORD",      ["fr"]="MOT DE PASSE",  ["es"]="CONTRASEÑA",  ["de"]="PASSWORT",      ["pt"]="SENHA",       ["it"]="PASSWORD",     ["ru"]="ПАРОЛЬ",      ["zh"]="密码",   ["ar"]="كلمة المرور",   ["tr"]="ŞİFRE" },
+
+            // ── Status Labels ──────────────────────────────────────────────────
+            ["STOPPED"]          = new() { ["en"]="Stopped",       ["fr"]="Arrêté",        ["es"]="Detenido",    ["de"]="Angehalten",    ["pt"]="Parado",      ["it"]="Interrotto",   ["ru"]="Остановлено", ["zh"]="已停止", ["ar"]="متوقف",        ["tr"]="Durduruldu" },
+            ["LISTENING"]        = new() { ["en"]="Listening",     ["fr"]="À l'écoute",    ["es"]="Escuchando",  ["de"]="Abhören",       ["pt"]="Escutando",   ["it"]="In ascolto",   ["ru"]="Прослушивание",["zh"]="监听中",["ar"]="الاستماع",     ["tr"]="Dinleniyor" },
         };
 
         public static string Get(string key)

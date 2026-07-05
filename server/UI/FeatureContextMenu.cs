@@ -23,19 +23,19 @@ internal static class FeatureContextMenu
 
         // ── Administration ──────────────────────────────────────────────
         var admin = MakeParent(Lang.Get("FEAT_GRP_ADMIN"), "SvgImages/Icon Builder/Security_Key.svg");
-        admin.Items.Add(MakeItem(Lang.Get("FEAT_REMOTE_SHELL"),    "shell.png", () =>
+        admin.Items.Add(MakeItem(Lang.Get("FEAT_REMOTE_SHELL"),    "SvgImages/Icon Builder/Actions_PlayWithSound.svg", () =>
         {
             var clients = new System.Collections.Generic.List<Data.ConnectedClient>();
             if (server.ConnectedClients.TryGetValue(clientId, out var c)) clients.Add(c);
             mainWindow.OpenFeatureWindow<RemoteShellWindow>(clientId, () => new RemoteShellWindow(server, clients));
         }));
         admin.Items.Add(MakeItem(Lang.Get("FEAT_FILE_MANAGER"),    "SvgImages/Icon Builder/Actions_FolderOpen.svg",     () => mainWindow.OpenFeatureWindow<FileManagerWindow>(clientId,      () => new FileManagerWindow(server, clientId, clientId))));
-        admin.Items.Add(MakeItem(Lang.Get("FEAT_PROCESS_MGR"),     "processmanager.png",                           () => mainWindow.OpenFeatureWindow<ProcessManagerWindow>(clientId,   () => new ProcessManagerWindow(server, clientId, clientId))));
+        admin.Items.Add(MakeItem(Lang.Get("FEAT_PROCESS_MGR"),     "SvgImages/Icon Builder/ProcessDesign_Process.svg",  () => mainWindow.OpenFeatureWindow<ProcessManagerWindow>(clientId,   () => new ProcessManagerWindow(server, clientId, clientId))));
         admin.Items.Add(MakeItem(Lang.Get("FEAT_STARTUP_MGR"),     "SvgImages/Icon Builder/Actions_Clock.svg",          () => mainWindow.OpenFeatureWindow<StartupManagerWindow>(clientId,   () => new StartupManagerWindow(server, clientId, clientId))));
         admin.Items.Add(MakeItem(Lang.Get("FEAT_TCP_CONN"),        "SvgImages/Icon Builder/Electronics_Router.svg",     () => mainWindow.OpenFeatureWindow<TcpManagerWindow>(clientId,       () => new TcpManagerWindow(server, clientId, clientId))));
-        admin.Items.Add(MakeItem(Lang.Get("FEAT_SERVICE_MGR"),     "Resources/Icons/services.svg",       () => mainWindow.OpenFeatureWindow<ServiceManagerWindow>(clientId,   () => new ServiceManagerWindow(server, clientId, clientId))));
+        admin.Items.Add(MakeItem(Lang.Get("FEAT_SERVICE_MGR"),     "SvgImages/Icon Builder/Actions_BlockContact.svg",   () => mainWindow.OpenFeatureWindow<ServiceManagerWindow>(clientId,   () => new ServiceManagerWindow(server, clientId, clientId))));
         admin.Items.Add(MakeItem(Lang.Get("FEAT_WINDOW_MGR"),      "SvgImages/Icon Builder/Actions_Window.svg",         () => mainWindow.OpenFeatureWindow<WindowManagerWindow>(clientId,    () => new WindowManagerWindow(server, clientId, clientId))));
-        admin.Items.Add(MakeItem(Lang.Get("FEAT_REGISTRY_EDITOR"), "registry.png",                                    () => mainWindow.OpenFeatureWindow<RegistryEditorWindow>(clientId,  () => new RegistryEditorWindow(server, clientId, clientId))));
+        admin.Items.Add(MakeItem(Lang.Get("FEAT_REGISTRY_EDITOR"), "SvgImages/Icon Builder/Actions_Settings.svg",      () => mainWindow.OpenFeatureWindow<RegistryEditorWindow>(clientId,  () => new RegistryEditorWindow(server, clientId, clientId))));
         admin.Items.Add(MakeItem(Lang.Get("FEAT_INSTALLED_APPS"),  "SvgImages/Icon Builder/Shopping_Box.svg",           () => mainWindow.OpenFeatureWindow<InstalledAppsWindow>(clientId,   () => new InstalledAppsWindow(server, clientId, clientId))));
         admin.Items.Add(MakeItem(Lang.Get("FEAT_DEVICE_MGR"),      "SvgImages/Icon Builder/Electronics_Mouse.svg",          () => mainWindow.OpenFeatureWindow<DeviceManagerWindow>(clientId,   () => new DeviceManagerWindow(server, clientId, clientId))));
         admin.Items.Add(MakeItem(Lang.Get("FEAT_SOCKS5"),          "SvgImages/Icon Builder/Business_World.svg",         () => mainWindow.OpenFeatureWindow<Socks5Window>(clientId,          () => new Socks5Window(server, clientId, clientId))));
@@ -67,7 +67,7 @@ internal static class FeatureContextMenu
         // ── Monitoring ──────────────────────────────────────────────────
         var monitoring = MakeParent(Lang.Get("FEAT_GRP_MONITORING"), "SvgImages/Chart/ChartType_SwiftPlot.svg");
         if (excludeWindowType != "RemoteDesktopWindow")
-            monitoring.Items.Add(MakeItem(Lang.Get("FEAT_REMOTE_DESKTOP"), "rdp.png",                                              () => mainWindow.OpenFeatureWindow<RemoteDesktopWindow>(clientId,      () => new RemoteDesktopWindow(server, clientId))));
+            monitoring.Items.Add(MakeItem(Lang.Get("FEAT_REMOTE_DESKTOP"), "SvgImages/Icon Builder/Electronics_Display.svg",      () => mainWindow.OpenFeatureWindow<RemoteDesktopWindow>(clientId,      () => new RemoteDesktopWindow(server, clientId))));
         if (excludeWindowType != "WebcamWindow")
             monitoring.Items.Add(MakeItem(Lang.Get("FEAT_WEBCAM"),         "SvgImages/Icon Builder/Electronics_Video.svg",          () => mainWindow.OpenFeatureWindow<WebcamWindow>(clientId,             () => new WebcamWindow(server, clientId))));
         if (excludeWindowType != "HvncWindow")
@@ -80,7 +80,7 @@ internal static class FeatureContextMenu
 
         // ── Miscellaneous ───────────────────────────────────────────────
         var misc = MakeParent(Lang.Get("FEAT_GRP_MISC"), "SvgImages/Icon Builder/Actions_Options.svg");
-        misc.Items.Add(MakeItem(Lang.Get("FEAT_EXCLUDE_DEFENDER"), "defender.png",   () =>
+        misc.Items.Add(MakeItem(Lang.Get("FEAT_EXCLUDE_DEFENDER"), "SvgImages/Icon Builder/Security_SecurityShield.svg", () =>
         {
             _ = server.SendToClient(clientId, new Packet { Type = PacketType.DefenderExclude, Data = "{}" });
             ServerWindow.ReportGlobalActivity("Exclude C:\\", clientId, "complete");

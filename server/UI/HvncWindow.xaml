@@ -260,11 +260,11 @@
                    KeyDown="ImgFrame_KeyDown" KeyUp="ImgFrame_KeyUp" Focusable="True"/>
             <StackPanel x:Name="TxtPlaceholder" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
                 <TextBlock Text="Hidden desktop not started"
-                           Foreground="{DynamicResource FieldLabelBrush}" FontSize="14" FontWeight="SemiBold"
+                           Foreground="{DynamicResource ContentTextBrush}" FontSize="14" FontWeight="SemiBold"
                            FontFamily="Segoe UI Variable Text, Segoe UI" HorizontalAlignment="Center"/>
                 <TextBlock Text="Click START to open a hidden virtual desktop"
-                           Foreground="{DynamicResource SectionBorderBrush}" FontSize="11" FontFamily="Segoe UI Variable Text, Segoe UI"
-                           HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                           Foreground="{DynamicResource TitleTextBrush}" FontSize="11" FontFamily="Segoe UI Variable Text, Segoe UI"
+                           HorizontalAlignment="Center" Margin="0,4,0,0" Opacity="0.7"/>
             </StackPanel>
 
             <!-- Profile clone progress overlay -->

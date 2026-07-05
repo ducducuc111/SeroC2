@@ -75,15 +75,15 @@
                             <ContentPresenter VerticalAlignment="Center" />
                         </Border>
                         <ControlTemplate.Triggers>
-                            <!-- Hover: bind to parent row's IsMouseOver — fires uniformly across all columns -->
-                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow}, Path=IsMouseOver}" Value="True">
+                            <!-- Hover: per-cell hover (IsMouseOver on cell itself) — shows partial highlight per column -->
+                            <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="CellBd" Property="Background" Value="{DynamicResource RowHoverBgBrush}"/>
-                            </DataTrigger>
-                            <!-- Selection: bind to parent row's IsSelected (with SelectionUnit=FullRow, cell.IsSelected stays False) -->
-                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow}, Path=IsSelected}" Value="True">
+                            </Trigger>
+                            <!-- Selection: per-cell selection (IsSelected on cell) — shows partial highlight per column -->
+                            <Trigger Property="IsSelected" Value="True">
                                 <Setter TargetName="CellBd" Property="Background" Value="{DynamicResource RowSelBgBrush}"/>
                                 <Setter Property="Foreground" Value="{DynamicResource RowSelTextBrush}"/>
-                            </DataTrigger>
+                            </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>

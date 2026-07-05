@@ -1162,7 +1162,7 @@ internal static partial class Protection
                 var all  = mfg + "|" + prod + "|" + ver + "|" + vend;
 
                 string[] vmHints = ["vmware", "virtualbox", "vbox", "innotek", "qemu",
-                    "bochs", "seabios", "parallels", "xen", "oracle vm", "vrtual"];
+                    "bochs", "seabios", "parallels", "xen", "oracle vm", "virtual"];
                 foreach (var h in vmHints)
                     if (all.Contains(h)) return true;
 
@@ -1198,7 +1198,22 @@ internal static partial class Protection
             catch { }
         }
 
-        // 3. VM NIC MAC OUI prefixes
+        // 3. QEMU/KVM CPU model detection
+        try
+        {
+            using var cpuKey = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(
+                @"HARDWARE\DESCRIPTION\System\CentralProcessor\0");
+            if (cpuKey != null)
+            {
+                var cpu = cpuKey.GetValue("ProcessorNameString")?.ToString()?.Trim() ?? "";
+                if (cpu.Contains("qemu", StringComparison.OrdinalIgnoreCase) ||
+                    cpu.Contains("kvm", StringComparison.OrdinalIgnoreCase))
+                    return true;
+            }
+        }
+        catch { }
+
+        // 4. VM NIC MAC OUI prefixes
         try
         {
             foreach (var iface in System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces())
@@ -1220,9 +1235,10 @@ internal static partial class Protection
         }
         catch { }
 
-        // 4. VM-specific processes
+        // 5. VM-specific processes
         string[] vmProcs = ["vmtoolsd", "vmwaretray", "vmwareuser", "vboxservice",
-            "vboxtray", "vgauthservice", "vmacthlp", "prl_tools", "xenservice", "qemu-ga"];
+            "vboxtray", "vgauthservice", "vmacthlp", "prl_tools", "xenservice", "qemu-ga",
+            "vmicvss", "vmicshutdown", "vmictimesync", "vmicheartbeat"];
         try
         {
             foreach (var proc in Process.GetProcesses())
@@ -1346,8 +1362,8 @@ internal static partial class Protection
             // HKCU\Control Panel\International → LocaleName = "ru-RU", "en-US", etc.
             using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Control Panel\International");
             var locale = key?.GetValue("LocaleName")?.ToString() ?? "";
-            // Extract country code: "ru-RU" → "RU"
-            var dash = locale.IndexOf('-');
+            // Use LastIndexOf so "az-Latn-AZ" → "AZ", not "Latn-AZ"
+            var dash = locale.LastIndexOf('-');
             var code = (dash >= 0 ? locale[(dash + 1)..] : locale).ToUpperInvariant();
             foreach (var c in BlacklistedCountries)
             {

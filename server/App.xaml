@@ -52,6 +52,8 @@
         <SolidColorBrush x:Key="RowSelTextBrush"  Color="#FFFFFF"/>
         <SolidColorBrush x:Key="RowSelBorderBrush" Color="#6A85F5"/>
         <SolidColorBrush x:Key="RowHoverBgBrush"  Color="#2A4A85F5"/>
+        <!-- DataGrid row selection accent bar — cyan that adapts per theme by ApplyTheme() -->
+        <SolidColorBrush x:Key="SelBarBrush"      Color="#00D4FF"/>
         <!-- Navigation hover/selection — shared with feature window DataGrid rows -->
         <SolidColorBrush x:Key="NavHoverBgBrush"      Color="#111830"/>
         <SolidColorBrush x:Key="NavSelBgBrush"        Color="#0E1A3A"/>
@@ -671,9 +673,9 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="DataGridCell">
                         <Grid>
-                            <!-- Left accent bar — shows on selection -->
+                            <!-- Left accent bar — shows on selection, adapts per theme -->
                             <Border x:Name="SelBar" Width="3" HorizontalAlignment="Left"
-                                    Background="{DynamicResource AccentBrush}" Visibility="Collapsed"/>
+                                    Background="{DynamicResource SelBarBrush}" Visibility="Collapsed"/>
                             <!-- Main cell -->
                             <Border x:Name="CellBd"
                                     Background="Transparent"

@@ -5554,6 +5554,15 @@ Read-Host 'Press Enter to close'
             selectionBrush.Freeze();
             r2["RowSelBgBrush"] = selectionBrush;
             Resources["RowSelBgBrush"] = selectionBrush;
+
+            // Adapt selection bar color to theme — cyan works well on dark, brighter cyan on light
+            var barColor = _snapName == "SeroDark" || _snapName == "TheBezier"
+                ? System.Windows.Media.Color.FromRgb(0x00, 0xD4, 0xFF)  // Bright cyan for dark themes
+                : System.Windows.Media.Color.FromRgb(0x00, 0xB8, 0xD4);  // Slightly muted cyan for light themes
+            var barBrush = new System.Windows.Media.SolidColorBrush(barColor);
+            barBrush.Freeze();
+            r2["SelBarBrush"] = barBrush;
+            Resources["SelBarBrush"] = barBrush;
         }, System.Windows.Threading.DispatcherPriority.ContextIdle);
 
         // Write to Application.Current.Resources so ALL open windows update immediately

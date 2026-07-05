@@ -1791,6 +1791,9 @@
                                     <DataGrid.Columns>
                                         <!-- FLAG + IP (combined first column for quick geo identification) -->
                                         <DataGridTemplateColumn Header="IP" Width="136" SortMemberPath="IP">
+                                            <DataGridTemplateColumn.CellStyle>
+                                                <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}"/>
+                                            </DataGridTemplateColumn.CellStyle>
                                             <DataGridTemplateColumn.CellTemplate>
                                                 <DataTemplate>
                                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -1822,6 +1825,9 @@
                                         </DataGridTemplateColumn>
                                         <!-- STATUS: person silhouette icon — Green=active, Yellow=idle, Grey=AFK; orange dot = operator has session open -->
                                         <DataGridTemplateColumn Header="STATUS" Width="52" MinWidth="52" CanUserSort="True" SortMemberPath="StatusColor" CanUserResize="True">
+                                            <DataGridTemplateColumn.CellStyle>
+                                                <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}"/>
+                                            </DataGridTemplateColumn.CellStyle>
                                             <DataGridTemplateColumn.CellTemplate>
                                                 <DataTemplate>
                                                     <Grid Width="22" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center"
@@ -1866,6 +1872,9 @@
                                         <DataGridTextColumn Header="ID"       Binding="{Binding Id}"                                  Width="96"  FontFamily="Consolas" FontSize="11"/>
                                         <!-- CAM: shows camera icon when webcam detected -->
                                         <DataGridTemplateColumn Header="CAM" Width="40" SortMemberPath="CameraIcon">
+                                            <DataGridTemplateColumn.CellStyle>
+                                                <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}"/>
+                                            </DataGridTemplateColumn.CellStyle>
                                             <DataGridTemplateColumn.CellTemplate>
                                                 <DataTemplate>
                                                     <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -1889,6 +1898,9 @@
                                         <DataGridTextColumn Header="CPU"      Binding="{Binding CpuDisplay}"                          Width="130" FontSize="11"/>
                                         <!-- LOAD: real-time CPU usage %, coloured via CpuBrush -->
                                         <DataGridTemplateColumn Header="LOAD" Width="55" SortMemberPath="CpuUsage">
+                                            <DataGridTemplateColumn.CellStyle>
+                                                <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}"/>
+                                            </DataGridTemplateColumn.CellStyle>
                                             <DataGridTemplateColumn.CellTemplate>
                                                 <DataTemplate>
                                                     <TextBlock Text="{Binding CpuLoadDisplay}" Foreground="{Binding CpuBrush}"
@@ -1900,6 +1912,9 @@
                                         <DataGridTextColumn Header="RAM"      Binding="{Binding RamDisplay}"                          Width="90"  FontFamily="Consolas" FontSize="11"/>
                                         <DataGridTextColumn Header="GPU"      Binding="{Binding GpuDisplay}"                          Width="120" FontSize="11"/>
                                         <DataGridTemplateColumn Header="PING" Width="70" MinWidth="50" SortMemberPath="PingMs">
+                                            <DataGridTemplateColumn.CellStyle>
+                                                <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}"/>
+                                            </DataGridTemplateColumn.CellStyle>
                                             <DataGridTemplateColumn.CellTemplate>
                                                 <DataTemplate>
                                                     <TextBlock Text="{Binding PingDisplay}" Foreground="{Binding PingBrush}"
@@ -2147,6 +2162,9 @@
                                       ColumnHeaderStyle="{StaticResource SColHeader}">
                                 <DataGrid.Columns>
                                     <DataGridTemplateColumn Header="IP" Width="136" SortMemberPath="LastIP">
+                                        <DataGridTemplateColumn.CellStyle>
+                                            <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}"/>
+                                        </DataGridTemplateColumn.CellStyle>
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
                                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -2191,6 +2209,9 @@
                                     <DataGridTextColumn Header="FIRST SEEN" Binding="{Binding FirstSeen, StringFormat=yyyy-MM-dd HH:mm}"   Width="118" FontFamily="Consolas" FontSize="11"/>
                                     <DataGridTextColumn Header="LAST SEEN"  Binding="{Binding LastSeen,  StringFormat=yyyy-MM-dd HH:mm}"   Width="118" FontFamily="Consolas" FontSize="11"/>
                                     <DataGridTemplateColumn Header="TAG" Width="*" SortMemberPath="Tag">
+                                        <DataGridTemplateColumn.CellStyle>
+                                            <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}"/>
+                                        </DataGridTemplateColumn.CellStyle>
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
                                                 <Border x:Name="TagBadge" CornerRadius="3" Padding="6,2"
@@ -3196,6 +3217,9 @@
                                 <DataGridTextColumn Header="FILE"    Binding="{Binding FileName}"    Width="*"   IsReadOnly="True"/>
                                 <DataGridTextColumn Header="SIZE"    Binding="{Binding SizeDisplay}" Width="80"  IsReadOnly="True" FontFamily="Consolas" FontSize="11"/>
                                 <DataGridTemplateColumn Header="RUN ONCE" Width="85" CanUserSort="False">
+                                    <DataGridTemplateColumn.CellStyle>
+                                        <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}"/>
+                                    </DataGridTemplateColumn.CellStyle>
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <CheckBox IsChecked="{Binding RunOnce, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"

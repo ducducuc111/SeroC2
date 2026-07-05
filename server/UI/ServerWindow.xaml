@@ -70,7 +70,7 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="DataGridCell">
                         <Border x:Name="CellBd"
-                                Background="{DynamicResource UniformRowBgBrush}"
+                                Background="{DynamicResource InputBgBrush}"
                                 Padding="10,6" BorderThickness="0">
                             <ContentPresenter VerticalAlignment="Center" />
                         </Border>
@@ -1472,7 +1472,7 @@
                                 <Grid Margin="0,0,0,16">
                                     <TextBlock x:Name="DashLblOverview" Text="OVERVIEW" Style="{StaticResource SLabel}" VerticalAlignment="Center"/>
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                        <TextBlock Text="Updated " Foreground="{DynamicResource LabelBrush}" FontSize="9" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Mise à jour " Foreground="{DynamicResource LabelBrush}" FontSize="9" VerticalAlignment="Center"/>
                                         <TextBlock x:Name="DashLastUpdated" Text="--" Foreground="{DynamicResource LabelBrush}" FontSize="9" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Grid>
@@ -1777,8 +1777,8 @@
                                           Sorting="GridClients_Sorting"
                                           SelectionChanged="GridClients_SelectionChanged"
                                           Background="Transparent" Foreground="{DynamicResource ContentTextBrush}"
-                                          BorderThickness="0" RowBackground="{DynamicResource UniformRowBgBrush}"
-                                          AlternatingRowBackground="{DynamicResource UniformRowBgBrush}"
+                                          BorderThickness="0" RowBackground="{DynamicResource InputBgBrush}"
+                                          AlternatingRowBackground="{DynamicResource InputBgBrush}"
                                           GridLinesVisibility="Vertical" VerticalGridLinesBrush="{DynamicResource SectionBorderBrush}" HeadersVisibility="Column"
                                           FontSize="12" SelectionMode="Extended" SelectionUnit="FullRow" CanUserAddRows="False"
                                           VirtualizingStackPanel.IsVirtualizing="True"

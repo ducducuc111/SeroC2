@@ -256,6 +256,7 @@
             <Rectangle Fill="#020306"/>
             <Image x:Name="ImgFrame"
                    Stretch="Fill" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                   Cursor="Arrow"
                    MouseMove="ImgFrame_MouseMove" MouseDown="ImgFrame_MouseDown"
                    MouseUp="ImgFrame_MouseUp" MouseWheel="ImgFrame_MouseWheel"
                    KeyDown="ImgFrame_KeyDown" KeyUp="ImgFrame_KeyUp" Focusable="True"/>

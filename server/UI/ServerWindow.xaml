@@ -16,7 +16,6 @@
         <BooleanToVisibilityConverter x:Key="BoolToVis" />
         <!-- Row-level defaults — overridden per-theme by ApplyTheme code -->
         <Thickness x:Key="RowBorderThicknessKey">0</Thickness>
-        <SolidColorBrush x:Key="RowHoverBgBrush" Color="Transparent"/>
 
         <!-- Flat progress bar used in dashboard OS breakdown -->
         <Style x:Key="FlatBar" TargetType="ProgressBar">
@@ -284,7 +283,7 @@
                     <ControlTemplate TargetType="{x:Type ScrollBar}">
                         <Grid Width="8" SnapsToDevicePixels="True">
                             <Border Background="{DynamicResource InputBgBrush}" CornerRadius="4" Opacity="0.6"/>
-                            <Track x:Name="PART_Track" IsDirectionReversed="True" Margin="0,4,0,4">
+                            <Track x:Name="PART_Track" IsDirectionReversed="True" Margin="0,2,0,2">
                                 <Track.DecreaseRepeatButton>
                                     <RepeatButton Command="{x:Static ScrollBar.PageUpCommand}"
                                                   Opacity="0" IsTabStop="False" Focusable="False"/>
@@ -377,7 +376,7 @@
                     <ControlTemplate TargetType="{x:Type ScrollBar}">
                         <Grid Width="8" SnapsToDevicePixels="True">
                             <Border Background="{DynamicResource InputBgBrush}" CornerRadius="4" Opacity="0.4"/>
-                            <Track x:Name="PART_Track" IsDirectionReversed="True" Margin="0,4,0,4">
+                            <Track x:Name="PART_Track" IsDirectionReversed="True" Margin="0,2,0,2">
                                 <Track.DecreaseRepeatButton>
                                     <RepeatButton Command="{x:Static ScrollBar.PageUpCommand}"
                                                   Opacity="0" IsTabStop="False" Focusable="False"/>
@@ -1472,7 +1471,7 @@
                                 <Grid Margin="0,0,0,16">
                                     <TextBlock x:Name="DashLblOverview" Text="OVERVIEW" Style="{StaticResource SLabel}" VerticalAlignment="Center"/>
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                        <TextBlock Text="Mise à jour " Foreground="{DynamicResource LabelBrush}" FontSize="9" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="DashLblLastUpdated" Text="Last updated " Foreground="{DynamicResource LabelBrush}" FontSize="9" VerticalAlignment="Center"/>
                                         <TextBlock x:Name="DashLastUpdated" Text="--" Foreground="{DynamicResource LabelBrush}" FontSize="9" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Grid>
@@ -1730,7 +1729,7 @@
                                             <ControlTemplate TargetType="TextBox">
                                                 <Grid>
                                                     <TextBlock x:Name="Placeholder"
-                                                               Text="Search  IP · ID · Tag · Machine · Country · Window..."
+                                                               Text="{TemplateBinding Tag}"
                                                                Foreground="{DynamicResource LabelBrush}" FontSize="12"
                                                                VerticalAlignment="Center"
                                                                Visibility="Collapsed" IsHitTestVisible="False" />
@@ -1868,12 +1867,12 @@
                                                 </DataTemplate>
                                             </DataGridTemplateColumn.CellTemplate>
                                         </DataGridTemplateColumn>
-                                        <DataGridTextColumn Header="COUNTRY"  Binding="{Binding CountryDisplay}"                      Width="105" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
-                                        <DataGridTextColumn Header="USER"     Binding="{Binding Username}"                            Width="130" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
-                                        <DataGridTextColumn Header="OS"       Binding="{Binding OS}"                                  Width="120" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
-                                        <DataGridTextColumn Header="MACHINE"  Binding="{Binding MachineName}"                         Width="110" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
-                                        <DataGridTextColumn Header="PRIV"     Binding="{Binding Privilege}"                           Width="90"  FontSize="11" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
-                                        <DataGridTextColumn Header="ID"       Binding="{Binding Id}"                                  Width="96"  FontFamily="Consolas" FontSize="11" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
+                                        <DataGridTextColumn Header="COUNTRY"  Binding="{Binding CountryDisplay}"                      Width="105" MinWidth="60" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
+                                        <DataGridTextColumn Header="USER"     Binding="{Binding Username}"                            Width="130" MinWidth="60" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
+                                        <DataGridTextColumn Header="OS"       Binding="{Binding OS}"                                  Width="120" MinWidth="60" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
+                                        <DataGridTextColumn Header="MACHINE"  Binding="{Binding MachineName}"                         Width="110" MinWidth="60" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
+                                        <DataGridTextColumn Header="PRIV"     Binding="{Binding Privilege}"                           Width="90"  MinWidth="50" FontSize="11" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
+                                        <DataGridTextColumn Header="ID"       Binding="{Binding Id}"                                  Width="96"  MinWidth="50" FontFamily="Consolas" FontSize="11" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
                                         <!-- CAM: shows camera icon when webcam detected -->
                                         <DataGridTemplateColumn Header="CAM" Width="40" SortMemberPath="CameraIcon">
                                             <DataGridTemplateColumn.CellStyle>
@@ -1899,7 +1898,7 @@
                                                 </DataTemplate>
                                             </DataGridTemplateColumn.CellTemplate>
                                         </DataGridTemplateColumn>
-                                        <DataGridTextColumn Header="CPU"      Binding="{Binding CpuDisplay}"                          Width="130" FontSize="11" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
+                                        <DataGridTextColumn Header="CPU"      Binding="{Binding CpuDisplay}"                          Width="130" MinWidth="60" FontSize="11" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
                                         <!-- LOAD: real-time CPU usage %, coloured via CpuBrush -->
                                         <DataGridTemplateColumn Header="LOAD" Width="55" SortMemberPath="CpuUsage">
                                             <DataGridTemplateColumn.CellStyle>
@@ -1912,9 +1911,9 @@
                                                 </DataTemplate>
                                             </DataGridTemplateColumn.CellTemplate>
                                         </DataGridTemplateColumn>
-                                        <DataGridTextColumn Header="AV"       Binding="{Binding Antivirus}"                           Width="95"  FontSize="11" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
-                                        <DataGridTextColumn Header="RAM"      Binding="{Binding RamDisplay}"                          Width="90"  FontFamily="Consolas" FontSize="11" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
-                                        <DataGridTextColumn Header="GPU"      Binding="{Binding GpuDisplay}"                          Width="120" FontSize="11" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
+                                        <DataGridTextColumn Header="AV"       Binding="{Binding Antivirus}"                           Width="95"  MinWidth="50" FontSize="11" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
+                                        <DataGridTextColumn Header="RAM"      Binding="{Binding RamDisplay}"                          Width="90"  MinWidth="50" FontFamily="Consolas" FontSize="11" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
+                                        <DataGridTextColumn Header="GPU"      Binding="{Binding GpuDisplay}"                          Width="120" MinWidth="60" FontSize="11" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
                                         <DataGridTemplateColumn Header="PING" Width="70" MinWidth="50" SortMemberPath="PingMs">
                                             <DataGridTemplateColumn.CellStyle>
                                                 <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}"/>
@@ -1926,9 +1925,9 @@
                                                 </DataTemplate>
                                             </DataGridTemplateColumn.CellTemplate>
                                         </DataGridTemplateColumn>
-                                        <DataGridTextColumn Header="WINDOW"   Binding="{Binding ActiveWindow}"                        Width="140" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
-                                        <DataGridTextColumn Header="1ST SEEN" Binding="{Binding FirstSeen, StringFormat=yyyy-MM-dd}"  Width="84"  FontFamily="Consolas" FontSize="11" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
-                                        <DataGridTemplateColumn Header="TAG" Width="*" SortMemberPath="Tag">
+                                        <DataGridTextColumn Header="WINDOW"   Binding="{Binding ActiveWindow}"                        Width="140" MinWidth="60" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
+                                        <DataGridTextColumn Header="1ST SEEN" Binding="{Binding FirstSeen, StringFormat=yyyy-MM-dd}"  Width="84"  MinWidth="60" FontFamily="Consolas" FontSize="11" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
+                                        <DataGridTemplateColumn Header="TAG" Width="*" MinWidth="60" SortMemberPath="Tag">
                                             <DataGridTemplateColumn.CellStyle>
                                                 <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}"/>
                                             </DataGridTemplateColumn.CellStyle>
@@ -2157,7 +2156,7 @@
                                                     <ControlTemplate TargetType="TextBox">
                                                         <Grid>
                                                             <TextBlock x:Name="Placeholder"
-                                                                       Text="Search IP · User · Machine · Tag..."
+                                                                       Text="{TemplateBinding Tag}"
                                                                        Foreground="{DynamicResource LabelBrush}" FontSize="11"
                                                                        VerticalAlignment="Center" Margin="24,0,6,0"
                                                                        Visibility="Collapsed" IsHitTestVisible="False"/>
@@ -2194,7 +2193,7 @@
                                       VerticalAlignment="Stretch" MinHeight="300"
                                       ColumnHeaderStyle="{StaticResource SColHeader}">
                                 <DataGrid.Columns>
-                                    <DataGridTemplateColumn Header="IP" Width="136" SortMemberPath="LastIP">
+                                    <DataGridTemplateColumn Header="IP" Width="136" MinWidth="80" SortMemberPath="LastIP">
                                         <DataGridTemplateColumn.CellStyle>
                                             <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}"/>
                                         </DataGridTemplateColumn.CellStyle>
@@ -2229,16 +2228,16 @@
                                             </DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
                                     </DataGridTemplateColumn>
-                                    <DataGridTextColumn Header="ID"        Binding="{Binding AssignedId}"                                   Width="96"  FontFamily="Consolas" FontSize="11" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
-                                    <DataGridTextColumn Header="USER"      Binding="{Binding LastUsername}"                                 Width="110" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
-                                    <DataGridTextColumn Header="COUNTRY"   Binding="{Binding LastCountry}"                                  Width="110" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
-                                    <DataGridTextColumn Header="MACHINE"   Binding="{Binding LastMachineName}"                              Width="120" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
-                                    <DataGridTextColumn Header="OS"        Binding="{Binding LastOS}"                                       Width="115" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
-                                    <DataGridTextColumn Header="AV"        Binding="{Binding LastAntivirus}"                                Width="100" FontSize="11" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
-                                    <DataGridTextColumn Header="RAM"        Binding="{Binding LastRamDisplay}"                               Width="105" FontFamily="Consolas" FontSize="11" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
-                                    <DataGridTextColumn Header="FIRST SEEN" Binding="{Binding FirstSeen, StringFormat=yyyy-MM-dd HH:mm}"   Width="118" FontFamily="Consolas" FontSize="11" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
-                                    <DataGridTextColumn Header="LAST SEEN"  Binding="{Binding LastSeen,  StringFormat=yyyy-MM-dd HH:mm}"   Width="118" FontFamily="Consolas" FontSize="11" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
-                                    <DataGridTemplateColumn Header="TAG" Width="*" SortMemberPath="Tag">
+                                    <DataGridTextColumn Header="ID"        Binding="{Binding AssignedId}"                                   Width="96"  MinWidth="50" FontFamily="Consolas" FontSize="11" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
+                                    <DataGridTextColumn Header="USER"      Binding="{Binding LastUsername}"                                 Width="110" MinWidth="60" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
+                                    <DataGridTextColumn Header="COUNTRY"   Binding="{Binding LastCountry}"                                  Width="110" MinWidth="60" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
+                                    <DataGridTextColumn Header="MACHINE"   Binding="{Binding LastMachineName}"                              Width="120" MinWidth="60" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
+                                    <DataGridTextColumn Header="OS"        Binding="{Binding LastOS}"                                       Width="115" MinWidth="60" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
+                                    <DataGridTextColumn Header="AV"        Binding="{Binding LastAntivirus}"                                Width="100" MinWidth="50" FontSize="11" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
+                                    <DataGridTextColumn Header="RAM"        Binding="{Binding LastRamDisplay}"                               Width="105" MinWidth="50" FontFamily="Consolas" FontSize="11" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
+                                    <DataGridTextColumn Header="FIRST SEEN" Binding="{Binding FirstSeen, StringFormat=yyyy-MM-dd HH:mm}"   Width="118" MinWidth="80" FontFamily="Consolas" FontSize="11" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
+                                    <DataGridTextColumn Header="LAST SEEN"  Binding="{Binding LastSeen,  StringFormat=yyyy-MM-dd HH:mm}"   Width="118" MinWidth="80" FontFamily="Consolas" FontSize="11" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
+                                    <DataGridTemplateColumn Header="TAG" Width="*" MinWidth="60" SortMemberPath="Tag">
                                         <DataGridTemplateColumn.CellStyle>
                                             <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}"/>
                                         </DataGridTemplateColumn.CellStyle>
@@ -2849,9 +2848,9 @@
                                 <TextBlock Foreground="{DynamicResource LabelBrush}" FontSize="11" FontFamily="Segoe UI"
                                            HorizontalAlignment="Center" Margin="0,0,0,8" TextWrapping="Wrap" TextAlignment="Center">
                                     <Run FontWeight="SemiBold" x:Name="AtRunAutoTasks">AutoTasks</Run>
-                                    <Run x:Name="AtRunDesc1"> sont des actions exécutées automatiquement sur les nouveaux clients connectés. Chaque tâche s'exécute exactement </Run>
-                                    <Run FontWeight="SemiBold" x:Name="AtRunOnce">une fois par HWID</Run>
-                                    <Run x:Name="AtRunDesc2"> — les clients qui se reconnectent ne sont donc pas affectés de nouveau.</Run>
+                                    <Run x:Name="AtRunDesc1"> are actions executed automatically on newly connected clients. Each task runs exactly </Run>
+                                    <Run FontWeight="SemiBold" x:Name="AtRunOnce">once per HWID</Run>
+                                    <Run x:Name="AtRunDesc2"> — reconnecting clients are not affected again.</Run>
                                 </TextBlock>
                                 <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Margin="0,0,0,8">
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
@@ -3198,14 +3197,11 @@
                                     <Border Width="22" Height="22" Margin="0,0,6,0" VerticalAlignment="Center" Background="{DynamicResource InputBgBrush}" CornerRadius="3">
                                         <Image x:Name="BinderIconPreview" Width="16" Height="16" RenderOptions.BitmapScalingMode="HighQuality"/>
                                     </Border>
-                                    <Button x:Name="BtnBinderSelectIcon" Style="{StaticResource SBtn}" Height="24" Padding="8,0" Margin="0,0,4,0" Click="BtnBinderSelectIcon_Click" FontSize="11">
+                                    <Button x:Name="BtnBinderSelectIcon" Style="{StaticResource SBtn}" Height="24" Padding="8,0" Click="BtnBinderSelectIcon_Click" FontSize="11">
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                             <dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_FileAttachment.svg'}" Width="13" Height="13" Margin="0,0,4,0" VerticalAlignment="Center"/>
                                             <TextBlock x:Name="BtnBinderSelectTxt" Text="Select" VerticalAlignment="Center"/>
                                         </StackPanel>
-                                    </Button>
-                                    <Button Style="{StaticResource SBtn}" Height="24" Width="24" Padding="0" ToolTip="Clear icon" Click="BtnBinderClearIcon_Click">
-                                        <dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Delete.svg'}" Width="13" Height="13"/>
                                     </Button>
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal">
@@ -3233,7 +3229,7 @@
                                   ScrollViewer.HorizontalScrollBarVisibility="Auto"
                                   MinHeight="200">
                             <DataGrid.Columns>
-                                <DataGridTemplateColumn x:Name="BinderColIcon" Header="ICON" Width="50" CanUserSort="False" CanUserResize="False">
+                                <DataGridTemplateColumn x:Name="BinderColIcon" Header="ICON" Width="50" MinWidth="40" CanUserSort="False" CanUserResize="True">
                                     <DataGridTemplateColumn.CellStyle>
                                         <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}">
                                             <Setter Property="Padding" Value="4,2"/>

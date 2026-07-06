@@ -1166,12 +1166,11 @@ public partial class ServerWindow : ThemedWindow
         if (row != null) { row.IsSelected = true; GridClients.Focus(); }
     }
 
-    // Right-click auto-selects the row under cursor (WPF doesn't do this by default).
-    // Right-click on empty space suppresses the context menu entirely.
-    // Uses VisualTreeHelper walk — ContainerFromElement is unreliable with VirtualizationMode=Recycling.
     private void GridClients_PreviewMouseRightButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
     {
-        var row = FindVisualAncestor<DataGridRow>(e.OriginalSource as DependencyObject);
+        // Mouse.DirectlyOver avoids the ContentElement problem: clicking on a Run inside a TextBlock
+        // returns the Run as OriginalSource, and VisualTreeHelper.GetParent returns null for ContentElements.
+        var row = FindVisualAncestor<DataGridRow>(System.Windows.Input.Mouse.DirectlyOver as DependencyObject);
         if (row == null) { e.Handled = true; return; }
         if (!row.IsSelected) GridClients.SelectedItem = row.Item;
     }
@@ -5655,6 +5654,13 @@ Read-Host 'Press Enter to close'
             barBrush.Freeze();
             r2["SelBarBrush"] = barBrush;
             Resources["SelBarBrush"] = barBrush;
+
+            // Hover: 22% opacity of the accent — visible but non-intrusive
+            var hoverBrush = new System.Windows.Media.SolidColorBrush(
+                System.Windows.Media.Color.FromArgb(0x38, selectionColor.R, selectionColor.G, selectionColor.B));
+            hoverBrush.Freeze();
+            r2["RowHoverBgBrush"] = hoverBrush;
+            Resources["RowHoverBgBrush"] = hoverBrush;
         }, System.Windows.Threading.DispatcherPriority.ContextIdle);
 
         // Write to Application.Current.Resources so ALL open windows update immediately
@@ -7499,6 +7505,18 @@ Read-Host 'Press Enter to close'
         if (AtBtnCustomTxt  != null) AtBtnCustomTxt.Text  = Lang.Get("AT_CUSTOM");
         if (AtBtnRemoveTxt  != null) AtBtnRemoveTxt.Text  = Lang.Get("AT_REMOVE");
         if (AtHintText      != null) AtHintText.Text       = Lang.Get("AT_EXEC_HINT");
+
+        // ── AutoTask description text (previously hardcoded French) ──
+        if (AtRunDesc1 != null) AtRunDesc1.Text = Lang.Get("AT_DESC1");
+        if (AtRunOnce  != null) AtRunOnce.Text  = Lang.Get("AT_ONCE");
+        if (AtRunDesc2 != null) AtRunDesc2.Text = Lang.Get("AT_DESC2");
+
+        // ── Search bar placeholders (via Tag binding in the TextBox template) ──
+        if (TxtSearch           != null) TxtSearch.Tag           = Lang.Get("SEARCH_HINT_ONLINE");
+        if (TxtAllClientsSearch != null) TxtAllClientsSearch.Tag = Lang.Get("SEARCH_HINT_ALL_CLIENTS");
+
+        // ── Dashboard "Last updated" label ──
+        if (DashLblLastUpdated != null) DashLblLastUpdated.Text = Lang.Get("DASH_LAST_UPDATED");
 
         // ── AutoTask DataGrid column headers ──
         UpdateColHeader(GridAutoTasks, "NAME",       Lang.Get("AT_COL_NAME"));

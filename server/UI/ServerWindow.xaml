@@ -64,9 +64,9 @@
                             <ContentPresenter VerticalAlignment="Center" />
                         </Border>
                         <ControlTemplate.Triggers>
-                            <!-- Alternating rows: handled here so filler area past last column stays solid -->
-                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow}, Path=(ItemsControl.AlternationIndex)}" Value="1">
-                                <Setter TargetName="CellBd" Property="Background" Value="{DynamicResource AlternatingRowBgBrush}"/>
+                            <!-- Tagged rows get amber tint at cell level (row background is hidden behind solid cells) -->
+                            <DataTrigger Binding="{Binding HasTag}" Value="True">
+                                <Setter TargetName="CellBd" Property="Background" Value="#20F59E0B"/>
                             </DataTrigger>
                             <!-- Hover: bind to parent row's IsMouseOver — fires uniformly across all columns -->
                             <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow}, Path=IsMouseOver}" Value="True">
@@ -1822,7 +1822,6 @@
                                           SelectionChanged="GridClients_SelectionChanged"
                                           Background="{DynamicResource InputBgBrush}" Foreground="{DynamicResource ContentTextBrush}"
                                           BorderThickness="0" RowBackground="{DynamicResource InputBgBrush}"
-                                          AlternationCount="2"
                                           GridLinesVisibility="Vertical" VerticalGridLinesBrush="{DynamicResource SectionBorderBrush}" HeadersVisibility="Column"
                                           FontSize="12" SelectionMode="Extended" SelectionUnit="FullRow" CanUserAddRows="False"
                                           VirtualizingStackPanel.IsVirtualizing="True"
@@ -1970,7 +1969,7 @@
                                         </DataGridTemplateColumn>
                                         <DataGridTextColumn Header="WINDOW"   Binding="{Binding ActiveWindow}"                        Width="140" MinWidth="60" MaxWidth="320" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
                                         <DataGridTextColumn Header="1ST SEEN" Binding="{Binding FirstSeen, StringFormat=yyyy-MM-dd}"  Width="84"  MinWidth="60" MaxWidth="160" FontFamily="Consolas" FontSize="11" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
-                                        <DataGridTemplateColumn Header="TAG" Width="*" MinWidth="60" CanUserResize="False" SortMemberPath="Tag">
+                                        <DataGridTemplateColumn Header="TAG" Width="*" MinWidth="60" SortMemberPath="Tag">
                                             <DataGridTemplateColumn.CellStyle>
                                                 <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}"/>
                                             </DataGridTemplateColumn.CellStyle>
@@ -2223,7 +2222,6 @@
                                       PreviewMouseLeftButtonDown="GridAllClients_PreviewMouseLeftButtonDown"
                                       Background="{DynamicResource InputBgBrush}" Foreground="{DynamicResource ContentTextBrush}"
                                       BorderThickness="0" RowBackground="{DynamicResource InputBgBrush}"
-                                      AlternationCount="2"
                                       GridLinesVisibility="None" HeadersVisibility="Column"
                                       FontSize="12" SelectionMode="Extended" SelectionUnit="FullRow" CanUserAddRows="False"
                                       VirtualizingStackPanel.IsVirtualizing="True"
@@ -2280,7 +2278,7 @@
                                     <DataGridTextColumn Header="RAM"        Binding="{Binding LastRamDisplay}"                               Width="105" MinWidth="50" MaxWidth="200" FontFamily="Consolas" FontSize="11" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
                                     <DataGridTextColumn Header="FIRST SEEN" Binding="{Binding FirstSeen, StringFormat=yyyy-MM-dd HH:mm}"   Width="118" MinWidth="80" MaxWidth="200" FontFamily="Consolas" FontSize="11" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
                                     <DataGridTextColumn Header="LAST SEEN"  Binding="{Binding LastSeen,  StringFormat=yyyy-MM-dd HH:mm}"   Width="118" MinWidth="80" MaxWidth="200" FontFamily="Consolas" FontSize="11" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
-                                    <DataGridTemplateColumn Header="TAG" Width="*" MinWidth="60" CanUserResize="False" SortMemberPath="Tag">
+                                    <DataGridTemplateColumn Header="TAG" Width="*" MinWidth="60" SortMemberPath="Tag">
                                         <DataGridTemplateColumn.CellStyle>
                                             <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}"/>
                                         </DataGridTemplateColumn.CellStyle>

@@ -1173,14 +1173,22 @@ public partial class ServerWindow : ThemedWindow
         var hit = VisualTreeHelper.HitTest(GridClients, e.GetPosition(GridClients));
         var row = hit != null ? FindVisualAncestor<DataGridRow>(hit.VisualHit) : null;
         if (row == null) { e.Handled = true; return; }
-        // WPF DataGrid does not select on right-click by default — select manually so ContextMenuOpening
-        // finds SelectedItems.Count > 0 and does not suppress the menu.
         row.IsSelected = true;
         GridClients.Focus();
+        // Open the context menu directly — don't rely on WPF's routing chain which can be swallowed
+        // by DataGrid internals before ContextMenuOpening ever fires on GridClients.
+        e.Handled = true;
+        if (GridClients.ContextMenu != null)
+        {
+            GridClients.ContextMenu.PlacementTarget = GridClients;
+            GridClients.ContextMenu.Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint;
+            GridClients.ContextMenu.IsOpen = true;
+        }
     }
 
     private void GridClients_ContextMenuOpening(object sender, ContextMenuEventArgs e)
     {
+        // Safety net for keyboard-triggered context menus (Shift+F10 / App key)
         if (GridClients.SelectedItems.Count == 0) e.Handled = true;
     }
 

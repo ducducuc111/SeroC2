@@ -6716,14 +6716,17 @@ Read-Host 'Press Enter to close'
         // Seven Classic: Win7 Aero look has no left accent stripe and a subtle flat hover tint.
         if (name == "Seven")
         {
-            // Re-assert Seven's fixed Aero blue selection (auto-derivation above may have overridden it)
-            wRes["RowSelBgBrush"]     = B("#CEE6F8");
-            wRes["RowSelTextBrush"]   = B("#0E2848");
-            wRes["RowSelBorderBrush"] = B("#5CA8E0");
+            // Match system selection color so row highlight = rubber-band selection rectangle color
+            var hl = System.Windows.SystemColors.HighlightColor;
+            var sevenSel = new System.Windows.Media.SolidColorBrush(
+                System.Windows.Media.Color.FromArgb(0x90, hl.R, hl.G, hl.B));
+            sevenSel.Freeze();
+            wRes["RowSelBgBrush"]     = sevenSel;
+            wRes["RowSelTextBrush"]   = B("#0A1E38");
+            wRes["RowSelBorderBrush"] = new System.Windows.Media.SolidColorBrush(hl);
             wRes["RowBorderThicknessKey"] = new System.Windows.Thickness(0);
-            // Seven hover: subtle Aero tint — selection (#CEE6F8 solid) is clearly more prominent
             var sevenHover = new System.Windows.Media.SolidColorBrush(
-                System.Windows.Media.Color.FromArgb(40, 130, 185, 240));
+                System.Windows.Media.Color.FromArgb(0x35, hl.R, hl.G, hl.B));
             sevenHover.Freeze();
             wRes["RowHoverBgBrush"] = sevenHover;
         }

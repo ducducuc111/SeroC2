@@ -64,6 +64,10 @@
                             <ContentPresenter VerticalAlignment="Center" />
                         </Border>
                         <ControlTemplate.Triggers>
+                            <!-- Alternating rows: handled here so filler area past last column stays solid -->
+                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow}, Path=(ItemsControl.AlternationIndex)}" Value="1">
+                                <Setter TargetName="CellBd" Property="Background" Value="{DynamicResource AlternatingRowBgBrush}"/>
+                            </DataTrigger>
                             <!-- Hover: bind to parent row's IsMouseOver — fires uniformly across all columns -->
                             <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow}, Path=IsMouseOver}" Value="True">
                                 <Setter TargetName="CellBd" Property="Background" Value="{DynamicResource RowHoverBgBrush}"/>
@@ -1100,7 +1104,8 @@
                     BorderBrush="{TemplateBinding BorderBrush}"
                     BorderThickness="{TemplateBinding BorderThickness}"
                     SnapsToDevicePixels="True">
-                <ScrollViewer x:Name="DG_ScrollViewer" Focusable="False" Background="Transparent">
+                <ScrollViewer x:Name="DG_ScrollViewer" Focusable="False" Background="Transparent"
+                              HorizontalScrollBarVisibility="Disabled">
                     <ScrollViewer.Template>
                         <ControlTemplate TargetType="{x:Type ScrollViewer}">
                             <Grid>
@@ -1817,7 +1822,6 @@
                                           SelectionChanged="GridClients_SelectionChanged"
                                           Background="{DynamicResource InputBgBrush}" Foreground="{DynamicResource ContentTextBrush}"
                                           BorderThickness="0" RowBackground="{DynamicResource InputBgBrush}"
-                                          AlternatingRowBackground="{DynamicResource AlternatingRowBgBrush}"
                                           AlternationCount="2"
                                           GridLinesVisibility="Vertical" VerticalGridLinesBrush="{DynamicResource SectionBorderBrush}" HeadersVisibility="Column"
                                           FontSize="12" SelectionMode="Extended" SelectionUnit="FullRow" CanUserAddRows="False"
@@ -1825,8 +1829,9 @@
                                           VirtualizingStackPanel.VirtualizationMode="Recycling"
                                           EnableColumnVirtualization="False"
                                           ScrollViewer.CanContentScroll="True"
-                                          ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                                          ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                           ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                          Template="{StaticResource DataGridFullHeightScrollbar}"
                                           MinHeight="300"
                                       ColumnHeaderStyle="{StaticResource SColHeader}">
                                     <DataGrid.Columns>
@@ -2218,7 +2223,6 @@
                                       PreviewMouseLeftButtonDown="GridAllClients_PreviewMouseLeftButtonDown"
                                       Background="{DynamicResource InputBgBrush}" Foreground="{DynamicResource ContentTextBrush}"
                                       BorderThickness="0" RowBackground="{DynamicResource InputBgBrush}"
-                                      AlternatingRowBackground="{DynamicResource AlternatingRowBgBrush}"
                                       AlternationCount="2"
                                       GridLinesVisibility="None" HeadersVisibility="Column"
                                       FontSize="12" SelectionMode="Extended" SelectionUnit="FullRow" CanUserAddRows="False"
@@ -2228,6 +2232,7 @@
                                       ScrollViewer.CanContentScroll="True"
                                       ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                       ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                      Template="{StaticResource DataGridFullHeightScrollbar}"
                                       VerticalAlignment="Stretch" MinHeight="300"
                                       ColumnHeaderStyle="{StaticResource SColHeader}">
                                 <DataGrid.Columns>

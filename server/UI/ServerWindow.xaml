@@ -1092,6 +1092,55 @@
             </Setter>
         </Style>
 
+        <!-- DataGrid ControlTemplate: vertical scrollbar spans the full height including column headers.
+             Default WPF places the scrollbar only next to data rows, leaving a gap equal to the header height.
+             This template moves PART_VerticalScrollBar to RowSpan=2 (header row + data row). -->
+        <ControlTemplate x:Key="DataGridFullHeightScrollbar" TargetType="{x:Type DataGrid}">
+            <Border Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    SnapsToDevicePixels="True">
+                <ScrollViewer x:Name="DG_ScrollViewer" Focusable="False" Background="Transparent">
+                    <ScrollViewer.Template>
+                        <ControlTemplate TargetType="{x:Type ScrollViewer}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <DataGridColumnHeadersPresenter x:Name="PART_ColumnHeadersPresenter"
+                                                                Grid.Row="0" Grid.Column="0"/>
+                                <ScrollContentPresenter x:Name="PART_ScrollContentPresenter"
+                                                        Grid.Row="1" Grid.Column="0"
+                                                        CanContentScroll="{TemplateBinding CanContentScroll}"/>
+                                <!-- Vertical scrollbar spans rows 0+1 — full height including column headers -->
+                                <ScrollBar x:Name="PART_VerticalScrollBar"
+                                           Grid.Column="1" Grid.Row="0" Grid.RowSpan="2"
+                                           Orientation="Vertical"
+                                           Maximum="{TemplateBinding ScrollableHeight}"
+                                           ViewportSize="{TemplateBinding ViewportHeight}"
+                                           Value="{TemplateBinding VerticalOffset}"
+                                           Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}"/>
+                                <ScrollBar x:Name="PART_HorizontalScrollBar"
+                                           Grid.Row="2" Grid.Column="0"
+                                           Orientation="Horizontal"
+                                           Maximum="{TemplateBinding ScrollableWidth}"
+                                           ViewportSize="{TemplateBinding ViewportWidth}"
+                                           Value="{TemplateBinding HorizontalOffset}"
+                                           Visibility="{TemplateBinding ComputedHorizontalScrollBarVisibility}"/>
+                            </Grid>
+                        </ControlTemplate>
+                    </ScrollViewer.Template>
+                    <ItemsPresenter SnapsToDevicePixels="True"/>
+                </ScrollViewer>
+            </Border>
+        </ControlTemplate>
+
         <!-- Window-level colour tokens ? updated at runtime by ApplyTheme -->
         <SolidColorBrush x:Key="WindowBgBrush"      Color="#0C0D18"/>
         <SolidColorBrush x:Key="TitleBgBrush"       Color="#111222"/>
@@ -1779,6 +1828,7 @@
                                           ScrollViewer.CanContentScroll="True"
                                           ScrollViewer.HorizontalScrollBarVisibility="Auto"
                                           ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                          Template="{StaticResource DataGridFullHeightScrollbar}"
                                           MinHeight="300"
                                       ColumnHeaderStyle="{StaticResource SColHeader}">
                                     <DataGrid.Columns>
@@ -2180,6 +2230,7 @@
                                       ScrollViewer.CanContentScroll="True"
                                       ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                       ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                      Template="{StaticResource DataGridFullHeightScrollbar}"
                                       VerticalAlignment="Stretch" MinHeight="300"
                                       ColumnHeaderStyle="{StaticResource SColHeader}">
                                 <DataGrid.Columns>

@@ -1812,8 +1812,7 @@
                                           AutoGenerateColumns="False" IsReadOnly="True"
                                           PreviewKeyDown="GridClients_PreviewKeyDown"
                                           PreviewMouseLeftButtonDown="GridClients_PreviewMouseLeftButtonDown"
-                                          PreviewMouseRightButtonDown="GridClients_PreviewMouseRightButtonDown"
-                                          ContextMenuOpening="GridClients_ContextMenuOpening"
+                                          MouseRightButtonDown="GridClients_MouseRightButtonDown"
                                           Sorting="GridClients_Sorting"
                                           SelectionChanged="GridClients_SelectionChanged"
                                           Background="{DynamicResource InputBgBrush}" Foreground="{DynamicResource ContentTextBrush}"
@@ -1828,7 +1827,6 @@
                                           ScrollViewer.CanContentScroll="True"
                                           ScrollViewer.HorizontalScrollBarVisibility="Auto"
                                           ScrollViewer.VerticalScrollBarVisibility="Auto"
-                                          Template="{StaticResource DataGridFullHeightScrollbar}"
                                           MinHeight="300"
                                       ColumnHeaderStyle="{StaticResource SColHeader}">
                                     <DataGrid.Columns>
@@ -1967,7 +1965,7 @@
                                         </DataGridTemplateColumn>
                                         <DataGridTextColumn Header="WINDOW"   Binding="{Binding ActiveWindow}"                        Width="140" MinWidth="60" MaxWidth="320" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
                                         <DataGridTextColumn Header="1ST SEEN" Binding="{Binding FirstSeen, StringFormat=yyyy-MM-dd}"  Width="84"  MinWidth="60" MaxWidth="160" FontFamily="Consolas" FontSize="11" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
-                                        <DataGridTemplateColumn Header="TAG" Width="*" MinWidth="60" SortMemberPath="Tag">
+                                        <DataGridTemplateColumn Header="TAG" Width="*" MinWidth="60" CanUserResize="False" SortMemberPath="Tag">
                                             <DataGridTemplateColumn.CellStyle>
                                                 <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}"/>
                                             </DataGridTemplateColumn.CellStyle>
@@ -2230,7 +2228,6 @@
                                       ScrollViewer.CanContentScroll="True"
                                       ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                       ScrollViewer.VerticalScrollBarVisibility="Auto"
-                                      Template="{StaticResource DataGridFullHeightScrollbar}"
                                       VerticalAlignment="Stretch" MinHeight="300"
                                       ColumnHeaderStyle="{StaticResource SColHeader}">
                                 <DataGrid.Columns>
@@ -2278,7 +2275,7 @@
                                     <DataGridTextColumn Header="RAM"        Binding="{Binding LastRamDisplay}"                               Width="105" MinWidth="50" MaxWidth="200" FontFamily="Consolas" FontSize="11" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
                                     <DataGridTextColumn Header="FIRST SEEN" Binding="{Binding FirstSeen, StringFormat=yyyy-MM-dd HH:mm}"   Width="118" MinWidth="80" MaxWidth="200" FontFamily="Consolas" FontSize="11" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
                                     <DataGridTextColumn Header="LAST SEEN"  Binding="{Binding LastSeen,  StringFormat=yyyy-MM-dd HH:mm}"   Width="118" MinWidth="80" MaxWidth="200" FontFamily="Consolas" FontSize="11" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
-                                    <DataGridTemplateColumn Header="TAG" Width="*" MinWidth="60" SortMemberPath="Tag">
+                                    <DataGridTemplateColumn Header="TAG" Width="*" MinWidth="60" CanUserResize="False" SortMemberPath="Tag">
                                         <DataGridTemplateColumn.CellStyle>
                                             <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}"/>
                                         </DataGridTemplateColumn.CellStyle>

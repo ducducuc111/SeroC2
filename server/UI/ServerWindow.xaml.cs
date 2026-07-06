@@ -1166,21 +1166,11 @@ public partial class ServerWindow : ThemedWindow
         if (row != null) { row.IsSelected = true; GridClients.Focus(); }
     }
 
-    private void GridClients_PreviewMouseRightButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    private void GridClients_MouseRightButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
     {
-        // Select the row under the cursor so the ContextMenu acts on the right client.
-        // Do NOT set e.Handled — WPF opens ContextMenus on MouseRightButtonUp; blocking the
-        // Down event here would kill the entire chain and the menu would never appear.
         var hit = VisualTreeHelper.HitTest(GridClients, e.GetPosition(GridClients));
         var row = hit != null ? FindVisualAncestor<DataGridRow>(hit.VisualHit) : null;
-        if (row == null) return;
-        row.IsSelected = true;
-        GridClients.Focus();
-    }
-
-    private void GridClients_ContextMenuOpening(object sender, ContextMenuEventArgs e)
-    {
-        if (GridClients.SelectedItems.Count == 0) e.Handled = true;
+        if (row != null) { row.IsSelected = true; GridClients.Focus(); }
     }
 
     private void GridAllClients_PreviewMouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)

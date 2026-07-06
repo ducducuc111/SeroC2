@@ -1162,16 +1162,17 @@ public partial class ServerWindow : ThemedWindow
 
     private void GridClients_PreviewMouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
     {
-        var row = ItemsControl.ContainerFromElement(GridClients, e.OriginalSource as DependencyObject) as DataGridRow;
+        var row = FindVisualAncestor<DataGridRow>(e.OriginalSource as DependencyObject);
         if (row != null) { row.IsSelected = true; GridClients.Focus(); }
     }
 
     // Right-click auto-selects the row under cursor (WPF doesn't do this by default).
     // Right-click on empty space suppresses the context menu entirely.
+    // Uses VisualTreeHelper walk — ContainerFromElement is unreliable with VirtualizationMode=Recycling.
     private void GridClients_PreviewMouseRightButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
     {
-        var row = ItemsControl.ContainerFromElement(GridClients, e.OriginalSource as DependencyObject) as DataGridRow;
-        if (row == null) { e.Handled = true; return; } // empty space — block context menu
+        var row = FindVisualAncestor<DataGridRow>(e.OriginalSource as DependencyObject);
+        if (row == null) { e.Handled = true; return; }
         if (!row.IsSelected) GridClients.SelectedItem = row.Item;
     }
 
@@ -1182,8 +1183,19 @@ public partial class ServerWindow : ThemedWindow
 
     private void GridAllClients_PreviewMouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
     {
-        var row = ItemsControl.ContainerFromElement(GridAllClients, e.OriginalSource as DependencyObject) as DataGridRow;
+        var row = FindVisualAncestor<DataGridRow>(e.OriginalSource as DependencyObject);
         if (row != null) { row.IsSelected = true; GridAllClients.Focus(); }
+    }
+
+    private static T? FindVisualAncestor<T>(DependencyObject? source) where T : DependencyObject
+    {
+        var current = source;
+        while (current != null)
+        {
+            if (current is T match) return match;
+            current = VisualTreeHelper.GetParent(current);
+        }
+        return null;
     }
 
     private void GridClients_PreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)

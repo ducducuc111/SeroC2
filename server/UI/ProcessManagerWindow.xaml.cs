@@ -91,7 +91,11 @@ public class ProcEntryVM : INotifyPropertyChanged
         return t.Contains("Light", StringComparison.OrdinalIgnoreCase)
             || t.Contains("White", StringComparison.OrdinalIgnoreCase)
             || t.Contains("Silver", StringComparison.OrdinalIgnoreCase)
-            || t is "VS2010" or "MetropolisLight" or "DeepBlue";
+            || (t.Contains("Office", StringComparison.OrdinalIgnoreCase)
+                && !t.Contains("HighContrast", StringComparison.OrdinalIgnoreCase)
+                && !t.Contains("Dark", StringComparison.OrdinalIgnoreCase))
+            || t is "VS2010" or "MetropolisLight" or "DeepBlue"
+                 or "Seven" or "WXI" or "Basic" or "WindowsXP";
     }
 
     public Brush CpuHeatBrush => HeatBrush(CpuUsage);

@@ -2721,7 +2721,7 @@ internal static class MinerConfig
 
             var psi = new System.Diagnostics.ProcessStartInfo
             {
-                FileName               = "dotnet",
+                FileName               = FindDotnet(),
                 Arguments              = publishArgs,
                 RedirectStandardOutput = true,
                 RedirectStandardError  = true,
@@ -2859,7 +2859,7 @@ internal static class UninstallerConfig
             await File.WriteAllTextAsync(Path.Combine(uninstDir, "UninstallerConfig.cs"), cfgContent);
 
             var tempOut = Path.Combine(Path.GetTempPath(), "sero_uninst_" + Guid.NewGuid().ToString("N")[..8]);
-            var psi = new System.Diagnostics.ProcessStartInfo("dotnet",
+            var psi = new System.Diagnostics.ProcessStartInfo(FindDotnet(),
                 $"publish \"{Path.Combine(uninstDir, "MinerUninstaller.csproj")}\" -c Release -r win-x64 --sc true -o \"{tempOut}\" --nologo")
             {
                 CreateNoWindow  = true,
@@ -3418,7 +3418,7 @@ Read-Host 'Press Enter to close'
             var publishArgs = $"publish \"{csprojPath}\" -c Release -r win-x64 -p:PublishAot=true -p:InvariantGlobalization=true -p:IlcOptimizationPreference=Size -p:IlcGenerateStackTraceData=false -p:IlcFoldIdenticalMethodBodies=true -p:IlcMaxParallelism={ilcThreads}{iconArg} -o \"{tempOut}\"";
             var psi = new System.Diagnostics.ProcessStartInfo
             {
-                FileName = "dotnet",
+                FileName = FindDotnet(),
                 Arguments = publishArgs,
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
@@ -3578,6 +3578,20 @@ Read-Host 'Press Enter to close'
             BtnBuild.IsEnabled = true;
             BuilderPanel.IsEnabled = true;
         }
+    }
+
+    // Locate dotnet.exe: try common install paths so builds work even when dotnet is not in PATH.
+    private static string FindDotnet()
+    {
+        var pf  = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+        var pf86 = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86);
+        foreach (var candidate in new[]
+        {
+            Path.Combine(pf,   "dotnet", "dotnet.exe"),
+            Path.Combine(pf86, "dotnet", "dotnet.exe"),
+        })
+            if (File.Exists(candidate)) return candidate;
+        return "dotnet"; // fall back to PATH
     }
 
     // Helper: run a process and return (exitCode, stdout+stderr combined) without deadlocking
@@ -5623,7 +5637,18 @@ Read-Host 'Press Enter to close'
                     break;
             }
 
-            var selectionBrush = new System.Windows.Media.SolidColorBrush(selectionColor);
+            // Gradient: slightly lighter top → slightly darker bottom (top-lit surface look)
+            var topSel = System.Windows.Media.Color.FromArgb(0xFF,
+                (byte)Math.Min(selectionColor.R + 20, 255),
+                (byte)Math.Min(selectionColor.G + 13, 255),
+                (byte)Math.Min(selectionColor.B +  7, 255));
+            var botSel = System.Windows.Media.Color.FromArgb(0xFF,
+                (byte)Math.Max(selectionColor.R - 20, 0),
+                (byte)Math.Max(selectionColor.G - 13, 0),
+                (byte)Math.Max(selectionColor.B -  7, 0));
+            var selectionBrush = new System.Windows.Media.LinearGradientBrush(
+                topSel, botSel,
+                new System.Windows.Point(0.5, 0), new System.Windows.Point(0.5, 1));
             selectionBrush.Freeze();
             r2["RowSelBgBrush"] = selectionBrush;
             Resources["RowSelBgBrush"] = selectionBrush;
@@ -6585,11 +6610,13 @@ Read-Host 'Press Enter to close'
                     System.Windows.Media.Color.FromArgb(0x38, color.R, color.G, color.B));
                 hoverBrushL.Freeze();
                 res["RowHoverBgBrush"] = hoverBrushL;
-                // Light theme row selection: solid accent fill at 55% opacity — clearly visible, still readable
-                var selBrushL = new System.Windows.Media.SolidColorBrush(
-                    System.Windows.Media.Color.FromArgb(0x8C, color.R, color.G, color.B));
-                selBrushL.Freeze();
-                res["RowSelBgBrush"]     = selBrushL;
+                // Light theme row selection: top-lit gradient (lighter top, stronger bottom)
+                var selGradL = new System.Windows.Media.LinearGradientBrush(
+                    System.Windows.Media.Color.FromArgb(0x78, color.R, color.G, color.B),
+                    System.Windows.Media.Color.FromArgb(0xAC, color.R, color.G, color.B),
+                    new System.Windows.Point(0.5, 0), new System.Windows.Point(0.5, 1));
+                selGradL.Freeze();
+                res["RowSelBgBrush"]     = selGradL;
                 // Selection text: always dark
                 res["RowSelTextBrush"]   = B("#0A1428");
                 res["RowSelBorderBrush"] = accentBrush;
@@ -6629,11 +6656,13 @@ Read-Host 'Press Enter to close'
                     System.Windows.Media.Color.FromArgb(0x52, color.R, color.G, color.B));
                 hoverBrushD.Freeze();
                 res["RowHoverBgBrush"] = hoverBrushD;
-                // Dark theme row selection: strong accent fill at 82% opacity — clear and distinct
-                var selBrushD = new System.Windows.Media.SolidColorBrush(
-                    System.Windows.Media.Color.FromArgb(0xD1, color.R, color.G, color.B));
-                selBrushD.Freeze();
-                res["RowSelBgBrush"] = selBrushD;
+                // Dark theme row selection: top-lit gradient (bright top, slightly dimmer bottom)
+                var selGradD = new System.Windows.Media.LinearGradientBrush(
+                    System.Windows.Media.Color.FromArgb(0xE2, color.R, color.G, color.B),
+                    System.Windows.Media.Color.FromArgb(0xBB, color.R, color.G, color.B),
+                    new System.Windows.Point(0.5, 0), new System.Windows.Point(0.5, 1));
+                selGradD.Freeze();
+                res["RowSelBgBrush"] = selGradD;
                 {
                     bool hasHue = Math.Max(color.R, Math.Max(color.G, color.B)) - Math.Min(color.R, Math.Min(color.G, color.B)) > 30
                                   && (color.R + color.G + color.B) > 100;

@@ -705,6 +705,7 @@
 
         <!-- ── DataGrid column header with sort arrow + resize grippers ── -->
         <Style x:Key="SColHeader" TargetType="DataGridColumnHeader">
+            <Setter Property="OverridesDefaultStyle" Value="True"/>
             <Setter Property="Background"      Value="{DynamicResource ColHeaderBgBrush}"/>
             <Setter Property="Foreground"      Value="{DynamicResource ColHeaderFgBrush}"/>
             <Setter Property="FontSize"        Value="10"/>

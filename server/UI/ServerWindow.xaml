@@ -79,9 +79,9 @@
                             <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow}, Path=IsMouseOver}" Value="True">
                                 <Setter TargetName="CellBd" Property="Background" Value="{DynamicResource RowHoverBgBrush}"/>
                             </DataTrigger>
-                            <!-- Selection: bind to parent row's IsSelected (with SelectionUnit=FullRow, cell.IsSelected stays False) -->
+                            <!-- Selection: cell transparent → row-level gradient background shows through all cells -->
                             <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow}, Path=IsSelected}" Value="True">
-                                <Setter TargetName="CellBd" Property="Background" Value="{DynamicResource RowSelBgBrush}"/>
+                                <Setter TargetName="CellBd" Property="Background" Value="Transparent"/>
                                 <Setter Property="Foreground" Value="{DynamicResource RowSelTextBrush}"/>
                             </DataTrigger>
                         </ControlTemplate.Triggers>
@@ -1786,7 +1786,7 @@
                                           FontSize="12" SelectionMode="Extended" SelectionUnit="FullRow" CanUserAddRows="False"
                                           VirtualizingStackPanel.IsVirtualizing="True"
                                           VirtualizingStackPanel.VirtualizationMode="Recycling"
-                                          EnableColumnVirtualization="True"
+                                          EnableColumnVirtualization="False"
                                           ScrollViewer.CanContentScroll="True"
                                           ScrollViewer.HorizontalScrollBarVisibility="Auto"
                                           ScrollViewer.VerticalScrollBarVisibility="Auto"
@@ -2187,7 +2187,7 @@
                                       FontSize="12" SelectionMode="Extended" SelectionUnit="FullRow" CanUserAddRows="False"
                                       VirtualizingStackPanel.IsVirtualizing="True"
                                       VirtualizingStackPanel.VirtualizationMode="Recycling"
-                                      EnableColumnVirtualization="True"
+                                      EnableColumnVirtualization="False"
                                       ScrollViewer.CanContentScroll="True"
                                       ScrollViewer.HorizontalScrollBarVisibility="Auto"
                                       ScrollViewer.VerticalScrollBarVisibility="Auto"
@@ -4102,7 +4102,7 @@
                                                     BorderBrush="{DynamicResource AccentBrush}"
                                                     BorderThickness="1" CornerRadius="4" Padding="8,3"
                                                     HorizontalAlignment="Left">
-                                                <TextBlock Text="v1.6.7" Foreground="{DynamicResource AccentBrush}"
+                                                <TextBlock Text="v1.7.0" Foreground="{DynamicResource AccentBrush}"
                                                            FontSize="10" FontFamily="Consolas" FontWeight="SemiBold"/>
                                             </Border>
                                         </StackPanel>

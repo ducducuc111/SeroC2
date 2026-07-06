@@ -24,7 +24,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Slider">
-                        <Grid Cursor="Hand">
+                        <Grid Cursor="Hand" ClipToBounds="True">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/>
                             </Grid.RowDefinitions>
@@ -139,7 +139,7 @@
                     </StackPanel>
 
                     <!-- Left: monitor + quality + resolution -->
-                    <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                    <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center" ClipToBounds="True">
                         <!-- Monitor selector -->
                         <TextBlock Text="MONITOR" Foreground="{DynamicResource TitleTextBrush}" FontSize="9" FontWeight="SemiBold"
                                    FontFamily="Segoe UI Variable Text, Segoe UI" VerticalAlignment="Center" Margin="0,0,8,0"/>

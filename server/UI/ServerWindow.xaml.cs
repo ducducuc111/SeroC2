@@ -1168,27 +1168,18 @@ public partial class ServerWindow : ThemedWindow
 
     private void GridClients_PreviewMouseRightButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
     {
-        // HitTest always yields a Visual; OriginalSource/Mouse.DirectlyOver can return ContentElements
-        // (e.g. Run in TextBlock) where VisualTreeHelper.GetParent returns null and the walk breaks.
+        // Select the row under the cursor so the ContextMenu acts on the right client.
+        // Do NOT set e.Handled — WPF opens ContextMenus on MouseRightButtonUp; blocking the
+        // Down event here would kill the entire chain and the menu would never appear.
         var hit = VisualTreeHelper.HitTest(GridClients, e.GetPosition(GridClients));
         var row = hit != null ? FindVisualAncestor<DataGridRow>(hit.VisualHit) : null;
-        if (row == null) { e.Handled = true; return; }
+        if (row == null) return;
         row.IsSelected = true;
         GridClients.Focus();
-        // Open the context menu directly — don't rely on WPF's routing chain which can be swallowed
-        // by DataGrid internals before ContextMenuOpening ever fires on GridClients.
-        e.Handled = true;
-        if (GridClients.ContextMenu != null)
-        {
-            GridClients.ContextMenu.PlacementTarget = GridClients;
-            GridClients.ContextMenu.Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint;
-            GridClients.ContextMenu.IsOpen = true;
-        }
     }
 
     private void GridClients_ContextMenuOpening(object sender, ContextMenuEventArgs e)
     {
-        // Safety net for keyboard-triggered context menus (Shift+F10 / App key)
         if (GridClients.SelectedItems.Count == 0) e.Handled = true;
     }
 
@@ -5667,9 +5658,9 @@ Read-Host 'Press Enter to close'
             r2["SelBarBrush"] = barBrush;
             Resources["SelBarBrush"] = barBrush;
 
-            // Hover: very subtle 10% opacity tint — clearly lighter than solid selection
+            // Hover: single-layer 18% tint (cell-only, no row duplication)
             var hoverBrush = new System.Windows.Media.SolidColorBrush(
-                System.Windows.Media.Color.FromArgb(0x1A, selectionColor.R, selectionColor.G, selectionColor.B));
+                System.Windows.Media.Color.FromArgb(0x2E, selectionColor.R, selectionColor.G, selectionColor.B));
             hoverBrush.Freeze();
             r2["RowHoverBgBrush"] = hoverBrush;
             Resources["RowHoverBgBrush"] = hoverBrush;
@@ -6621,15 +6612,15 @@ Read-Host 'Press Enter to close'
                 altBrushL.Freeze();
                 res["AlternatingRowBgBrush"] = altBrushL;
 
-                // Light theme row hover: clear accent tint at 22% opacity
+                // Light theme row hover: subtle single-layer tint (cell only, no row duplication)
                 var hoverBrushL = new System.Windows.Media.SolidColorBrush(
-                    System.Windows.Media.Color.FromArgb(0x38, color.R, color.G, color.B));
+                    System.Windows.Media.Color.FromArgb(0x26, color.R, color.G, color.B));
                 hoverBrushL.Freeze();
                 res["RowHoverBgBrush"] = hoverBrushL;
-                // Light theme row selection: top-lit gradient (lighter top, stronger bottom)
+                // Light theme row selection: much more opaque so selected > hover clearly
                 var selGradL = new System.Windows.Media.LinearGradientBrush(
-                    System.Windows.Media.Color.FromArgb(0x78, color.R, color.G, color.B),
-                    System.Windows.Media.Color.FromArgb(0xAC, color.R, color.G, color.B),
+                    System.Windows.Media.Color.FromArgb(0x90, color.R, color.G, color.B),
+                    System.Windows.Media.Color.FromArgb(0xC0, color.R, color.G, color.B),
                     new System.Windows.Point(0.5, 0), new System.Windows.Point(0.5, 1));
                 selGradL.Freeze();
                 res["RowSelBgBrush"]     = selGradL;
@@ -6667,15 +6658,15 @@ Read-Host 'Press Enter to close'
                 altBrushD.Freeze();
                 res["AlternatingRowBgBrush"] = altBrushD;
 
-                // Dark theme row hover: accent overlay at 32% opacity — smooth and noticeable
+                // Dark theme row hover: single-layer tint, kept subtle so selection stands out more
                 var hoverBrushD = new System.Windows.Media.SolidColorBrush(
-                    System.Windows.Media.Color.FromArgb(0x52, color.R, color.G, color.B));
+                    System.Windows.Media.Color.FromArgb(0x30, color.R, color.G, color.B));
                 hoverBrushD.Freeze();
                 res["RowHoverBgBrush"] = hoverBrushD;
-                // Dark theme row selection: top-lit gradient (bright top, slightly dimmer bottom)
+                // Dark theme row selection: strong opaque gradient — clearly more prominent than hover
                 var selGradD = new System.Windows.Media.LinearGradientBrush(
-                    System.Windows.Media.Color.FromArgb(0xE2, color.R, color.G, color.B),
-                    System.Windows.Media.Color.FromArgb(0xBB, color.R, color.G, color.B),
+                    System.Windows.Media.Color.FromArgb(0xE8, color.R, color.G, color.B),
+                    System.Windows.Media.Color.FromArgb(0xC0, color.R, color.G, color.B),
                     new System.Windows.Point(0.5, 0), new System.Windows.Point(0.5, 1));
                 selGradD.Freeze();
                 res["RowSelBgBrush"] = selGradD;
@@ -6740,18 +6731,18 @@ Read-Host 'Press Enter to close'
             wRes["RowSelTextBrush"]   = B("#0E2848");
             wRes["RowSelBorderBrush"] = B("#5CA8E0");
             wRes["RowBorderThicknessKey"] = new System.Windows.Thickness(0);
-            // Seven hover: more subtle light tint
+            // Seven hover: subtle Aero tint — selection (#CEE6F8 solid) is clearly more prominent
             var sevenHover = new System.Windows.Media.SolidColorBrush(
-                System.Windows.Media.Color.FromArgb(60, 130, 185, 240));
+                System.Windows.Media.Color.FromArgb(40, 130, 185, 240));
             sevenHover.Freeze();
             wRes["RowHoverBgBrush"] = sevenHover;
         }
         else
         {
             wRes["RowBorderThicknessKey"] = new System.Windows.Thickness(0);
-            // Row hover: accent tint at 25% opacity — clearly less prominent than selection fill
+            // Hover: single-layer cell tint, kept well below selection opacity
             var rowHoverBrush = new System.Windows.Media.SolidColorBrush(
-                System.Windows.Media.Color.FromArgb(0x40, color.R, color.G, color.B));
+                System.Windows.Media.Color.FromArgb(0x30, color.R, color.G, color.B));
             rowHoverBrush.Freeze();
             wRes["RowHoverBgBrush"] = rowHoverBrush;
         }

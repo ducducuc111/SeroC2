@@ -41,22 +41,12 @@
                 <DataTrigger Binding="{Binding HasTag}" Value="True">
                     <Setter Property="Background" Value="#20F59E0B"/>
                 </DataTrigger>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="{DynamicResource RowHoverBgBrush}" />
-                </Trigger>
-                <!-- Selection: rubberband-like accent fill, no border -->
+                <!-- Hover is handled at cell level only (no double-layer with row+cell) -->
+                <!-- Selection: accent gradient fills the entire row behind transparent cells -->
                 <Trigger Property="IsSelected" Value="True">
                     <Setter Property="Background" Value="{DynamicResource RowSelBgBrush}"/>
                     <Setter Property="Foreground" Value="{DynamicResource RowSelTextBrush}"/>
                 </Trigger>
-                <MultiTrigger>
-                    <MultiTrigger.Conditions>
-                        <Condition Property="IsSelected"  Value="True" />
-                        <Condition Property="IsMouseOver" Value="True" />
-                    </MultiTrigger.Conditions>
-                    <Setter Property="Background" Value="{DynamicResource RowSelBgBrush}"/>
-                    <Setter Property="Foreground" Value="{DynamicResource RowSelTextBrush}"/>
-                </MultiTrigger>
             </Style.Triggers>
         </Style>
 
@@ -2188,7 +2178,7 @@
                                       VirtualizingStackPanel.VirtualizationMode="Recycling"
                                       EnableColumnVirtualization="False"
                                       ScrollViewer.CanContentScroll="True"
-                                      ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                                      ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                       ScrollViewer.VerticalScrollBarVisibility="Auto"
                                       VerticalAlignment="Stretch" MinHeight="300"
                                       ColumnHeaderStyle="{StaticResource SColHeader}">

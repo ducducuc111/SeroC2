@@ -78,6 +78,11 @@ Write-OK "xmrig-release -> dist\xmrig-release\"
 # Copy icon
 Get-ChildItem $Root -Filter "*.ico" | ForEach-Object { Copy-Item $_.FullName $Out -ErrorAction SilentlyContinue }
 
+# Copy setup files so recipients can install prerequisites before running
+Copy-Item (Join-Path $Root "setup.bat")               $Out -ErrorAction SilentlyContinue
+Copy-Item (Join-Path $Root "setup-prerequisites.ps1") $Out -ErrorAction SilentlyContinue
+Write-OK "setup.bat + setup-prerequisites.ps1 -> dist\"
+
 # Cleanup temp
 Remove-Item $tmpOut -Recurse -Force -ErrorAction SilentlyContinue
 

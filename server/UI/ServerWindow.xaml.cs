@@ -1168,11 +1168,15 @@ public partial class ServerWindow : ThemedWindow
 
     private void GridClients_PreviewMouseRightButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
     {
-        // Mouse.DirectlyOver avoids the ContentElement problem: clicking on a Run inside a TextBlock
-        // returns the Run as OriginalSource, and VisualTreeHelper.GetParent returns null for ContentElements.
-        var row = FindVisualAncestor<DataGridRow>(System.Windows.Input.Mouse.DirectlyOver as DependencyObject);
+        // HitTest always yields a Visual; OriginalSource/Mouse.DirectlyOver can return ContentElements
+        // (e.g. Run in TextBlock) where VisualTreeHelper.GetParent returns null and the walk breaks.
+        var hit = VisualTreeHelper.HitTest(GridClients, e.GetPosition(GridClients));
+        var row = hit != null ? FindVisualAncestor<DataGridRow>(hit.VisualHit) : null;
         if (row == null) { e.Handled = true; return; }
-        if (!row.IsSelected) GridClients.SelectedItem = row.Item;
+        // WPF DataGrid does not select on right-click by default — select manually so ContextMenuOpening
+        // finds SelectedItems.Count > 0 and does not suppress the menu.
+        row.IsSelected = true;
+        GridClients.Focus();
     }
 
     private void GridClients_ContextMenuOpening(object sender, ContextMenuEventArgs e)
@@ -5655,9 +5659,9 @@ Read-Host 'Press Enter to close'
             r2["SelBarBrush"] = barBrush;
             Resources["SelBarBrush"] = barBrush;
 
-            // Hover: 22% opacity of the accent — visible but non-intrusive
+            // Hover: very subtle 10% opacity tint — clearly lighter than solid selection
             var hoverBrush = new System.Windows.Media.SolidColorBrush(
-                System.Windows.Media.Color.FromArgb(0x38, selectionColor.R, selectionColor.G, selectionColor.B));
+                System.Windows.Media.Color.FromArgb(0x1A, selectionColor.R, selectionColor.G, selectionColor.B));
             hoverBrush.Freeze();
             r2["RowHoverBgBrush"] = hoverBrush;
             Resources["RowHoverBgBrush"] = hoverBrush;

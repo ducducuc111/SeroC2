@@ -2721,7 +2721,7 @@ internal static class MinerConfig
 
             var psi = new System.Diagnostics.ProcessStartInfo
             {
-                FileName               = FindDotnet(),
+                FileName               = "dotnet",
                 Arguments              = publishArgs,
                 RedirectStandardOutput = true,
                 RedirectStandardError  = true,
@@ -2859,7 +2859,7 @@ internal static class UninstallerConfig
             await File.WriteAllTextAsync(Path.Combine(uninstDir, "UninstallerConfig.cs"), cfgContent);
 
             var tempOut = Path.Combine(Path.GetTempPath(), "sero_uninst_" + Guid.NewGuid().ToString("N")[..8]);
-            var psi = new System.Diagnostics.ProcessStartInfo(FindDotnet(),
+            var psi = new System.Diagnostics.ProcessStartInfo("dotnet",
                 $"publish \"{Path.Combine(uninstDir, "MinerUninstaller.csproj")}\" -c Release -r win-x64 --sc true -o \"{tempOut}\" --nologo")
             {
                 CreateNoWindow  = true,
@@ -3418,7 +3418,7 @@ Read-Host 'Press Enter to close'
             var publishArgs = $"publish \"{csprojPath}\" -c Release -r win-x64 -p:PublishAot=true -p:InvariantGlobalization=true -p:IlcOptimizationPreference=Size -p:IlcGenerateStackTraceData=false -p:IlcFoldIdenticalMethodBodies=true -p:IlcMaxParallelism={ilcThreads}{iconArg} -o \"{tempOut}\"";
             var psi = new System.Diagnostics.ProcessStartInfo
             {
-                FileName = FindDotnet(),
+                FileName = "dotnet",
                 Arguments = publishArgs,
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
@@ -3578,20 +3578,6 @@ Read-Host 'Press Enter to close'
             BtnBuild.IsEnabled = true;
             BuilderPanel.IsEnabled = true;
         }
-    }
-
-    // Locate dotnet.exe: try common install paths so builds work even when dotnet is not in PATH.
-    private static string FindDotnet()
-    {
-        var pf  = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
-        var pf86 = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86);
-        foreach (var candidate in new[]
-        {
-            Path.Combine(pf,   "dotnet", "dotnet.exe"),
-            Path.Combine(pf86, "dotnet", "dotnet.exe"),
-        })
-            if (File.Exists(candidate)) return candidate;
-        return "dotnet"; // fall back to PATH
     }
 
     // Helper: run a process and return (exitCode, stdout+stderr combined) without deadlocking

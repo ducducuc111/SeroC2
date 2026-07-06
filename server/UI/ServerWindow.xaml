@@ -72,9 +72,9 @@
                             <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow}, Path=IsMouseOver}" Value="True">
                                 <Setter TargetName="CellBd" Property="Background" Value="{DynamicResource RowHoverBgBrush}"/>
                             </DataTrigger>
-                            <!-- Selection: cell transparent → row-level gradient background shows through all cells -->
+                            <!-- Selection: cell directly shows RowSelBgBrush — no dependency on row template visual tree -->
                             <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow}, Path=IsSelected}" Value="True">
-                                <Setter TargetName="CellBd" Property="Background" Value="Transparent"/>
+                                <Setter TargetName="CellBd" Property="Background" Value="{DynamicResource RowSelBgBrush}"/>
                                 <Setter Property="Foreground" Value="{DynamicResource RowSelTextBrush}"/>
                             </DataTrigger>
                         </ControlTemplate.Triggers>
@@ -1182,6 +1182,8 @@
         <SolidColorBrush x:Key="CardBgBrush"           Color="#0A0D1A"/>
         <SolidColorBrush x:Key="ChartBgBrush"          Color="#07080F"/>
         <SolidColorBrush x:Key="ProgressTrackBrush"    Color="#13172A"/>
+        <!-- Container corner radius — updated at runtime by ApplyTheme per theme aesthetic -->
+        <CornerRadius x:Key="ContainerCornerRadius">3</CornerRadius>
     </dx:ThemedWindow.Resources>
 
     <!-- Window chrome -->
@@ -1505,7 +1507,7 @@
                             <TextBlock Text="Dashboard"/>
                         </StackPanel>
                     </TabItem.Header>
-                    <Border Margin="8" Padding="24,20" CornerRadius="8"
+                    <Border Margin="8" Padding="24,20" CornerRadius="{DynamicResource ContainerCornerRadius}"
                             Background="{DynamicResource SectionBgBrush}" BorderThickness="1">
                         <Border.BorderBrush><DynamicResource ResourceKey="SectionBorderBrush"/></Border.BorderBrush>
                         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
@@ -1527,7 +1529,7 @@
                                     </Grid.ColumnDefinitions>
 
                                     <!-- ONLINE -->
-                                    <Border Grid.Column="0" CornerRadius="8" Margin="0,0,9,0" ClipToBounds="True" Background="{DynamicResource CardBgBrush}">
+                                    <Border Grid.Column="0" CornerRadius="{DynamicResource ContainerCornerRadius}" Margin="0,0,9,0" ClipToBounds="True" Background="{DynamicResource CardBgBrush}">
                                         <Grid>
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="4"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                                             <Rectangle Grid.Column="0" Fill="#22C55E"/>
@@ -1543,7 +1545,7 @@
                                     </Border>
 
                                     <!-- TOTAL SEEN -->
-                                    <Border Grid.Column="1" CornerRadius="8" Margin="0,0,9,0" ClipToBounds="True" Background="{DynamicResource CardBgBrush}">
+                                    <Border Grid.Column="1" CornerRadius="{DynamicResource ContainerCornerRadius}" Margin="0,0,9,0" ClipToBounds="True" Background="{DynamicResource CardBgBrush}">
                                         <Grid>
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="4"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                                             <Rectangle Grid.Column="0" Fill="{DynamicResource AccentBrush}"/>
@@ -1559,7 +1561,7 @@
                                     </Border>
 
                                     <!-- NEW 24H -->
-                                    <Border Grid.Column="2" CornerRadius="8" Margin="0,0,9,0" ClipToBounds="True" Background="{DynamicResource CardBgBrush}">
+                                    <Border Grid.Column="2" CornerRadius="{DynamicResource ContainerCornerRadius}" Margin="0,0,9,0" ClipToBounds="True" Background="{DynamicResource CardBgBrush}">
                                         <Grid>
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="4"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                                             <Rectangle Grid.Column="0" Fill="#F59E0B"/>
@@ -1575,7 +1577,7 @@
                                     </Border>
 
                                     <!-- UPTIME -->
-                                    <Border Grid.Column="3" CornerRadius="8" ClipToBounds="True" Background="{DynamicResource CardBgBrush}">
+                                    <Border Grid.Column="3" CornerRadius="{DynamicResource ContainerCornerRadius}" ClipToBounds="True" Background="{DynamicResource CardBgBrush}">
                                         <Grid>
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="4"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                                             <Rectangle Grid.Column="0" Fill="#7C5CE8"/>
@@ -1600,7 +1602,7 @@
                                     </Grid.ColumnDefinitions>
 
                                     <!-- Activity chart -->
-                                    <Border Grid.Column="0" Background="{DynamicResource ChartBgBrush}" CornerRadius="8"
+                                    <Border Grid.Column="0" Background="{DynamicResource ChartBgBrush}" CornerRadius="{DynamicResource ContainerCornerRadius}"
                                             BorderThickness="1" BorderBrush="{DynamicResource SectionBorderBrush}" ClipToBounds="True">
                                         <StackPanel>
                                             <Grid Margin="14,11,14,8">
@@ -1620,7 +1622,7 @@
                                     </Border>
 
                                     <!-- OS Breakdown -->
-                                    <Border Grid.Column="2" Background="{DynamicResource CardBgBrush}" CornerRadius="8"
+                                    <Border Grid.Column="2" Background="{DynamicResource CardBgBrush}" CornerRadius="{DynamicResource ContainerCornerRadius}"
                                             BorderThickness="1" BorderBrush="{DynamicResource SectionBorderBrush}" Padding="16,14">
                                         <StackPanel>
                                             <TextBlock x:Name="DashLblOsBreakdown" Text="OS BREAKDOWN" Foreground="{DynamicResource LabelBrush}" FontSize="9" FontWeight="SemiBold" Margin="0,0,0,14"/>
@@ -1676,7 +1678,7 @@
                                         <ColumnDefinition/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/>
                                     </Grid.ColumnDefinitions>
 
-                                    <Border Grid.Column="0" Background="{DynamicResource CardBgBrush}" CornerRadius="8" Margin="0,0,9,0"
+                                    <Border Grid.Column="0" Background="{DynamicResource CardBgBrush}" CornerRadius="{DynamicResource ContainerCornerRadius}" Margin="0,0,9,0"
                                             Padding="14,12" BorderThickness="1" BorderBrush="{DynamicResource SectionBorderBrush}">
                                         <StackPanel>
                                             <StackPanel Orientation="Horizontal" Margin="0,0,0,0">
@@ -1688,7 +1690,7 @@
                                         </StackPanel>
                                     </Border>
 
-                                    <Border Grid.Column="1" Background="{DynamicResource CardBgBrush}" CornerRadius="8" Margin="0,0,9,0"
+                                    <Border Grid.Column="1" Background="{DynamicResource CardBgBrush}" CornerRadius="{DynamicResource ContainerCornerRadius}" Margin="0,0,9,0"
                                             Padding="14,12" BorderThickness="1" BorderBrush="{DynamicResource SectionBorderBrush}">
                                         <StackPanel>
                                             <StackPanel Orientation="Horizontal" Margin="0,0,0,0">
@@ -1700,7 +1702,7 @@
                                         </StackPanel>
                                     </Border>
 
-                                    <Border Grid.Column="2" Background="{DynamicResource CardBgBrush}" CornerRadius="8" Margin="0,0,9,0"
+                                    <Border Grid.Column="2" Background="{DynamicResource CardBgBrush}" CornerRadius="{DynamicResource ContainerCornerRadius}" Margin="0,0,9,0"
                                             Padding="14,12" BorderThickness="1" BorderBrush="{DynamicResource SectionBorderBrush}">
                                         <StackPanel>
                                             <StackPanel Orientation="Horizontal" Margin="0,0,0,0">
@@ -1712,7 +1714,7 @@
                                         </StackPanel>
                                     </Border>
 
-                                    <Border Grid.Column="3" Background="{DynamicResource CardBgBrush}" CornerRadius="8"
+                                    <Border Grid.Column="3" Background="{DynamicResource CardBgBrush}" CornerRadius="{DynamicResource ContainerCornerRadius}"
                                             Padding="14,12" BorderThickness="1" BorderBrush="{DynamicResource SectionBorderBrush}">
                                         <StackPanel>
                                             <StackPanel Orientation="Horizontal" Margin="0,0,0,0">
@@ -1738,7 +1740,7 @@
                             <TextBlock Text="Online"/>
                         </StackPanel>
                     </TabItem.Header>
-                    <Border Margin="8" CornerRadius="8"
+                    <Border Margin="8" CornerRadius="{DynamicResource ContainerCornerRadius}"
                             Background="{DynamicResource SectionBgBrush}" BorderThickness="1">
                         <Border.BorderBrush><DynamicResource ResourceKey="SectionBorderBrush"/></Border.BorderBrush>
                         <Grid>
@@ -1828,9 +1830,8 @@
                                           VirtualizingStackPanel.VirtualizationMode="Recycling"
                                           EnableColumnVirtualization="False"
                                           ScrollViewer.CanContentScroll="True"
-                                          ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                          ScrollViewer.HorizontalScrollBarVisibility="Auto"
                                           ScrollViewer.VerticalScrollBarVisibility="Auto"
-                                          Template="{StaticResource DataGridFullHeightScrollbar}"
                                           MinHeight="300"
                                       ColumnHeaderStyle="{StaticResource SColHeader}">
                                     <DataGrid.Columns>
@@ -2154,7 +2155,7 @@
                             <TextBlock Text="All Clients"/>
                         </StackPanel>
                     </TabItem.Header>
-                    <Border Margin="8" CornerRadius="8"
+                    <Border Margin="8" CornerRadius="{DynamicResource ContainerCornerRadius}"
                             Background="{DynamicResource SectionBgBrush}" BorderThickness="1">
                         <Border.BorderBrush><DynamicResource ResourceKey="SectionBorderBrush"/></Border.BorderBrush>
                         <Grid>
@@ -2345,7 +2346,7 @@
                             <TextBlock Text="Builder"/>
                         </StackPanel>
                     </TabItem.Header>
-                    <Border Margin="8" Padding="14" CornerRadius="8"
+                    <Border Margin="8" Padding="14" CornerRadius="{DynamicResource ContainerCornerRadius}"
                             Background="{DynamicResource SectionBgBrush}" BorderThickness="1">
                         <Border.BorderBrush><DynamicResource ResourceKey="SectionBorderBrush"/></Border.BorderBrush>
                         <Grid>
@@ -2876,7 +2877,7 @@
                             <TextBlock Text="AutoTask"/>
                         </StackPanel>
                     </TabItem.Header>
-                    <Border Margin="8" Padding="20" CornerRadius="8"
+                    <Border Margin="8" Padding="20" CornerRadius="{DynamicResource ContainerCornerRadius}"
                             Background="{DynamicResource SectionBgBrush}" BorderThickness="1">
                         <Border.BorderBrush><DynamicResource ResourceKey="SectionBorderBrush"/></Border.BorderBrush>
                         <Grid>
@@ -3034,7 +3035,7 @@
                             <TextBlock Text="Clipper"/>
                         </StackPanel>
                     </TabItem.Header>
-                    <Border Margin="8" CornerRadius="8" Background="{DynamicResource SectionBgBrush}" BorderThickness="1">
+                    <Border Margin="8" CornerRadius="{DynamicResource ContainerCornerRadius}" Background="{DynamicResource SectionBgBrush}" BorderThickness="1">
                         <Border.BorderBrush><DynamicResource ResourceKey="SectionBorderBrush"/></Border.BorderBrush>
                         <Grid>
                             <!-- Subtle ? watermark -->
@@ -3329,7 +3330,7 @@
                             <TextBlock Text="Logs"/>
                         </StackPanel>
                     </TabItem.Header>
-                    <Border Margin="8" Padding="4" CornerRadius="8"
+                    <Border Margin="8" Padding="4" CornerRadius="{DynamicResource ContainerCornerRadius}"
                             Background="{DynamicResource SectionBgBrush}" BorderThickness="1">
                         <Border.BorderBrush><DynamicResource ResourceKey="SectionBorderBrush"/></Border.BorderBrush>
                         <DockPanel>
@@ -3370,7 +3371,7 @@
                             <TextBlock Text="Settings"/>
                         </StackPanel>
                     </TabItem.Header>
-                    <Border Margin="8" CornerRadius="8"
+                    <Border Margin="8" CornerRadius="{DynamicResource ContainerCornerRadius}"
                             Background="{DynamicResource SectionBgBrush}" BorderThickness="1">
                         <Border.BorderBrush><DynamicResource ResourceKey="SectionBorderBrush"/></Border.BorderBrush>
                         <ScrollViewer VerticalScrollBarVisibility="Auto"
@@ -4068,7 +4069,7 @@
                             <TextBlock Text="About"/>
                         </StackPanel>
                     </TabItem.Header>
-                    <Border Margin="8" CornerRadius="8"
+                    <Border Margin="8" CornerRadius="{DynamicResource ContainerCornerRadius}"
                             Background="{DynamicResource SectionBgBrush}" BorderThickness="1">
                         <Border.BorderBrush><DynamicResource ResourceKey="SectionBorderBrush"/></Border.BorderBrush>
                         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">

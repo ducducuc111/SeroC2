@@ -5607,50 +5607,29 @@ Read-Host 'Press Enter to close'
             if (Application.Current.TryFindResource("SDGCell") is System.Windows.Style dgcStyle)
                 Application.Current.Resources[typeof(System.Windows.Controls.DataGridCell)] = dgcStyle;
 
-            // Sync selection brushes to match button colors for each theme
-            System.Windows.Media.Color selectionColor;
-            System.Windows.Media.Color barColor;
+            // Selection matches rubber-band color (SystemColors.HighlightColor) — consistent across all themes
+            var hlColor = System.Windows.SystemColors.HighlightColor;
+            var selBrush = new System.Windows.Media.SolidColorBrush(
+                System.Windows.Media.Color.FromArgb(0x90, hlColor.R, hlColor.G, hlColor.B));
+            selBrush.Freeze();
+            r2["RowSelBgBrush"] = selBrush;
+            Resources["RowSelBgBrush"] = selBrush;
 
-            switch (_snapName)
+            // Keep SelBarBrush per theme (used by other UI elements)
+            var barColor = _snapName switch
             {
-                case "SeroDark" or "TheBezier":
-                    selectionColor = System.Windows.Media.Color.FromRgb(0x65, 0xA0, 0xFF);  // Light blue
-                    barColor = System.Windows.Media.Color.FromRgb(0x00, 0xD4, 0xFF);        // Bright cyan
-                    break;
-                case "Seven":
-                    selectionColor = System.Windows.Media.Color.FromRgb(0x8E, 0xCA, 0xE8);  // Seven light blue (matches NavSelBgBrush gradient)
-                    barColor = System.Windows.Media.Color.FromRgb(0x2E, 0x8E, 0xD8);        // Seven bar
-                    break;
-                default:
-                    selectionColor = System.Windows.Media.Color.FromRgb(0x3A, 0x6C, 0xD1);  // Light theme blue
-                    barColor = System.Windows.Media.Color.FromRgb(0x00, 0xB8, 0xD4);        // Light cyan
-                    break;
-            }
-
-            // Gradient: slightly lighter top → slightly darker bottom (top-lit surface look)
-            var topSel = System.Windows.Media.Color.FromArgb(0xFF,
-                (byte)Math.Min(selectionColor.R + 20, 255),
-                (byte)Math.Min(selectionColor.G + 13, 255),
-                (byte)Math.Min(selectionColor.B +  7, 255));
-            var botSel = System.Windows.Media.Color.FromArgb(0xFF,
-                (byte)Math.Max(selectionColor.R - 20, 0),
-                (byte)Math.Max(selectionColor.G - 13, 0),
-                (byte)Math.Max(selectionColor.B -  7, 0));
-            var selectionBrush = new System.Windows.Media.LinearGradientBrush(
-                topSel, botSel,
-                new System.Windows.Point(0.5, 0), new System.Windows.Point(0.5, 1));
-            selectionBrush.Freeze();
-            r2["RowSelBgBrush"] = selectionBrush;
-            Resources["RowSelBgBrush"] = selectionBrush;
-
+                "SeroDark" or "TheBezier" => System.Windows.Media.Color.FromRgb(0x00, 0xD4, 0xFF),
+                "Seven"                   => System.Windows.Media.Color.FromRgb(0x2E, 0x8E, 0xD8),
+                _                         => System.Windows.Media.Color.FromRgb(0x00, 0xB8, 0xD4)
+            };
             var barBrush = new System.Windows.Media.SolidColorBrush(barColor);
             barBrush.Freeze();
             r2["SelBarBrush"] = barBrush;
             Resources["SelBarBrush"] = barBrush;
 
-            // Hover: single-layer 18% tint (cell-only, no row duplication)
+            // Hover: very subtle system-color tint, well below selection opacity
             var hoverBrush = new System.Windows.Media.SolidColorBrush(
-                System.Windows.Media.Color.FromArgb(0x2E, selectionColor.R, selectionColor.G, selectionColor.B));
+                System.Windows.Media.Color.FromArgb(0x20, hlColor.R, hlColor.G, hlColor.B));
             hoverBrush.Freeze();
             r2["RowHoverBgBrush"] = hoverBrush;
             Resources["RowHoverBgBrush"] = hoverBrush;
@@ -6708,36 +6687,30 @@ Read-Host 'Press Enter to close'
             "ActivityBgBrush", "InputBgBrush", "InputBorderBrush", "ContentTextBrush", "LabelBrush",
             "FieldLabelBrush", "BtnBgBrush", "BtnBorderBrush", "BtnHoverBgBrush", "BtnHoverBorderBrush",
             "BtnPressedBgBrush", "BtnFgBrush", "CardBgBrush", "ChartBgBrush", "ProgressTrackBrush",
-            "AlternatingRowBgBrush", "RowSelBgBrush", "RowSelTextBrush", "RowSelBorderBrush", "FlagUnknownBrush"
+            "AlternatingRowBgBrush", "RowSelBgBrush", "RowSelTextBrush", "RowSelBorderBrush", "FlagUnknownBrush",
+            "ContainerCornerRadius"
         })
             if (res.Contains(key)) wRes[key] = res[key];
 
         // Row selection border and hover — server-window DataGrid only, not propagated to feature windows.
-        // Seven Classic: Win7 Aero look has no left accent stripe and a subtle flat hover tint.
-        if (name == "Seven")
+        // All themes use SystemColors.HighlightColor to match the rubber-band selection rectangle.
+        var hl = System.Windows.SystemColors.HighlightColor;
         {
-            // Match system selection color so row highlight = rubber-band selection rectangle color
-            var hl = System.Windows.SystemColors.HighlightColor;
-            var sevenSel = new System.Windows.Media.SolidColorBrush(
+            var selBrushSync = new System.Windows.Media.SolidColorBrush(
                 System.Windows.Media.Color.FromArgb(0x90, hl.R, hl.G, hl.B));
-            sevenSel.Freeze();
-            wRes["RowSelBgBrush"]     = sevenSel;
-            wRes["RowSelTextBrush"]   = B("#0A1E38");
+            selBrushSync.Freeze();
+            wRes["RowSelBgBrush"]     = selBrushSync;
             wRes["RowSelBorderBrush"] = new System.Windows.Media.SolidColorBrush(hl);
             wRes["RowBorderThicknessKey"] = new System.Windows.Thickness(0);
-            var sevenHover = new System.Windows.Media.SolidColorBrush(
-                System.Windows.Media.Color.FromArgb(0x35, hl.R, hl.G, hl.B));
-            sevenHover.Freeze();
-            wRes["RowHoverBgBrush"] = sevenHover;
+            var hoverBrushSync = new System.Windows.Media.SolidColorBrush(
+                System.Windows.Media.Color.FromArgb(0x20, hl.R, hl.G, hl.B));
+            hoverBrushSync.Freeze();
+            wRes["RowHoverBgBrush"] = hoverBrushSync;
         }
-        else
+        if (name == "Seven")
         {
-            wRes["RowBorderThicknessKey"] = new System.Windows.Thickness(0);
-            // Hover: single-layer cell tint, kept well below selection opacity
-            var rowHoverBrush = new System.Windows.Media.SolidColorBrush(
-                System.Windows.Media.Color.FromArgb(0x30, color.R, color.G, color.B));
-            rowHoverBrush.Freeze();
-            wRes["RowHoverBgBrush"] = rowHoverBrush;
+            // Seven Classic: dark text on the bright Aero blue selection background
+            wRes["RowSelTextBrush"] = B("#0A1E38");
         }
 
         // Per-theme font family — cascades to all window content via WPF inheritance.
@@ -6769,6 +6742,31 @@ Read-Host 'Press Enter to close'
         res["PrimaryGradient"]  = grad;
         wRes["PrimaryGradient"] = grad;
 
+        // Container corner radius — sharp for classic themes, subtle rounding for modern ones
+        var containerRadius = name switch
+        {
+            "Seven"                              => new System.Windows.CornerRadius(0),
+            "SeroDark" or "TheBezier" or "VS2017Dark" => new System.Windows.CornerRadius(3),
+            _                                    => new System.Windows.CornerRadius(3)
+        };
+        res["ContainerCornerRadius"]  = containerRadius;
+        wRes["ContainerCornerRadius"] = containerRadius;
+
+        // Full-height scrollbar template: clear for Seven Classic (theme metrics conflict),
+        // apply for all other themes. Run at Loaded priority so DX has already settled.
+        Dispatcher.InvokeAsync(() =>
+        {
+            if (GridAllClients == null) return;
+            if (name == "Seven")
+            {
+                GridAllClients.ClearValue(System.Windows.Controls.DataGrid.TemplateProperty);
+            }
+            else if (TryFindResource("DataGridFullHeightScrollbar") is System.Windows.Controls.ControlTemplate fhTpl)
+            {
+                GridAllClients.Template = fhTpl;
+            }
+        }, System.Windows.Threading.DispatcherPriority.Loaded);
+
         // Propagate all tokens to every open window so DynamicResource consumers
         // in feature windows (RemoteShell, FileManager, etc.) also update immediately.
         var allKeys = new[]
@@ -6784,7 +6782,8 @@ Read-Host 'Press Enter to close'
             "BtnPressedBgBrush", "BtnFgBrush", "CardBgBrush", "ChartBgBrush", "ProgressTrackBrush",
             "AlternatingRowBgBrush", "RowSelBgBrush", "RowSelTextBrush", "RowSelBorderBrush",
             "ThemeFontFamily", "PrimaryGradient",
-            "WindowOutlineBrush", "WindowOutlineThickness"
+            "WindowOutlineBrush", "WindowOutlineThickness",
+            "ContainerCornerRadius"
         };
         foreach (Window w in Application.Current.Windows)
         {

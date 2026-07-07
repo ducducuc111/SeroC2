@@ -114,7 +114,7 @@ if ($pluginCpps -and $pluginCpps.Count -gt 0) {
             $baseName = [System.IO.Path]::GetFileNameWithoutExtension($cpp.Name)
             $dllOut   = Join-Path $stubsDst "$baseName.dll"
             $objOut   = Join-Path $stubsDst "$baseName.obj"
-            $clArgs   = "`"$($cpp.FullName)`" /LD /O2 /GS- /MT /W0 /nologo /Fe`"$dllOut`" /Fo`"$objOut`" kernel32.lib /link /INCREMENTAL:NO /OPT:REF /OPT:ICF"
+            $clArgs   = "`"$($cpp.FullName)`" /LD /O2 /GS- /MT /W0 /nologo /Fe`"$dllOut`" /Fo`"$objOut`" kernel32.lib user32.lib advapi32.lib ole32.lib oleaut32.lib shell32.lib /link /INCREMENTAL:NO /OPT:REF /OPT:ICF"
 
             if ($vcVars) {
                 # Normal PowerShell (no VS env): use a temp .bat to call vcvars then cl.exe

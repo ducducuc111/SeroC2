@@ -60,7 +60,8 @@
                     <ControlTemplate TargetType="DataGridCell">
                         <Border x:Name="CellBd"
                                 Background="{DynamicResource InputBgBrush}"
-                                Padding="10,6" BorderThickness="0,0,1,0" BorderBrush="{DynamicResource SectionBorderBrush}">
+                                Padding="10,6" BorderThickness="0,0,1,0" BorderBrush="{DynamicResource SectionBorderBrush}"
+                                SnapsToDevicePixels="True">
                             <ContentPresenter VerticalAlignment="Center" />
                         </Border>
                         <ControlTemplate.Triggers>
@@ -2409,11 +2410,11 @@
                                             <Button Grid.Column="1" Content="+" Width="44" Margin="6,0,0,0" Style="{StaticResource SBtn}" Click="BldAddHost_Click" />
                                             <Button Grid.Column="2" Content="-" Width="44" Margin="4,0,0,0" Style="{StaticResource SBtn}" Click="BldDelHost_Click" />
                                         </Grid>
-                                        <Grid Margin="0,0,0,8">
+                                        <Grid Margin="0,0,0,8" HorizontalAlignment="Left">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="Auto"/>
                                                 <ColumnDefinition Width="8"/>
-                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="90"/>
                                             </Grid.ColumnDefinitions>
                                             <TextBlock x:Name="BldLblPort" Text="PORT" Style="{StaticResource SFieldLabel}" VerticalAlignment="Center"/>
                                             <TextBox x:Name="BldPort" Grid.Column="2" Style="{StaticResource STxt}" Text="7777"/>

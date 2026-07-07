@@ -608,24 +608,28 @@ public partial class ServerWindow : ThemedWindow
         foreach (var id in clients)
             await SendWindowNotifyKeywords(id);
         Log($"[WIN-NOTIFY] Keywords pushed to {clients.Count} client(s).");
-        if (WinNotifyEnabled.IsChecked == true)
-            SetWinNotifyKeywordsLocked(true);
     }
 
     private void SetWinNotifyKeywordsLocked(bool locked)
     {
-        WinNotifyKeywordsBox.IsEnabled        = !locked;
-        WinNotifyKeywordsBox.Opacity          = locked ? 0.45 : 1.0;
-        WinNotifyLockIcon.Visibility          = locked ? Visibility.Visible : Visibility.Collapsed;
-        WinNotifyKeywordsBorder.BorderBrush   = locked
+        WinNotifyKeywordsBox.IsEnabled       = !locked;
+        WinNotifyKeywordsBox.Opacity         = locked ? 0.45 : 1.0;
+        WinNotifyLockIcon.Visibility         = locked ? Visibility.Visible : Visibility.Collapsed;
+        WinNotifyKeywordsBorder.BorderBrush  = locked
             ? (System.Windows.Media.Brush)FindResource("SectionBorderBrush")
             : System.Windows.Media.Brushes.Transparent;
+        WnTelegramToken.IsEnabled    = !locked;
+        WnTelegramChatId1.IsEnabled  = !locked;
+        WnTelegramChatId2.IsEnabled  = !locked;
+        WnTelegramToken.Opacity      = locked ? 0.45 : 1.0;
+        WnTelegramChatId1.Opacity    = locked ? 0.45 : 1.0;
+        WnTelegramChatId2.Opacity    = locked ? 0.45 : 1.0;
     }
 
     private void WinNotify_Changed(object sender, RoutedEventArgs e)
     {
-        if (sender == WinNotifyEnabled && WinNotifyEnabled.IsChecked == false)
-            SetWinNotifyKeywordsLocked(false);
+        if (sender == WinNotifyEnabled)
+            SetWinNotifyKeywordsLocked(WinNotifyEnabled.IsChecked == true);
         SaveConfig();
     }
 
@@ -712,6 +716,28 @@ public partial class ServerWindow : ThemedWindow
     }
 
     // ── Server Control ──────────────────────────────
+
+    private void TxtPort_PreviewTextInput(object sender, System.Windows.Input.TextCompositionEventArgs e)
+    {
+        e.Handled = !e.Text.All(char.IsDigit);
+        if (!e.Handled)
+        {
+            var tb = (TextBox)sender;
+            var next = tb.Text.Remove(tb.SelectionStart, tb.SelectionLength).Insert(tb.SelectionStart, e.Text);
+            if (int.TryParse(next, out int v) && v > 65535) e.Handled = true;
+        }
+    }
+
+    private void TxtPort_Pasting(object sender, DataObjectPastingEventArgs e)
+    {
+        if (e.DataObject.GetDataPresent(typeof(string)))
+        {
+            var text = (string)e.DataObject.GetData(typeof(string));
+            if (!text.All(char.IsDigit) || (int.TryParse(text, out int v) && v > 65535))
+                e.CancelCommand();
+        }
+        else e.CancelCommand();
+    }
 
     private void ServerWindow_Closing(object sender, System.ComponentModel.CancelEventArgs e)
     {
@@ -2522,6 +2548,7 @@ public partial class ServerWindow : ThemedWindow
             if (cfg.TryGetValue("WnTelegramToken",   out var wtt)) WnTelegramToken.Text = wtt;
             if (cfg.TryGetValue("WnTelegramChatId1", out var wc1)) WnTelegramChatId1.Text = wc1;
             if (cfg.TryGetValue("WnTelegramChatId2", out var wc2)) WnTelegramChatId2.Text = wc2;
+            SetWinNotifyKeywordsLocked(WinNotifyEnabled.IsChecked == true);
             if (cfg.TryGetValue("MnrStatsToken", out var mst) && !string.IsNullOrEmpty(mst)) BldMnrStatsToken.Text = mst;
 
             // Crypto Clipper

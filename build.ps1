@@ -68,10 +68,10 @@ if (Test-Path $stubsSrc) {
 # without needing the user to have a compiler installed on the target server.
 
 function Find-ClExe {
-    # Try cl.exe on PATH first (VS Developer Command Prompt)
+    # Try cl.exe on PATH first (already inside a VS Developer Command Prompt)
     try {
         $cl = (Get-Command cl.exe -ErrorAction Stop).Source
-        return $cl
+        return @{ Cl = $cl; VcVars = $null }
     } catch { }
     # Search common VS install roots
     $vsRoots = @(
@@ -83,7 +83,14 @@ function Find-ClExe {
         $found = Get-ChildItem $vsRoot -Recurse -Filter "cl.exe" -ErrorAction SilentlyContinue |
                  Where-Object { $_.FullName -match "Hostx64\\x64|Hostx86\\x64" } |
                  Select-Object -First 1
-        if ($found) { return $found.FullName }
+        if ($found) {
+            # cl.exe lives at: <VS>\VC\Tools\MSVC\<ver>\bin\Hostx64\x64\cl.exe
+            # vcvars64.bat at: <VS>\VC\Auxiliary\Build\vcvars64.bat
+            $vcDir    = $found.Directory.Parent.Parent.Parent.Parent  # = <VS>\VC
+            $vcVars   = Join-Path $vcDir.FullName "Auxiliary\Build\vcvars64.bat"
+            if (-not (Test-Path $vcVars)) { $vcVars = $null }
+            return @{ Cl = $found.FullName; VcVars = $vcVars }
+        }
     }
     return $null
 }
@@ -91,29 +98,45 @@ function Find-ClExe {
 $pluginCpps = Get-ChildItem $stubsSrc -Filter "plugin_*.cpp" -ErrorAction SilentlyContinue
 if ($pluginCpps -and $pluginCpps.Count -gt 0) {
     Write-Step "Pre-compiling $($pluginCpps.Count) plugin(s) from Stubs/..."
-    $clExe = Find-ClExe
-    if ($clExe) {
+    $clInfo = Find-ClExe
+    if ($clInfo) {
+        $clExe  = $clInfo.Cl
+        $vcVars = $clInfo.VcVars
         Write-Host "  cl.exe: $clExe" -ForegroundColor DarkGray
+        if ($vcVars) { Write-Host "  vcvars: $vcVars" -ForegroundColor DarkGray }
+
         foreach ($cpp in $pluginCpps) {
             $baseName = [System.IO.Path]::GetFileNameWithoutExtension($cpp.Name)
             $dllOut   = Join-Path $stubsDst "$baseName.dll"
             $objOut   = Join-Path $stubsDst "$baseName.obj"
-            $args     = "`"$($cpp.FullName)`" /LD /O2 /GS- /MT /W0 /nologo /Fe`"$dllOut`" /Fo`"$objOut`" kernel32.lib /link /INCREMENTAL:NO /OPT:REF /OPT:ICF"
-            $psi = New-Object System.Diagnostics.ProcessStartInfo
-            $psi.FileName               = $clExe
-            $psi.Arguments              = $args
+            $clArgs   = "`"$($cpp.FullName)`" /LD /O2 /GS- /MT /W0 /nologo /Fe`"$dllOut`" /Fo`"$objOut`" kernel32.lib /link /INCREMENTAL:NO /OPT:REF /OPT:ICF"
+
+            if ($vcVars) {
+                # Normal PowerShell (no VS env): use a temp .bat to call vcvars64 then cl.exe
+                $tmpBat = [System.IO.Path]::ChangeExtension([System.IO.Path]::GetTempFileName(), '.bat')
+                [System.IO.File]::WriteAllText($tmpBat, "@echo off`r`ncall `"$vcVars`" >nul 2>&1`r`ncl.exe $clArgs`r`n")
+                $psi = New-Object System.Diagnostics.ProcessStartInfo
+                $psi.FileName  = "cmd.exe"
+                $psi.Arguments = "/c `"$tmpBat`""
+            } else {
+                # Already in VS Developer Command Prompt: call cl.exe directly
+                $psi = New-Object System.Diagnostics.ProcessStartInfo
+                $psi.FileName  = $clExe
+                $psi.Arguments = $clArgs
+            }
             $psi.RedirectStandardOutput = $true
             $psi.RedirectStandardError  = $true
             $psi.UseShellExecute        = $false
             $psi.CreateNoWindow         = $true
-            $proc = [System.Diagnostics.Process]::Start($psi)
+            $proc   = [System.Diagnostics.Process]::Start($psi)
             $stdout = $proc.StandardOutput.ReadToEnd()
             $stderr = $proc.StandardError.ReadToEnd()
             $proc.WaitForExit()
+            if ($vcVars) { Remove-Item $tmpBat -ErrorAction SilentlyContinue }
+
             if ($proc.ExitCode -eq 0 -and (Test-Path $dllOut)) {
                 $sz = [math]::Round((Get-Item $dllOut).Length / 1KB, 0)
                 Write-OK "  $baseName.dll ($sz KB)"
-                # Remove intermediate .obj so Stubs stay clean
                 Remove-Item $objOut -ErrorAction SilentlyContinue
             } else {
                 Write-Host "  [!] $baseName compile failed (exit $($proc.ExitCode))" -ForegroundColor Yellow
@@ -123,7 +146,7 @@ if ($pluginCpps -and $pluginCpps.Count -gt 0) {
         }
     } else {
         Write-Host "[!] cl.exe not found - plugin DLLs not pre-compiled." -ForegroundColor Yellow
-        Write-Host "    Open a VS x64 Developer Command Prompt and re-run build.ps1." -ForegroundColor DarkGray
+        Write-Host "    Install Visual Studio with the C++ Desktop workload and re-run." -ForegroundColor DarkGray
     }
 }
 

@@ -59,25 +59,32 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="DataGridCell">
-                        <Border x:Name="CellBd"
-                                Background="{DynamicResource InputBgBrush}"
-                                Padding="10,6"
-                                BorderThickness="0,0,1,0"
-                                BorderBrush="{DynamicResource SectionBorderBrush}"
-                                UseLayoutRounding="True"
-                                SnapsToDevicePixels="True">
-                            <ContentPresenter VerticalAlignment="Center" />
-                        </Border>
+                        <Grid SnapsToDevicePixels="True" UseLayoutRounding="True">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="1"/>
+                            </Grid.ColumnDefinitions>
+                            <Border x:Name="CellBd"
+                                    Grid.Column="0"
+                                    Background="{DynamicResource InputBgBrush}"
+                                    Padding="10,6">
+                                <ContentPresenter VerticalAlignment="Center" />
+                            </Border>
+                            <Rectangle x:Name="CellSep"
+                                       Grid.Column="1"
+                                       Fill="{DynamicResource ColHeaderBorderBrush}"
+                                       SnapsToDevicePixels="True"/>
+                        </Grid>
                         <ControlTemplate.Triggers>
-                            <!-- Tagged rows get amber tint at cell level (row background is hidden behind solid cells) -->
+                            <!-- Tagged rows get amber tint at cell level -->
                             <DataTrigger Binding="{Binding HasTag}" Value="True">
                                 <Setter TargetName="CellBd" Property="Background" Value="#20F59E0B"/>
                             </DataTrigger>
-                            <!-- Hover: bind to parent row's IsMouseOver — fires uniformly across all columns -->
+                            <!-- Hover -->
                             <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow}, Path=IsMouseOver}" Value="True">
                                 <Setter TargetName="CellBd" Property="Background" Value="{DynamicResource RowHoverBgBrush}"/>
                             </DataTrigger>
-                            <!-- Selection: cell directly shows RowSelBgBrush — no dependency on row template visual tree -->
+                            <!-- Selection -->
                             <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow}, Path=IsSelected}" Value="True">
                                 <Setter TargetName="CellBd" Property="Background" Value="{DynamicResource RowSelBgBrush}"/>
                                 <Setter Property="Foreground" Value="{DynamicResource RowSelTextBrush}"/>
@@ -1259,9 +1266,9 @@
                         </LinearGradientBrush.Transform>
                         <GradientStop Color="{DynamicResource AccentColor}" Offset="0.00"/>
                         <GradientStop Color="#0DCCFF" Offset="0.20"/>
-                        <GradientStop Color="#7C5CE8" Offset="0.42"/>
+                        <GradientStop Color="#5B9BD5" Offset="0.42"/>
                         <GradientStop Color="#D040FF" Offset="0.58"/>
-                        <GradientStop Color="#7C5CE8" Offset="0.76"/>
+                        <GradientStop Color="#5B9BD5" Offset="0.76"/>
                         <GradientStop Color="#0DCCFF" Offset="0.90"/>
                         <GradientStop Color="{DynamicResource AccentColor}" Offset="1.00"/>
                     </LinearGradientBrush>
@@ -1594,13 +1601,13 @@
                                     <Border Grid.Column="3" CornerRadius="{DynamicResource ContainerCornerRadius}" ClipToBounds="True" Background="{DynamicResource CardBgBrush}">
                                         <Grid>
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="4"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                            <Rectangle Grid.Column="0" Fill="#7C5CE8"/>
+                                            <Rectangle Grid.Column="0" Fill="#5B9BD5"/>
                                             <StackPanel Grid.Column="1" Margin="14,15,12,15">
                                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,0">
-                                                    <TextBlock Text="&#xE121;" FontFamily="Segoe MDL2 Assets, Segoe Fluent Icons" Foreground="#7C5CE8" FontSize="11" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="&#xE121;" FontFamily="Segoe MDL2 Assets, Segoe Fluent Icons" Foreground="#5B9BD5" FontSize="11" Margin="0,0,6,0" VerticalAlignment="Center"/>
                                                     <TextBlock x:Name="DashLblUptime" Text="UPTIME" Foreground="{DynamicResource LabelBrush}" FontSize="9" FontWeight="SemiBold" VerticalAlignment="Center"/>
                                                 </StackPanel>
-                                                <TextBlock x:Name="DashUptime" Text="--" Foreground="#7C5CE8" FontSize="20" FontWeight="Bold" Margin="0,5,0,0" TextWrapping="Wrap"/>
+                                                <TextBlock x:Name="DashUptime" Text="--" Foreground="#5B9BD5" FontSize="20" FontWeight="Bold" Margin="0,5,0,0" TextWrapping="Wrap"/>
                                                 <TextBlock x:Name="DashSubUptime" Text="server running" Foreground="{DynamicResource LabelBrush}" FontSize="9" Margin="0,3,0,0"/>
                                             </StackPanel>
                                         </Grid>
@@ -2358,7 +2365,7 @@
                 <TabItem>
                     <TabItem.Header>
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Text="&#xE8E3;" FontFamily="Segoe MDL2 Assets, Segoe Fluent Icons" Foreground="#7C5CE8" FontSize="11" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="&#xE8E3;" FontFamily="Segoe MDL2 Assets, Segoe Fluent Icons" Foreground="#5B9BD5" FontSize="11" Margin="0,0,5,0" VerticalAlignment="Center"/>
                             <TextBlock Text="Builder"/>
                         </StackPanel>
                     </TabItem.Header>
@@ -2984,6 +2991,7 @@
 
                             <DataGrid x:Name="GridAutoTasks" Grid.Row="1"
                                       AutoGenerateColumns="False" IsReadOnly="True"
+                                      UseLayoutRounding="True"
                                       Background="Transparent" Foreground="{DynamicResource ContentTextBrush}"
                                       BorderThickness="0" RowBackground="Transparent"
                                       AlternatingRowBackground="{DynamicResource AlternatingRowBgBrush}"
@@ -3282,6 +3290,7 @@
                         </Border>
                         <!-- File list -->
                         <DataGrid x:Name="BinderGrid" AutoGenerateColumns="False" IsReadOnly="False"
+                                  UseLayoutRounding="True"
                                   Background="{DynamicResource InputBgBrush}" Foreground="{DynamicResource ContentTextBrush}" BorderThickness="0"
                                   RowBackground="{DynamicResource InputBgBrush}" AlternatingRowBackground="{DynamicResource AlternatingRowBgBrush}"
                                   GridLinesVisibility="None"
@@ -3464,6 +3473,7 @@
                                 <DataGrid x:Name="GridWinNotify"
                                           AutoGenerateColumns="False"
                                           IsReadOnly="True"
+                                          UseLayoutRounding="True"
                                           HeadersVisibility="Column"
                                           CanUserResizeColumns="True"
                                           CanUserSortColumns="True"
@@ -4234,7 +4244,7 @@
                 <TabItem>
                     <TabItem.Header>
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Text="&#xE946;" FontFamily="Segoe MDL2 Assets, Segoe Fluent Icons" Foreground="#7C5CE8" FontSize="10" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="&#xE946;" FontFamily="Segoe MDL2 Assets, Segoe Fluent Icons" Foreground="#5B9BD5" FontSize="10" Margin="0,0,5,0" VerticalAlignment="Center"/>
                             <TextBlock Text="About"/>
                         </StackPanel>
                     </TabItem.Header>
@@ -4271,7 +4281,7 @@
                                                     <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
                                                         <GradientStop Color="#4A85F5" Offset="0"/>
                                                         <GradientStop Color="#C44BFF" Offset="0.5"/>
-                                                        <GradientStop Color="#7C5CE8" Offset="1"/>
+                                                        <GradientStop Color="#5B9BD5" Offset="1"/>
                                                     </LinearGradientBrush>
                                                 </Border.BorderBrush>
                                                 <Border.Background>
@@ -4290,7 +4300,7 @@
                                                     <Run.Foreground>
                                                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
                                                             <GradientStop Color="#4A85F5" Offset="0"/>
-                                                            <GradientStop Color="#7C5CE8" Offset="1"/>
+                                                            <GradientStop Color="#5B9BD5" Offset="1"/>
                                                         </LinearGradientBrush>
                                                     </Run.Foreground>
                                                 </Run>

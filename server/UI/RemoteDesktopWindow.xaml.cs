@@ -207,7 +207,16 @@ public partial class RemoteDesktopWindow : ThemedWindow
             StatusDot.Fill = new SolidColorBrush(streaming
                 ? Color.FromRgb(0x22, 0xC5, 0x5E)
                 : Color.FromRgb(0x25, 0x28, 0x40));
-            if (!streaming) TxtFps.Text = "";
+            if (!streaming)
+            {
+                TxtFps.Text = "";
+                // Reset the bitmap so the next session always starts with a blank frame.
+                // Without this, EnsureFrame re-uses the old WriteableBitmap (same dimensions)
+                // and stale pixels from the previous session show as visual artifacts until
+                // the first full set of blocks arrives from the client.
+                _frame = null;
+                ImgFrame.Source = null;
+            }
         });
     }
 

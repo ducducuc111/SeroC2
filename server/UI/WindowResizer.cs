@@ -36,10 +36,20 @@ internal static class WindowResizer
                 if (window.WindowState == WindowState.Maximized) return 0;
 
                 GetCursorPos(out var pt);
-                double left   = window.Left;
-                double top    = window.Top;
-                double right  = left + window.ActualWidth;
-                double bottom = top  + window.ActualHeight;
+
+                // Convert WPF logical coordinates to physical device pixels.
+                // GetCursorPos returns physical pixels; window.Left/ActualWidth are
+                // logical (device-independent) pixels. At 100% DPI they match, but at
+                // 125 %/150 %/etc. the mismatch makes the resize zone invade the content
+                // area, blocking all mouse input and showing a resize cursor everywhere.
+                var src  = HwndSource.FromHwnd(hwnd);
+                double dpiX = src?.CompositionTarget?.TransformToDevice.M11 ?? 1.0;
+                double dpiY = src?.CompositionTarget?.TransformToDevice.M22 ?? 1.0;
+
+                double left   = window.Left                         * dpiX;
+                double top    = window.Top                          * dpiY;
+                double right  = (window.Left + window.ActualWidth)  * dpiX;
+                double bottom = (window.Top  + window.ActualHeight) * dpiY;
 
                 bool onLeft   = pt.X <= left   + GripSize;
                 bool onRight  = pt.X >= right  - GripSize;

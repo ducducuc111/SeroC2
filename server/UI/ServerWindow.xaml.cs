@@ -722,7 +722,7 @@ public partial class ServerWindow : ThemedWindow
         e.Handled = !e.Text.All(char.IsDigit);
         if (!e.Handled)
         {
-            var tb = (TextBox)sender;
+            var tb = (System.Windows.Controls.TextBox)sender;
             var next = tb.Text.Remove(tb.SelectionStart, tb.SelectionLength).Insert(tb.SelectionStart, e.Text);
             if (int.TryParse(next, out int v) && v > 65535) e.Handled = true;
         }

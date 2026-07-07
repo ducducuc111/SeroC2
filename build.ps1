@@ -84,11 +84,16 @@ function Find-ClExe {
                  Where-Object { $_.FullName -match "Hostx64\\x64|Hostx86\\x64" } |
                  Select-Object -First 1
         if ($found) {
-            # cl.exe lives at: <VS>\VC\Tools\MSVC\<ver>\bin\Hostx64\x64\cl.exe
-            # vcvars64.bat at: <VS>\VC\Auxiliary\Build\vcvars64.bat
-            $vcDir    = $found.Directory.Parent.Parent.Parent.Parent  # = <VS>\VC
-            $vcVars   = Join-Path $vcDir.FullName "Auxiliary\Build\vcvars64.bat"
-            if (-not (Test-Path $vcVars)) { $vcVars = $null }
+            # Extract <VS>\VC root from the path using regex — more reliable than counting .Parent
+            # Path pattern: ...\VC\Tools\MSVC\<ver>\bin\Hostx64\x64\cl.exe
+            $vcVars = $null
+            if ($found.FullName -match '^(.+?\\VC)\\Tools\\MSVC\\') {
+                $vcRoot = $Matches[1]
+                foreach ($bat in @("Auxiliary\Build\vcvars64.bat", "Auxiliary\Build\vcvarsall.bat")) {
+                    $candidate = Join-Path $vcRoot $bat
+                    if (Test-Path $candidate) { $vcVars = $candidate; break }
+                }
+            }
             return @{ Cl = $found.FullName; VcVars = $vcVars }
         }
     }
@@ -112,9 +117,10 @@ if ($pluginCpps -and $pluginCpps.Count -gt 0) {
             $clArgs   = "`"$($cpp.FullName)`" /LD /O2 /GS- /MT /W0 /nologo /Fe`"$dllOut`" /Fo`"$objOut`" kernel32.lib /link /INCREMENTAL:NO /OPT:REF /OPT:ICF"
 
             if ($vcVars) {
-                # Normal PowerShell (no VS env): use a temp .bat to call vcvars64 then cl.exe
+                # Normal PowerShell (no VS env): use a temp .bat to call vcvars then cl.exe
+                $vcVarsCall = if ($vcVars -match 'vcvarsall') { "`"$vcVars`" x64" } else { "`"$vcVars`"" }
                 $tmpBat = [System.IO.Path]::ChangeExtension([System.IO.Path]::GetTempFileName(), '.bat')
-                [System.IO.File]::WriteAllText($tmpBat, "@echo off`r`ncall `"$vcVars`" >nul 2>&1`r`ncl.exe $clArgs`r`n")
+                [System.IO.File]::WriteAllText($tmpBat, "@echo off`r`ncall $vcVarsCall >nul 2>&1`r`ncl.exe $clArgs`r`n")
                 $psi = New-Object System.Diagnostics.ProcessStartInfo
                 $psi.FileName  = "cmd.exe"
                 $psi.Arguments = "/c `"$tmpBat`""

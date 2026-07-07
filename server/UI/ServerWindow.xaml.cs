@@ -835,6 +835,8 @@ public partial class ServerWindow : ThemedWindow
                 _server.Start(port);
                 NotificationService.PlayStartup();
                 _serverStartedAt = DateTime.UtcNow;
+                // Auto-fill port checker with the active listening port
+                SettingsCheckPort.Text = port.ToString();
                 TxtPort.IsEnabled = false;
                 SetServerStatus(true);
                 BtnStartStop.Content = "STOP";
@@ -6860,12 +6862,13 @@ Read-Host 'Press Enter to close'
                 System.Windows.Media.Color.FromArgb(0x20, hl.R, hl.G, hl.B));
             hoverBrushSync.Freeze();
             wRes["RowHoverBgBrush"] = hoverBrushSync;
+
+            // Always set RowSelTextBrush based on theme brightness so text is readable
+            // after any theme switch (avoids stale white text on light selection backgrounds).
+            wRes["RowSelTextBrush"] = _lightThemeKeys.Contains(name) ? B("#0A1E38") : B("#FFFFFF");
         }
-        if (name == "Seven")
-        {
-            // Seven Classic: dark text on the bright Aero blue selection background
-            wRes["RowSelTextBrush"] = B("#0A1E38");
-        }
+        if (name == "Office2019HighContrast")
+            wRes["RowSelTextBrush"] = B("#000000");
 
         // Per-theme font family — cascades to all window content via WPF inheritance.
         // Consolas for dark/technical themes, Calibri for Office suites, Segoe UI elsewhere.

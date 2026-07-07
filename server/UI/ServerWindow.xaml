@@ -2401,8 +2401,15 @@
                                             <Button Grid.Column="1" Content="+" Width="44" Margin="6,0,0,0" Style="{StaticResource SBtn}" Click="BldAddHost_Click" />
                                             <Button Grid.Column="2" Content="-" Width="44" Margin="4,0,0,0" Style="{StaticResource SBtn}" Click="BldDelHost_Click" />
                                         </Grid>
-                                        <TextBlock x:Name="BldLblPort" Text="PORT" Style="{StaticResource SFieldLabel}" />
-                                        <TextBox x:Name="BldPort" Style="{StaticResource STxt}" Text="7777" Margin="0,0,0,8" />
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="8"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock x:Name="BldLblPort" Text="PORT" Style="{StaticResource SFieldLabel}" VerticalAlignment="Center"/>
+                                            <TextBox x:Name="BldPort" Grid.Column="2" Style="{StaticResource STxt}" Text="7777"/>
+                                        </Grid>
                                         <CheckBox x:Name="BldUsePastebin" Content="Use Pastebin (disables direct connection)" Style="{StaticResource SChk}" IsChecked="False" Checked="BldUsePastebin_Checked" Unchecked="BldUsePastebin_Unchecked" Margin="0,0,0,6" />
                                         <TextBlock x:Name="BldLblPastebinUrl" Text="PASTEBIN URL" Style="{StaticResource SFieldLabel}" />
                                         <TextBox x:Name="BldPastebinUrl" Style="{StaticResource STxt}" Text="https://pastebin.com/raw/YourURL" IsEnabled="False" />

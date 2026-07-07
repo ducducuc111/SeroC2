@@ -10,7 +10,8 @@
         ResizeMode="CanResize"
         ShowGlow="False"
         UseLayoutRounding="True"
-        RenderOptions.ClearTypeHint="Enabled">
+        RenderOptions.ClearTypeHint="Enabled"
+        Closing="ServerWindow_Closing">
 
     <dx:ThemedWindow.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis" />
@@ -61,7 +62,8 @@
                         <Border x:Name="CellBd"
                                 Background="{DynamicResource InputBgBrush}"
                                 Padding="10,6" BorderThickness="0,0,1,0" BorderBrush="{DynamicResource SectionBorderBrush}"
-                                SnapsToDevicePixels="True">
+                                SnapsToDevicePixels="True"
+                                RenderOptions.EdgeMode="Aliased">
                             <ContentPresenter VerticalAlignment="Center" />
                         </Border>
                         <ControlTemplate.Triggers>
@@ -1325,7 +1327,7 @@
                                             <TextBox Grid.Column="1" x:Name="TxtPort"
                                                      Style="{StaticResource STxt}" Text="7777"
                                                      BorderThickness="0" Background="Transparent"
-                                                     Padding="0"/>
+                                                     Padding="0" Width="42"/>
                                         </Grid>
                                     </Border>
                                     <Button Grid.Column="1" x:Name="BtnStartStop" Content="START"
@@ -3370,24 +3372,37 @@
                                 Background="{DynamicResource InputBgBrush}">
                             <DockPanel>
                                 <Grid DockPanel.Dock="Top" Margin="0,0,0,6">
-                                    <TextBlock x:Name="LblWinNotifyKeywords"
-                                               Foreground="{DynamicResource LabelBrush}"
-                                               FontSize="11" FontWeight="SemiBold"
-                                               VerticalAlignment="Center"/>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock x:Name="LblWinNotifyKeywords"
+                                                   Foreground="{DynamicResource LabelBrush}"
+                                                   FontSize="11" FontWeight="SemiBold"
+                                                   VerticalAlignment="Center"/>
+                                        <dx:DXImage x:Name="WinNotifyLockIcon"
+                                                    Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Lock.svg'}"
+                                                    Width="12" Height="12"
+                                                    Margin="6,0,0,0"
+                                                    VerticalAlignment="Center"
+                                                    Visibility="Collapsed"/>
+                                    </StackPanel>
                                     <Button x:Name="BtnWinNotifyApply" HorizontalAlignment="Right"
                                             Height="26" Padding="14,0"
                                             Style="{StaticResource SGreenBtn}"
                                             FontSize="10" FontWeight="SemiBold"
                                             Click="BtnWinNotifyApply_Click"/>
                                 </Grid>
-                                <TextBox x:Name="WinNotifyKeywordsBox"
-                                         Style="{StaticResource STxt}"
-                                         Height="130"
-                                         AcceptsReturn="True"
-                                         VerticalScrollBarVisibility="Auto"
-                                         TextWrapping="NoWrap"
-                                         ToolTip="One keyword per line, e.g.: paypal&#x0a;bank&#x0a;binance&#x0a;facebook"
-                                         LostFocus="WinNotify_Changed"/>
+                                <Border x:Name="WinNotifyKeywordsBorder"
+                                        BorderThickness="1" CornerRadius="3"
+                                        BorderBrush="Transparent"
+                                        Background="Transparent">
+                                    <TextBox x:Name="WinNotifyKeywordsBox"
+                                             Style="{StaticResource STxt}"
+                                             Height="130"
+                                             AcceptsReturn="True"
+                                             VerticalScrollBarVisibility="Auto"
+                                             TextWrapping="NoWrap"
+                                             ToolTip="One keyword per line, e.g.: paypal&#x0a;bank&#x0a;binance&#x0a;facebook"
+                                             LostFocus="WinNotify_Changed"/>
+                                </Border>
                             </DockPanel>
                         </Border>
 

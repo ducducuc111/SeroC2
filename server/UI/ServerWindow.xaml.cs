@@ -608,9 +608,26 @@ public partial class ServerWindow : ThemedWindow
         foreach (var id in clients)
             await SendWindowNotifyKeywords(id);
         Log($"[WIN-NOTIFY] Keywords pushed to {clients.Count} client(s).");
+        if (WinNotifyEnabled.IsChecked == true)
+            SetWinNotifyKeywordsLocked(true);
     }
 
-    private void WinNotify_Changed(object sender, RoutedEventArgs e) => SaveConfig();
+    private void SetWinNotifyKeywordsLocked(bool locked)
+    {
+        WinNotifyKeywordsBox.IsEnabled        = !locked;
+        WinNotifyKeywordsBox.Opacity          = locked ? 0.45 : 1.0;
+        WinNotifyLockIcon.Visibility          = locked ? Visibility.Visible : Visibility.Collapsed;
+        WinNotifyKeywordsBorder.BorderBrush   = locked
+            ? (System.Windows.Media.Brush)FindResource("SectionBorderBrush")
+            : System.Windows.Media.Brushes.Transparent;
+    }
+
+    private void WinNotify_Changed(object sender, RoutedEventArgs e)
+    {
+        if (sender == WinNotifyEnabled && WinNotifyEnabled.IsChecked == false)
+            SetWinNotifyKeywordsLocked(false);
+        SaveConfig();
+    }
 
     private void ClearWinNotifyLog_Click(object sender, RoutedEventArgs e) => _winNotifyEntries.Clear();
 
@@ -695,6 +712,17 @@ public partial class ServerWindow : ThemedWindow
     }
 
     // ── Server Control ──────────────────────────────
+
+    private void ServerWindow_Closing(object sender, System.ComponentModel.CancelEventArgs e)
+    {
+        foreach (var w in _featureWindows.Values.ToList())
+            try { w.Close(); } catch { }
+        _featureWindows.Clear();
+        _tikTokWindow?.Close();   _tikTokWindow = null;
+        _broadcastWindow?.Close(); _broadcastWindow = null;
+        _server?.Stop();
+        Application.Current.Shutdown();
+    }
 
     private void StartStop_Click(object sender, RoutedEventArgs e)
     {

@@ -177,9 +177,14 @@ public partial class ProcessManagerWindow : ThemedWindow
     {
         Title = Lang.Get("FEAT_PROCESS_MGR");
         if (ColProcName     != null) ColProcName.Header     = Lang.Get("WIN_COL_NAME");
+        if (ColPid          != null) ColPid.Header          = Lang.Get("PM_COL_PID");
         if (ColCpu          != null) ColCpu.Header          = Lang.Get("PM_COL_CPU");
         if (ColMem          != null) ColMem.Header          = Lang.Get("PM_COL_MEM");
-        if (TxtBtnTree      != null) TxtBtnTree.Text        = Lang.Get("ACT_TREE");
+        if (ColNet          != null) ColNet.Header          = Lang.Get("WIN_COL_NETWORK");
+        if (ColTitle        != null) ColTitle.Header        = Lang.Get("WIN_COL_TITLE");
+        if (TxtBtnTree      != null) TxtBtnTree.Text        = _treeMode ? Lang.Get("ACT_TREE") + " ✓" : Lang.Get("ACT_TREE");
+        if (TxtStatus       != null && string.IsNullOrEmpty(TxtStatus.Text))
+            TxtStatus.Text = Lang.Get("PM_STATUS_READY");
         if (MnuProcKill    != null) MnuProcKill.Header    = Lang.Get("ACT_KILL");
         if (MnuProcSuspend != null) MnuProcSuspend.Header = Lang.Get("ACT_SUSPEND");
         if (MnuProcResume  != null) MnuProcResume.Header  = Lang.Get("ACT_RESUME");
@@ -229,7 +234,7 @@ public partial class ProcessManagerWindow : ThemedWindow
                 if (selectedPid.HasValue)
                     GridProcs.SelectedItem = _view.FirstOrDefault(p => p.Pid == selectedPid.Value);
                 TxtCount.Text = $"({vms.Count})";
-                TxtStatus.Text = $"Updated {DateTime.Now:HH:mm:ss} — {vms.Count} processes";
+                TxtStatus.Text = string.Format(Lang.Get("PM_UPDATED"), DateTime.Now.ToString("HH:mm:ss"), vms.Count);
             });
 
             // Phase 2: load icons in background, push each one to its VM as it arrives.
@@ -315,8 +320,8 @@ public partial class ProcessManagerWindow : ThemedWindow
     private void BtnTree_Click(object s, RoutedEventArgs e)
     {
         _treeMode = !_treeMode;
-        if (s is System.Windows.Controls.Button btn)
-            btn.Content = _treeMode ? "⊞ Tree ✓" : "⊞ Tree";
+        if (TxtBtnTree != null)
+            TxtBtnTree.Text = _treeMode ? Lang.Get("ACT_TREE") + " ✓" : Lang.Get("ACT_TREE");
         ApplyFilter();
     }
 
@@ -418,12 +423,12 @@ public partial class ProcessManagerWindow : ThemedWindow
         var sel = GridProcs.SelectedItems.Cast<ProcEntryVM>().ToList();
         if (sel.Count == 0) return;
         string msg = sel.Count == 1
-            ? $"Kill process '{sel[0].Name}' (PID {sel[0].Pid})?\nThe process will be terminated immediately."
-            : $"Kill {sel.Count} processes?";
-        if (MessageBox.Show(msg, "Confirm", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+            ? string.Format(Lang.Get("PM_KILL_1"), sel[0].Name, sel[0].Pid)
+            : string.Format(Lang.Get("PM_KILL_N"), sel.Count);
+        if (MessageBox.Show(msg, Lang.Get("MSG_CONFIRM"), MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
         foreach (var vm in sel)
             _ = _server.SendToClient(_clientId, new Packet { Type = PacketType.ProcKill, Data = JsonConvert.SerializeObject(new ProcKillData { Pid = vm.Pid }) });
-        TxtStatus.Text = sel.Count == 1 ? $"Kill → PID {sel[0].Pid} ({sel[0].Name})" : $"Kill → {sel.Count} processes";
+        TxtStatus.Text = sel.Count == 1 ? $"{Lang.Get("ACT_KILL")} → PID {sel[0].Pid} ({sel[0].Name})" : $"{Lang.Get("ACT_KILL")} → {sel.Count}";
         ServerWindow.ReportGlobalActivity("Kill process", sel.Count == 1 ? sel[0].Name : $"{sel.Count} processes", "complete");
         ServerWindow.LogGlobal($"[PROC] Terminated process {(sel.Count == 1 ? $"'{sel[0].Name}' (PID {sel[0].Pid})" : $"{sel.Count} processes")} on client {_clientId}.");
     }
@@ -434,7 +439,7 @@ public partial class ProcessManagerWindow : ThemedWindow
         if (sel.Count == 0) return;
         foreach (var vm in sel)
             _ = _server.SendToClient(_clientId, new Packet { Type = PacketType.ProcSuspend, Data = JsonConvert.SerializeObject(new ProcSuspendData2 { Pid = vm.Pid }) });
-        TxtStatus.Text = sel.Count == 1 ? $"Suspend → PID {sel[0].Pid} ({sel[0].Name})" : $"Suspend → {sel.Count} processes";
+        TxtStatus.Text = sel.Count == 1 ? $"{Lang.Get("ACT_SUSPEND")} → PID {sel[0].Pid} ({sel[0].Name})" : $"{Lang.Get("ACT_SUSPEND")} → {sel.Count}";
         ServerWindow.ReportGlobalActivity("Suspend process", sel.Count == 1 ? sel[0].Name : $"{sel.Count} processes", "complete");
         ServerWindow.LogGlobal($"[PROC] Suspended process {(sel.Count == 1 ? $"'{sel[0].Name}' (PID {sel[0].Pid})" : $"{sel.Count} processes")} on client {_clientId}.");
     }
@@ -445,7 +450,7 @@ public partial class ProcessManagerWindow : ThemedWindow
         if (sel.Count == 0) return;
         foreach (var vm in sel)
             _ = _server.SendToClient(_clientId, new Packet { Type = PacketType.ProcResume, Data = JsonConvert.SerializeObject(new ProcResumeData2 { Pid = vm.Pid }) });
-        TxtStatus.Text = sel.Count == 1 ? $"Resume → PID {sel[0].Pid} ({sel[0].Name})" : $"Resume → {sel.Count} processes";
+        TxtStatus.Text = sel.Count == 1 ? $"{Lang.Get("ACT_RESUME")} → PID {sel[0].Pid} ({sel[0].Name})" : $"{Lang.Get("ACT_RESUME")} → {sel.Count}";
         ServerWindow.ReportGlobalActivity("Resume process", sel.Count == 1 ? sel[0].Name : $"{sel.Count} processes", "complete");
         ServerWindow.LogGlobal($"[PROC] Resumed process {(sel.Count == 1 ? $"'{sel[0].Name}' (PID {sel[0].Pid})" : $"{sel.Count} processes")} on client {_clientId}.");
     }

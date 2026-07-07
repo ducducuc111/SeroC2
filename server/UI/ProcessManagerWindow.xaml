@@ -109,7 +109,7 @@
         <!-- Status bar -->
         <Border DockPanel.Dock="Bottom" Height="26" Background="{DynamicResource WindowBgBrush}"
                 BorderBrush="{DynamicResource InputBgBrush}" BorderThickness="0,1,0,0">
-            <TextBlock x:Name="TxtStatus" Text="Ready"
+            <TextBlock x:Name="TxtStatus" Text=""
                        Foreground="{DynamicResource FieldLabelBrush}" FontSize="11" FontFamily="Consolas"
                        VerticalAlignment="Center" Margin="12,0"/>
         </Border>
@@ -163,7 +163,7 @@
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
                 <!-- PID -->
-                <DataGridTextColumn Header="PID" Binding="{Binding Pid}" Width="65" FontFamily="Consolas" FontSize="11"/>
+                <DataGridTextColumn x:Name="ColPid" Header="PID" Binding="{Binding Pid}" Width="65" FontFamily="Consolas" FontSize="11"/>
                 <!-- CPU heat-map column -->
                 <DataGridTemplateColumn x:Name="ColCpu" Header="CPU" Width="90" SortMemberPath="CpuUsage">
                     <DataGridTemplateColumn.CellTemplate>
@@ -191,10 +191,10 @@
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
                 <!-- Remote IPs (ESTABLISHED connections) -->
-                <DataGridTextColumn Header="Network" Binding="{Binding NetDisplay}" Width="180"
+                <DataGridTextColumn x:Name="ColNet" Header="NETWORK" Binding="{Binding NetDisplay}" Width="180"
                                     FontFamily="Consolas" FontSize="11"/>
                 <!-- Title -->
-                <DataGridTextColumn Header="TITLE" Binding="{Binding Title}" Width="200" FontSize="11"/>
+                <DataGridTextColumn x:Name="ColTitle" Header="TITLE" Binding="{Binding Title}" Width="200" FontSize="11"/>
             </DataGrid.Columns>
         </DataGrid>
 

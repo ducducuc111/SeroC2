@@ -125,10 +125,12 @@
                                        FontSize="12" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Border>
-                    <Button x:Name="BtnMenu" Content="&#x2630;" Width="28" Height="26" Margin="0,0,4,0"
+                    <Button x:Name="BtnMenu" Width="28" Height="26" Margin="0,0,4,0"
                             Background="{DynamicResource WindowBgBrush}" BorderBrush="{DynamicResource SectionBorderBrush}" BorderThickness="1"
-                            Foreground="{DynamicResource LabelBrush}" FontSize="14" Cursor="Hand" Padding="0"
-                            ToolTip="Actions" Click="BtnMenu_Click"/>
+                            Cursor="Hand" Padding="0" ToolTip="Actions" Click="BtnMenu_Click">
+                        <TextBlock Text="&#x22EE;" FontFamily="Segoe UI, Segoe MDL2 Assets" FontSize="16"
+                                   Foreground="{DynamicResource LabelBrush}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                    </Button>
                     <Button x:Name="BtnFullscreen" Content="&#x26F6;" Width="28" Height="26" Margin="0,0,4,0"
                             Background="{DynamicResource WindowBgBrush}" BorderBrush="{DynamicResource SectionBorderBrush}" BorderThickness="1"
                             Foreground="{DynamicResource LabelBrush}" FontSize="13" Cursor="Hand" Padding="0"

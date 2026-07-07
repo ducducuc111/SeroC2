@@ -265,10 +265,11 @@ internal static class HvncFeature
     private static Func<int, string, System.Threading.Tasks.Task>? _send;
     private static readonly SemaphoreSlim _ackWake = new(0);
     private static volatile int _pendingAcks;
-    private static int _quality   = 75;
-    private static int _fpsDelay  = 50;  // 1000 / fps — used to rate-limit frames during drag
-    private static int _canvasW   = 1920;
-    private static int _canvasH   = 1080;
+    private static int  _quality      = 75;
+    private static int  _fpsDelay     = 50;  // 1000 / fps — used to rate-limit frames during drag
+    private static int  _canvasW      = 1920;
+    private static int  _canvasH      = 1080;
+    private static bool _cloneBrowser = true;
 
     // Input queue — filled by TLS receive thread, drained by capture thread (owns SetThreadDesktop)
     private static readonly ConcurrentQueue<HvncInputDataStub> _inputQueue = new();
@@ -325,9 +326,10 @@ internal static class HvncFeature
     public static void Start(HvncStartDataStub cfg, Func<int, string, System.Threading.Tasks.Task> send)
     {
         Stop();
-        _send     = send;
-        _quality  = Math.Clamp(cfg.Quality, 10, 95);
-        _fpsDelay = Math.Max(16, 1000 / Math.Max(1, cfg.Fps));
+        _send         = send;
+        _quality      = Math.Clamp(cfg.Quality, 10, 95);
+        _fpsDelay     = Math.Max(16, 1000 / Math.Max(1, cfg.Fps));
+        _cloneBrowser = cfg.CloneBrowser;
 
         // Use actual screen resolution — ignore server's requested dimensions
         int sw = GetSystemMetrics(0); // SM_CXSCREEN
@@ -2035,7 +2037,7 @@ internal static class HvncFeature
                     ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
                                    "Opera Software", "Opera GX Stable")
                     : GetChromiumRealProfile(exeBase);
-                if (realProfile != null && Directory.Exists(realProfile))
+                if (_cloneBrowser && realProfile != null && Directory.Exists(realProfile))
                 {
                     KillProcessByName(exeBase);
                     Thread.Sleep(800);
@@ -2087,7 +2089,7 @@ internal static class HvncFeature
             {
                 string hvncProfile = Path.Combine(Path.GetTempPath(), "SeroHvnc", "firefox");
                 string? realProfile = GetFirefoxRealProfile();
-                if (realProfile != null && Directory.Exists(realProfile))
+                if (_cloneBrowser && realProfile != null && Directory.Exists(realProfile))
                 {
                     KillProcessByName("firefox.exe");
                     Thread.Sleep(800);

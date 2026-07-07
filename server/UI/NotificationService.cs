@@ -146,6 +146,12 @@ public static class NotificationService
     public static void NotifyKeylogReceived()   { if (_soundsEnabled && IsSndEnabled("Keylogger")) PlaySound(SndMailChime); }
     public static void NotifyAutoTaskDone()     { if (_soundsEnabled && IsSndEnabled("AutoTask")) PlaySound(SndScanDone); }
 
+    public static void NotifyWindowAlert(string keyword, string window)
+    {
+        if (_visualEnabled) ShowBalloon(Lang.Get("NOTIF_WIN_ALERT"), $"{keyword} — {window}", ToolTipIcon.Warning);
+        if (_soundsEnabled && IsSndEnabled("WinAlert")) PlaySound(SndMailChime);
+    }
+
     public static void NotifyDownloadComplete() { if (_soundsEnabled && IsSndEnabled("Download")) PlaySound(SndDownload); }
     public static void NotifyUploadComplete()   { if (_soundsEnabled && IsSndEnabled("Upload")) PlaySound(SndUpload); }
     public static void NotifyFileDeleted()      { if (_soundsEnabled && IsSndEnabled("FileDelete")) PlaySound(SndFileDel); }

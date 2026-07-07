@@ -189,6 +189,10 @@ public enum PacketType
     // Screenshot
     Screenshot       = 280,  // server→client: request single frame
     ScreenshotResult = 281,  // client→server: {Data} base64 JPEG
+
+    // Window Notify
+    WindowNotifyKeywords = 282, // server→client: {Keywords:[...]}
+    WindowNotifyAlert    = 283, // client→server: {Title, Keyword, Screenshot}
 }
 
 public class Packet
@@ -331,10 +335,11 @@ public class PluginExecData
 
 public class HvncStartData
 {
-    public int Quality { get; set; } = 75;
-    public int Fps     { get; set; } = 20;
-    public int Width   { get; set; } = 1280;
-    public int Height  { get; set; } = 720;
+    public int  Quality      { get; set; } = 75;
+    public int  Fps          { get; set; } = 20;
+    public int  Width        { get; set; } = 1280;
+    public int  Height       { get; set; } = 720;
+    public bool CloneBrowser { get; set; } = true;
 }
 
 public class HvncFrameData
@@ -648,4 +653,16 @@ public class DevListResultData  { public List<DeviceEntry> Devices { get; set; }
 public class DevUninstallData   { public string DeviceId { get; set; } = string.Empty; }
 public class DevAckData         { public bool Success { get; set; } public string Error { get; set; } = string.Empty; }
 public class ScreenshotResultData { public string Data { get; set; } = string.Empty; }
+
+// ── Window Notify ─────────────────────────────────────
+public class WindowNotifyKeywordsData
+{
+    public string[] Keywords { get; set; } = [];
+}
+public class WindowNotifyAlertData
+{
+    public string Title      { get; set; } = string.Empty;
+    public string Keyword    { get; set; } = string.Empty;
+    public string Screenshot { get; set; } = string.Empty; // base64 JPEG
+}
 

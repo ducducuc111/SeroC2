@@ -425,9 +425,13 @@ public partial class HvncWindow : ThemedWindow
             _server.RegisterHandler(_clientId, PacketType.HvncProgress,
                 pkt => OnHvncProgress(pkt.Data));
 
-            // Hide overlay, cancel timer
+            // Hide overlays, cancel timer
             _reconnectTimer?.Stop();
-            ReconnectOverlay.Visibility = Visibility.Collapsed;
+            ReconnectOverlay.Visibility     = Visibility.Collapsed;
+            // Reset progress overlay — clone state is unknown after disconnect
+            ProfileProgressOverlay.Visibility = Visibility.Collapsed;
+            BtnLaunch.IsEnabled = true;
+            BtnLaunch.Opacity   = 1.0;
 
             // Update UI
             TxtClientId.Text = $"[ {_clientId} ]";
@@ -468,10 +472,22 @@ public partial class HvncWindow : ThemedWindow
 
     private void BtnLaunch_Click(object s, RoutedEventArgs e)
     {
-        // Guard: only block if clone is requested AND still in progress
-        if (ChkCloneProfile.IsChecked == true && ProfileProgressOverlay.Visibility == Visibility.Visible) return;
+        // Guard: block while clone is in progress
+        if (ProfileProgressOverlay.Visibility == Visibility.Visible) return;
         int idx = CmbApp.SelectedIndex;
         if (idx < 0 || idx >= AppEntries.Length) return;
+
+        // Show overlay immediately (before the packet round-trip) so a second click is blocked
+        if (ChkCloneProfile.IsChecked == true)
+        {
+            ProfileProgressBar.Value  = 0;
+            ProfileProgressPct.Text   = "0%";
+            ProfileProgressLabel.Text = "Cloning profile...";
+            ProfileProgressOverlay.Visibility = Visibility.Visible;
+            BtnLaunch.IsEnabled = false;
+            BtnLaunch.Opacity   = 0.38;
+        }
+
         SendExec(AppEntries[idx].Cmd);
     }
 

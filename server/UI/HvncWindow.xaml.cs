@@ -468,8 +468,8 @@ public partial class HvncWindow : ThemedWindow
 
     private void BtnLaunch_Click(object s, RoutedEventArgs e)
     {
-        // Guard: never launch while a profile cloning is already in progress
-        if (ProfileProgressOverlay.Visibility == Visibility.Visible) return;
+        // Guard: only block if clone is requested AND still in progress
+        if (ChkCloneProfile.IsChecked == true && ProfileProgressOverlay.Visibility == Visibility.Visible) return;
         int idx = CmbApp.SelectedIndex;
         if (idx < 0 || idx >= AppEntries.Length) return;
         SendExec(AppEntries[idx].Cmd);

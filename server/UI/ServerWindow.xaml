@@ -1449,6 +1449,14 @@
                                         <dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_FileAttachment.svg'}" Width="16" Height="16"/>
                                     </RadioButton.Tag>
                                 </RadioButton>
+                                <RadioButton x:Name="NavWinNotify" GroupName="NavGroup"
+                                             Style="{StaticResource NavBtn}"
+                                             Content="Window Notify"
+                                             Checked="Nav_Checked">
+                                    <RadioButton.Tag>
+                                        <dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Bell.svg'}" Width="16" Height="16"/>
+                                    </RadioButton.Tag>
+                                </RadioButton>
 
                                 <TextBlock x:Name="NavSectionSystem" Text="SYSTEM" Foreground="{DynamicResource NavSectionBrush}"
                                            FontSize="11" FontWeight="SemiBold"
@@ -2628,35 +2636,6 @@
                                     </StackPanel>
                                 </Border>
 
-                                <!-- WINDOW NOTIFY card -->
-                                <Border Margin="0,0,0,5" Padding="8,6" CornerRadius="6"
-                                        Background="{DynamicResource InputBgBrush}" BorderThickness="1" BorderBrush="{DynamicResource SectionBorderBrush}">
-                                    <StackPanel>
-                                        <TextBlock x:Name="LblWinNotifySection" Text="WINDOW NOTIFY" FontSize="9" FontWeight="Bold"
-                                                   Foreground="{DynamicResource AccentBrush}" FontFamily="Consolas" Margin="0,0,0,5"/>
-                                        <CheckBox x:Name="WinNotifyEnabled"
-                                                  Content="Enable Window Notify"
-                                                  Style="{StaticResource SChk}"
-                                                  ToolTip="Alert when the client opens a window matching one of your keywords"
-                                                  Checked="WinNotify_Changed" Unchecked="WinNotify_Changed"/>
-                                        <StackPanel Margin="0,6,0,0"
-                                                    Visibility="{Binding IsChecked, ElementName=WinNotifyEnabled, Converter={StaticResource BoolToVis}}">
-                                            <TextBlock x:Name="LblWinNotifyKeywords" Text="KEYWORDS (comma-separated)" Style="{StaticResource SFieldLabel}"/>
-                                            <TextBox x:Name="WinNotifyKeywordsBox"
-                                                     Style="{StaticResource STxt}"
-                                                     Margin="0,0,0,6"
-                                                     ToolTip="e.g. paypal, bank, binance, facebook"
-                                                     LostFocus="WinNotify_Changed"/>
-                                            <Button x:Name="BtnWinNotifyApply"
-                                                    Content="APPLY TO ALL CLIENTS"
-                                                    Height="28" Padding="10,0"
-                                                    Style="{StaticResource SGreenBtn}"
-                                                    FontSize="10" FontWeight="SemiBold"
-                                                    Click="BtnWinNotifyApply_Click"/>
-                                        </StackPanel>
-                                    </StackPanel>
-                                </Border>
-
                                 <!-- RECONNECT + BUILD card -->
                                 <Border Margin="0,0,0,5" Padding="8,6" CornerRadius="6"
                                         Background="{DynamicResource InputBgBrush}" BorderThickness="1" BorderBrush="{DynamicResource SectionBorderBrush}">
@@ -3358,6 +3337,105 @@
                     </DockPanel>
                 </TabItem>
 
+                <!-- Window Notify -->
+                <TabItem x:Name="WinNotifyTabItem">
+                    <TabItem.Header>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Bell.svg'}" Width="14" Height="14" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="TabWinNotifyHeader" Text="Window Notify"/>
+                        </StackPanel>
+                    </TabItem.Header>
+                    <Grid Margin="12">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Enable checkbox -->
+                        <CheckBox x:Name="WinNotifyEnabled"
+                                  Grid.Row="0"
+                                  Margin="0,0,0,10"
+                                  Style="{StaticResource SChk}"
+                                  ToolTip="Alert when the client opens a window matching one of your keywords"
+                                  Checked="WinNotify_Changed" Unchecked="WinNotify_Changed"/>
+
+                        <!-- Keywords group -->
+                        <Border Grid.Row="1" Margin="0,0,0,10"
+                                BorderThickness="1" CornerRadius="4" Padding="10,8"
+                                BorderBrush="{DynamicResource SectionBorderBrush}"
+                                Background="{DynamicResource InputBgBrush}">
+                            <DockPanel>
+                                <Grid DockPanel.Dock="Top" Margin="0,0,0,6">
+                                    <TextBlock x:Name="LblWinNotifyKeywords"
+                                               Foreground="{DynamicResource LabelBrush}"
+                                               FontSize="11" FontWeight="SemiBold"
+                                               VerticalAlignment="Center"/>
+                                    <Button x:Name="BtnWinNotifyApply" HorizontalAlignment="Right"
+                                            Height="26" Padding="14,0"
+                                            Style="{StaticResource SGreenBtn}"
+                                            FontSize="10" FontWeight="SemiBold"
+                                            Click="BtnWinNotifyApply_Click"/>
+                                </Grid>
+                                <TextBox x:Name="WinNotifyKeywordsBox"
+                                         Style="{StaticResource STxt}"
+                                         Height="130"
+                                         AcceptsReturn="True"
+                                         VerticalScrollBarVisibility="Auto"
+                                         TextWrapping="NoWrap"
+                                         ToolTip="One keyword per line, e.g.: paypal&#x0a;bank&#x0a;binance&#x0a;facebook"
+                                         LostFocus="WinNotify_Changed"/>
+                            </DockPanel>
+                        </Border>
+
+                        <!-- Logs group -->
+                        <Border Grid.Row="2"
+                                BorderThickness="1" CornerRadius="4" Padding="10,8"
+                                BorderBrush="{DynamicResource SectionBorderBrush}"
+                                Background="{DynamicResource InputBgBrush}">
+                            <DockPanel>
+                                <Grid DockPanel.Dock="Top" Margin="0,0,0,6">
+                                    <TextBlock x:Name="LblWinNotifyLog"
+                                               Foreground="{DynamicResource LabelBrush}"
+                                               FontSize="11" FontWeight="SemiBold"
+                                               VerticalAlignment="Center"/>
+                                    <Button x:Name="BtnWinNotifyLogClear" HorizontalAlignment="Right"
+                                            Height="26" Padding="14,0"
+                                            Style="{StaticResource SBtn}"
+                                            FontSize="10" FontWeight="SemiBold"
+                                            Click="ClearWinNotifyLog_Click"/>
+                                </Grid>
+                                <DataGrid x:Name="GridWinNotify"
+                                          AutoGenerateColumns="False"
+                                          IsReadOnly="True"
+                                          HeadersVisibility="Column"
+                                          CanUserResizeColumns="True"
+                                          CanUserSortColumns="True"
+                                          SelectionMode="Extended"
+                                          GridLinesVisibility="Vertical"
+                                          VerticalGridLinesBrush="{DynamicResource SectionBorderBrush}"
+                                          ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                          ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                                          Background="Transparent"
+                                          BorderThickness="0"
+                                          RowBackground="Transparent"
+                                          AlternatingRowBackground="{DynamicResource AlternatingRowBgBrush}"
+                                          AlternationCount="2"
+                                          FontFamily="Consolas" FontSize="11"
+                                          ColumnHeaderStyle="{StaticResource SColHeader}">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn x:Name="ColWnTime"    Header="Time"          Width="145" Binding="{Binding Time}"/>
+                                        <DataGridTextColumn x:Name="ColWnUser"    Header="User Name"     Width="220" Binding="{Binding User}"/>
+                                        <DataGridTextColumn x:Name="ColWnKeyword" Header="Keyword"       Width="120" Binding="{Binding Keyword}"/>
+                                        <DataGridTextColumn x:Name="ColWnConn"    Header="Connection"    Width="110" Binding="{Binding Connection}"/>
+                                        <DataGridTextColumn x:Name="ColWnWindow"  Header="Active Window" Width="*"   Binding="{Binding Window}"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </DockPanel>
+                        </Border>
+                    </Grid>
+                </TabItem>
+
                 <!--  Logs -  -->
                 <TabItem x:Name="LogsTabItem">
                     <TabItem.Header>
@@ -3370,49 +3448,6 @@
                             Background="{DynamicResource SectionBgBrush}" BorderThickness="1">
                         <Border.BorderBrush><DynamicResource ResourceKey="SectionBorderBrush"/></Border.BorderBrush>
                         <DockPanel>
-                            <!-- Window Notify Alerts section -->
-                            <Border DockPanel.Dock="Top" Margin="4,4,4,8" Padding="6,6"
-                                    CornerRadius="4" BorderThickness="1"
-                                    BorderBrush="{DynamicResource SectionBorderBrush}"
-                                    Background="{DynamicResource InputBgBrush}">
-                                <DockPanel>
-                                    <Grid DockPanel.Dock="Top" Margin="0,0,0,6">
-                                        <TextBlock x:Name="LblWinNotifyLog" Text="WINDOW NOTIFY ALERTS"
-                                                   Foreground="{DynamicResource AccentBrush}"
-                                                   FontSize="10" FontWeight="Bold" FontFamily="Consolas"
-                                                   VerticalAlignment="Center"/>
-                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                            <Button x:Name="BtnWinNotifyLogClear" Content="CLEAR" Height="22" Padding="10,0"
-                                                    Style="{StaticResource SBtn}" FontSize="10" FontWeight="SemiBold"
-                                                    Click="ClearWinNotifyLog_Click"/>
-                                        </StackPanel>
-                                    </Grid>
-                                    <DataGrid x:Name="GridWinNotify"
-                                              Height="180"
-                                              AutoGenerateColumns="False"
-                                              IsReadOnly="True"
-                                              HeadersVisibility="Column"
-                                              CanUserResizeColumns="True"
-                                              CanUserSortColumns="True"
-                                              SelectionMode="Extended"
-                                              GridLinesVisibility="Horizontal"
-                                              ScrollViewer.VerticalScrollBarVisibility="Auto"
-                                              ScrollViewer.HorizontalScrollBarVisibility="Auto"
-                                              Background="Transparent"
-                                              BorderThickness="0"
-                                              RowBackground="Transparent"
-                                              FontFamily="Consolas" FontSize="11">
-                                        <DataGrid.Columns>
-                                            <DataGridTextColumn x:Name="ColWnTime"    Header="Time"          Width="145" Binding="{Binding Time}"/>
-                                            <DataGridTextColumn x:Name="ColWnUser"    Header="User Name"     Width="220" Binding="{Binding User}"/>
-                                            <DataGridTextColumn x:Name="ColWnKeyword" Header="Keyword"       Width="120" Binding="{Binding Keyword}"/>
-                                            <DataGridTextColumn x:Name="ColWnConn"    Header="Connection"    Width="110" Binding="{Binding Connection}"/>
-                                            <DataGridTextColumn x:Name="ColWnWindow"  Header="Active Window" Width="*"   Binding="{Binding Window}"/>
-                                        </DataGrid.Columns>
-                                    </DataGrid>
-                                </DockPanel>
-                            </Border>
-
                             <Grid DockPanel.Dock="Top" Margin="6,0,6,8">
                                 <TextBlock x:Name="LblSystemLogs" Text="SYSTEM EVENT LOGS" Foreground="{DynamicResource LabelBrush}" FontSize="11" FontWeight="Bold" FontFamily="Segoe UI" VerticalAlignment="Center" Margin="4,0,0,0"/>
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">

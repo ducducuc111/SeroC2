@@ -95,6 +95,13 @@ namespace SeroServer.UI
                 ["ru"] = "Байндер", ["zh"] = "绑定器",     ["ar"] = "الرابط",
                 ["tr"] = "Bağlayıcı",
             },
+            ["NAV_WIN_NOTIFY"] = new()
+            {
+                ["en"] = "Window Notify", ["fr"] = "Notif. Fenêtre", ["es"] = "Notif. Ventana",
+                ["de"] = "Fenster-Alarm", ["pt"] = "Notif. Janela",  ["it"] = "Notif. Finestra",
+                ["ru"] = "Уведомл.",      ["zh"] = "窗口通知",         ["ar"] = "إشعار النافذة",
+                ["tr"] = "Pencere Bildir.",
+            },
             ["NAV_LOGS"] = new()
             {
                 ["en"] = "Logs",   ["fr"] = "Journaux", ["es"] = "Registros",
@@ -337,10 +344,11 @@ namespace SeroServer.UI
 
             // ── Window Notify ─────────────────────────────────────────────────────
             ["WINNOTIFY_SECTION"]      = new() { ["en"]="WINDOW NOTIFY",     ["fr"]="SURVEILLANCE FENÊTRE", ["es"]="NOTIF. VENTANA",   ["de"]="FENSTER-ALARM",   ["pt"]="NOTIF. JANELA",  ["it"]="NOTIF. FINESTRA",  ["ru"]="МОНИТОРИНГ ОКНА",  ["zh"]="窗口通知", ["ar"]="إشعار النافذة",["tr"]="PENCERE BİLDİRİMİ" },
-            ["WINNOTIFY_ENABLE"]       = new() { ["en"]="Enable Window Notify", ["fr"]="Activer la surveillance", ["es"]="Habilitar notif.", ["de"]="Fenster-Alarm aktivieren", ["pt"]="Ativar notificação", ["it"]="Abilita notifica", ["ru"]="Включить мониторинг", ["zh"]="启用窗口通知", ["ar"]="تفعيل الإشعار", ["tr"]="Etkinleştir" },
-            ["WINNOTIFY_KEYWORDS"]     = new() { ["en"]="KEYWORDS (comma-separated)", ["fr"]="MOTS-CLÉS (séparés par virgule)", ["es"]="PALABRAS CLAVE (separadas por coma)", ["de"]="SCHLÜSSELWÖRTER (kommagetrennt)", ["pt"]="PALAVRAS-CHAVE (separadas por vírgula)", ["it"]="PAROLE CHIAVE (separate da virgola)", ["ru"]="КЛЮЧЕВЫЕ СЛОВА (через запятую)", ["zh"]="关键词（逗号分隔）", ["ar"]="الكلمات المفتاحية (مفصولة بفاصلة)", ["tr"]="ANAHTAR KELİMELER (virgülle)" },
+            ["WINNOTIFY_ENABLE"]       = new() { ["en"]="Start Window Notify", ["fr"]="Démarrer la surveillance", ["es"]="Iniciar notif. ventana", ["de"]="Fenster-Alarm starten", ["pt"]="Iniciar notificação", ["it"]="Avvia notifica finestra", ["ru"]="Запустить мониторинг окон", ["zh"]="启动窗口通知", ["ar"]="تفعيل مراقبة النوافذ", ["tr"]="Pencere Bildirimini Başlat" },
+            ["WINNOTIFY_KEYWORDS"]     = new() { ["en"]="Window Name [keywords]", ["fr"]="Nom de fenêtre [mots-clés]", ["es"]="Nombre de ventana [palabras clave]", ["de"]="Fenstername [Schlüsselwörter]", ["pt"]="Nome da janela [palavras-chave]", ["it"]="Nome finestra [parole chiave]", ["ru"]="Имя окна [ключевые слова]", ["zh"]="窗口名称 [关键词]", ["ar"]="اسم النافذة [الكلمات المفتاحية]", ["tr"]="Pencere Adı [anahtar kelimeler]" },
             ["WINNOTIFY_APPLY_ALL"]    = new() { ["en"]="APPLY TO ALL CLIENTS", ["fr"]="APPLIQUER À TOUS", ["es"]="APLICAR A TODOS", ["de"]="AN ALLE SENDEN", ["pt"]="APLICAR A TODOS", ["it"]="APPLICA A TUTTI", ["ru"]="ПРИМЕНИТЬ КО ВСЕМ", ["zh"]="应用到所有客户端", ["ar"]="تطبيق على الكل", ["tr"]="HEPSİNE UYGULA" },
-            ["WINNOTIFY_LOG_TITLE"]    = new() { ["en"]="WINDOW NOTIFY ALERTS", ["fr"]="ALERTES SURVEILLANCE", ["es"]="ALERTAS VENTANA", ["de"]="FENSTER-ALARME", ["pt"]="ALERTAS DE JANELA", ["it"]="AVVISI FINESTRA", ["ru"]="ОПОВЕЩЕНИЯ ОКНА", ["zh"]="窗口通知警报", ["ar"]="تنبيهات النافذة", ["tr"]="PENCERE UYARILARI" },
+            ["WINNOTIFY_LOG_TITLE"]    = new() { ["en"]="Logs", ["fr"]="Journaux", ["es"]="Registros", ["de"]="Protokolle", ["pt"]="Registros", ["it"]="Log", ["ru"]="Журнал", ["zh"]="日志", ["ar"]="السجلات", ["tr"]="Günlükler" },
+            ["WINNOTIFY_LOG_CLEAR"]    = new() { ["en"]="CLEAR", ["fr"]="EFFACER", ["es"]="LIMPIAR", ["de"]="LEEREN", ["pt"]="LIMPAR", ["it"]="PULISCI", ["ru"]="ОЧИСТИТЬ", ["zh"]="清除", ["ar"]="مسح", ["tr"]="TEMİZLE" },
             ["WINNOTIFY_COL_TIME"]     = new() { ["en"]="Time",     ["fr"]="Heure",    ["es"]="Hora",    ["de"]="Uhrzeit",   ["pt"]="Hora",    ["it"]="Ora",     ["ru"]="Время",    ["zh"]="时间",  ["ar"]="الوقت",      ["tr"]="Saat" },
             ["WINNOTIFY_COL_USER"]     = new() { ["en"]="User Name", ["fr"]="Utilisateur", ["es"]="Usuario", ["de"]="Benutzer", ["pt"]="Usuário", ["it"]="Utente", ["ru"]="Пользователь", ["zh"]="用户名", ["ar"]="المستخدم", ["tr"]="Kullanıcı" },
             ["WINNOTIFY_COL_KEYWORD"]  = new() { ["en"]="Keyword",  ["fr"]="Mot-clé",  ["es"]="Palabra clave", ["de"]="Schlüsselwort", ["pt"]="Palavra-chave", ["it"]="Parola chiave", ["ru"]="Ключевое слово", ["zh"]="关键词", ["ar"]="الكلمة المفتاحية", ["tr"]="Anahtar Kelime" },

@@ -509,7 +509,7 @@ public partial class ServerWindow : ThemedWindow
         bool enabled = await Dispatcher.InvokeAsync(() => WinNotifyEnabled.IsChecked == true);
         if (!enabled) return;
         var raw = await Dispatcher.InvokeAsync(() => WinNotifyKeywordsBox.Text.Trim());
-        var keywords = raw.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var keywords = raw.Split(new char[]{',','\n','\r'}, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         if (keywords.Length == 0) return;
         await _server.SendToClient(clientId, new Packet
         {
@@ -536,8 +536,8 @@ public partial class ServerWindow : ThemedWindow
         NotificationService.NotifyWindowAlert(data.Keyword, data.Title);
         Log($"[WIN-NOTIFY] {user} — keyword '{data.Keyword}' — window: {data.Title}");
 
-        // Telegram: send message + screenshot photo
-        if (BldTelegramEnabled.IsChecked == true && !string.IsNullOrEmpty(BldTelegramToken.Text.Trim()))
+        // Telegram: send message + screenshot photo (independent of new-client telegram toggle)
+        if (!string.IsNullOrEmpty(BldTelegramToken.Text.Trim()))
             _ = SendWindowNotifyTelegramAsync(client, data);
     }
 
@@ -5548,9 +5548,10 @@ Read-Host 'Press Enter to close'
             "NavScreen"     => 5,
             "NavClipper"    => 6,
             "NavBinder"     => 7,
-            "NavLogs"       => 8,
-            "NavSettings"   => 9,
-            "NavAbout"      => 10,
+            "NavWinNotify"  => 8,
+            "NavLogs"       => 9,
+            "NavSettings"   => 10,
+            "NavAbout"      => 11,
             _               => -1
         };
         if (idx >= 0 && MainTabControl.SelectedIndex != idx)
@@ -5563,7 +5564,7 @@ Read-Host 'Press Enter to close'
         System.Windows.Controls.RadioButton?[] btns =
         [
             NavDashboard, NavOnline, NavAllClients, NavBuilder, NavAutoTask,
-            NavScreen, NavClipper, NavBinder, NavLogs, NavSettings, NavAbout
+            NavScreen, NavClipper, NavBinder, NavWinNotify, NavLogs, NavSettings, NavAbout
         ];
         if (idx >= 0 && idx < btns.Length)
         {
@@ -7377,16 +7378,17 @@ Read-Host 'Press Enter to close'
         NavScreen.Content      = Lang.Get("NAV_SCREEN");
         NavClipper.Content     = Lang.Get("NAV_CLIPPER");
         NavBinder.Content      = Lang.Get("NAV_BINDER");
+        NavWinNotify.Content   = Lang.Get("NAV_WIN_NOTIFY");
         NavLogs.Content        = Lang.Get("NAV_LOGS");
         NavSettings.Content    = Lang.Get("NAV_SETTINGS");
         NavAbout.Content       = Lang.Get("NAV_ABOUT");
 
         // ── Window Notify ──
-        if (LblWinNotifySection != null) LblWinNotifySection.Text = Lang.Get("WINNOTIFY_SECTION");
         if (WinNotifyEnabled    != null) WinNotifyEnabled.Content  = Lang.Get("WINNOTIFY_ENABLE");
         if (LblWinNotifyKeywords != null) LblWinNotifyKeywords.Text = Lang.Get("WINNOTIFY_KEYWORDS");
         if (BtnWinNotifyApply   != null) BtnWinNotifyApply.Content  = Lang.Get("WINNOTIFY_APPLY_ALL");
-        if (LblWinNotifyLog     != null) LblWinNotifyLog.Text       = Lang.Get("WINNOTIFY_LOG_TITLE");
+        if (LblWinNotifyLog       != null) LblWinNotifyLog.Text         = Lang.Get("WINNOTIFY_LOG_TITLE");
+        if (BtnWinNotifyLogClear  != null) BtnWinNotifyLogClear.Content = Lang.Get("WINNOTIFY_LOG_CLEAR");
         if (ColWnTime    != null) ColWnTime.Header    = Lang.Get("WINNOTIFY_COL_TIME");
         if (ColWnUser    != null) ColWnUser.Header    = Lang.Get("WINNOTIFY_COL_USER");
         if (ColWnKeyword != null) ColWnKeyword.Header = Lang.Get("WINNOTIFY_COL_KEYWORD");

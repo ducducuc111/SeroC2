@@ -6841,22 +6841,25 @@ Read-Host 'Press Enter to close'
             }
             else
             {
-                // Derive card/chart colors from the actual window background so each dark theme
-                // looks native (e.g. DevExpress Dark uses neutral-dark cards, not SeroDark navy)
+                // Dark themes: derive from SectionBgBrush + a small increment so cards appear
+                // slightly elevated (lighter) above the section background, not sunken into it.
                 byte cR, cG, cB;
                 if (name == "SeroDark")
                 {
-                    cR = 0x0A; cG = 0x0D; cB = 0x1A;   // manually tuned SeroDark values
+                    cR = 0x1A; cG = 0x1C; cB = 0x31;   // #1A1C31 — elevated above #10132A SectionBg
                 }
                 else
                 {
-                    cR = (byte)Math.Max(wc.R - 12, 0);
-                    cG = (byte)Math.Max(wc.G - 10, 0);
-                    cB = (byte)Math.Max(wc.B - 6,  0);
+                    var sc = res.Contains("SectionBgBrush")
+                        ? ((System.Windows.Media.SolidColorBrush)res["SectionBgBrush"]).Color
+                        : wc;
+                    cR = (byte)Math.Min(sc.R + 10, 255);
+                    cG = (byte)Math.Min(sc.G + 9,  255);
+                    cB = (byte)Math.Min(sc.B + 7,  255);
                 }
                 var dCardBrush  = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(cR, cG, cB)); dCardBrush.Freeze();
-                var dChartBrush = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb((byte)Math.Max(cR-7,0),(byte)Math.Max(cG-5,0),(byte)Math.Max(cB-3,0))); dChartBrush.Freeze();
-                var dTrackBrush = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb((byte)Math.Min(cR+16,255),(byte)Math.Min(cG+14,255),(byte)Math.Min(cB+10,255))); dTrackBrush.Freeze();
+                var dChartBrush = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb((byte)Math.Max(cR-8,0),(byte)Math.Max(cG-7,0),(byte)Math.Max(cB-5,0))); dChartBrush.Freeze();
+                var dTrackBrush = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb((byte)Math.Max(cR-18,0),(byte)Math.Max(cG-15,0),(byte)Math.Max(cB-10,0))); dTrackBrush.Freeze();
                 res["CardBgBrush"]           = dCardBrush;
                 res["ChartBgBrush"]          = dChartBrush;
                 res["ProgressTrackBrush"]    = dTrackBrush;
@@ -6926,6 +6929,7 @@ Read-Host 'Press Enter to close'
             "ActivityBgBrush", "InputBgBrush", "InputBorderBrush", "ContentTextBrush", "LabelBrush",
             "FieldLabelBrush", "BtnBgBrush", "BtnBorderBrush", "BtnHoverBgBrush", "BtnHoverBorderBrush",
             "BtnPressedBgBrush", "BtnFgBrush", "CardBgBrush", "ChartBgBrush", "ProgressTrackBrush",
+            "ColHeaderBgBrush", "ColHeaderFgBrush", "ColHeaderBorderBrush",
             "AlternatingRowBgBrush", "RowSelBgBrush", "RowSelTextBrush", "RowSelBorderBrush", "FlagUnknownBrush",
             "ContainerCornerRadius"
         })

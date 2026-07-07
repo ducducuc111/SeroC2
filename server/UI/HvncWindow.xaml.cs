@@ -118,10 +118,11 @@ public partial class HvncWindow : ThemedWindow
     {
         var data = new HvncStartData
         {
-            Quality = (int)SldQuality.Value,
-            Fps     = (int)SldFps.Value,
-            Width   = 1280,
-            Height  = 720
+            Quality      = (int)SldQuality.Value,
+            Fps          = (int)SldFps.Value,
+            Width        = 1280,
+            Height       = 720,
+            CloneBrowser = ChkCloneProfile.IsChecked == true
         };
         _ = _server.SendToClient(_clientId, new Packet
         {

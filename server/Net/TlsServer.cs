@@ -113,7 +113,8 @@ public class TlsServer
 
     private void WatchdogTick(object? sender, System.Timers.ElapsedEventArgs e)
     {
-        foreach (var client in ConnectedClients.Values.ToList())
+        // ConcurrentDictionary.Values enumeration is already thread-safe — ToList() not needed
+        foreach (var client in ConnectedClients.Values)
         {
             if (!client.IsAlive)
             {
@@ -268,8 +269,8 @@ public class TlsServer
             sslStream = new SslStream(tcp.GetStream(), false);
             await sslStream.AuthenticateAsServerAsync(_cert!);
 
-            // Wait for ClientInfo packet
-            var infoPacket = await Packet.ReadFromStreamAsync(sslStream, serverCt);
+            // Wait for ClientInfo packet — 64 KB cap prevents pre-auth memory exhaustion
+            var infoPacket = await Packet.ReadFromStreamAsync(sslStream, serverCt, maxPacketSize: 64 * 1024);
             if (infoPacket == null || infoPacket.Type != PacketType.ClientInfo)
             {
                 Log($"[!] Client {ip} sent invalid handshake (expected ClientInfo, got {infoPacket?.Type}).");
@@ -587,11 +588,12 @@ public class TlsServer
 
         try
         {
-            var url  = $"http://ip-api.com/json/{ip}?fields=country,countryCode";
+            // HTTPS to prevent MITM; typed record instead of dynamic to avoid runtime surprises
+            var url  = $"https://ip-api.com/json/{ip}?fields=country,countryCode";
             var json = await _http.GetStringAsync(url);
-            var obj  = JsonConvert.DeserializeObject<dynamic>(json);
-            var country = (string?)obj?.country ?? "Unknown";
-            var code    = (string?)obj?.countryCode ?? "";
+            var obj  = JsonConvert.DeserializeObject<IpApiResponse>(json);
+            var country = obj?.country ?? "Unknown";
+            var code    = obj?.countryCode ?? "";
             var result  = (country, code);
             _countryCache.TryAdd(ip, result);
             return result;
@@ -607,4 +609,11 @@ public class TlsServer
         _store.Log(msg);
         OnLog?.Invoke(msg);
     }
+}
+
+// Typed response for ip-api.com — replaces DeserializeObject<dynamic>
+file sealed class IpApiResponse
+{
+    public string? country     { get; set; }
+    public string? countryCode { get; set; }
 }

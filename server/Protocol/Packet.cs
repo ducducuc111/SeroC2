@@ -212,7 +212,12 @@ public class Packet
         return buffer;
     }
 
-    public static async Task<Packet?> ReadFromStreamAsync(Stream stream, CancellationToken ct = default)
+    // Default: 32 MB covers large file downloads / HD screenshots.
+    // Callers that handle only small control packets should pass a lower limit.
+    public static async Task<Packet?> ReadFromStreamAsync(
+        Stream stream,
+        CancellationToken ct = default,
+        int maxPacketSize = 32 * 1024 * 1024)
     {
         // 60s timeout per packet read (enough for large file transfers)
         using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
@@ -229,19 +234,26 @@ public class Packet
         }
 
         int length = BitConverter.ToInt32(lengthBuf, 0);
-        if (length <= 0 || length > 100 * 1024 * 1024) return null; // 100 MB max
+        if (length <= 0 || length > maxPacketSize) return null;
 
-        var dataBuf = new byte[length];
-        read = 0;
-        while (read < length)
+        // Rent from ArrayPool to avoid Large-Object-Heap pressure at high client counts
+        var dataBuf = System.Buffers.ArrayPool<byte>.Shared.Rent(length);
+        try
         {
-            int n = await stream.ReadAsync(dataBuf.AsMemory(read, length - read), token);
-            if (n == 0) return null;
-            read += n;
+            read = 0;
+            while (read < length)
+            {
+                int n = await stream.ReadAsync(dataBuf.AsMemory(read, length - read), token);
+                if (n == 0) return null;
+                read += n;
+            }
+            var json = System.Text.Encoding.UTF8.GetString(dataBuf, 0, length);
+            return JsonConvert.DeserializeObject<Packet>(json);
         }
-
-        var json = System.Text.Encoding.UTF8.GetString(dataBuf);
-        return JsonConvert.DeserializeObject<Packet>(json);
+        finally
+        {
+            System.Buffers.ArrayPool<byte>.Shared.Return(dataBuf);
+        }
     }
 
     public static async Task WriteToStreamAsync(Stream stream, Packet packet, CancellationToken ct = default)

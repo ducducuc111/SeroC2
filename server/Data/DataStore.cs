@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Text.Json;
+using System.Windows.Data;
 
 namespace SeroServer.Data;
 
@@ -22,19 +23,18 @@ public class DataStore
     private int _taggedCount;
     public int TaggedCount => _taggedCount;
 
-    // Rolling 24h connect timestamps — avoids scanning all activity logs for the chart
+    // Rolling 24h connect timestamps — Queue for O(1) Enqueue/Dequeue vs List.RemoveAt(0) O(N)
     private readonly object _connectHistLock = new();
-    private readonly List<DateTime> _connectHistory = [];
+    private readonly Queue<DateTime> _connectHistory = new();
 
     public void AddConnectTimestamp(DateTime utcTime)
     {
         lock (_connectHistLock)
         {
-            _connectHistory.Add(utcTime);
-            // Trim entries older than 25h (one extra hour buffer)
+            _connectHistory.Enqueue(utcTime);
             var cutoff = utcTime.AddHours(-25);
-            while (_connectHistory.Count > 0 && _connectHistory[0] < cutoff)
-                _connectHistory.RemoveAt(0);
+            while (_connectHistory.Count > 0 && _connectHistory.Peek() < cutoff)
+                _connectHistory.Dequeue();
         }
     }
 
@@ -52,6 +52,10 @@ public class DataStore
 
     public DataStore()
     {
+        // Allow ObservableCollection<string> Logs to be modified from background threads
+        // (TlsServer calls DataStore.Log() from threadpool handlers).
+        System.Windows.Data.BindingOperations.EnableCollectionSynchronization(Logs, _logsLock);
+
         LoadClients();
         _saveTimer = new System.Timers.Timer(10_000) { AutoReset = true };
         _saveTimer.Elapsed += (_, _) => { if (_clientsDirty) { _clientsDirty = false; SaveClientsNow(); } };
@@ -195,9 +199,12 @@ public class DataStore
         {
             Directory.CreateDirectory(DataDir);
             string json;
-            // Serialize inside lock so ActivityLog is not modified mid-enumeration
+            // Serialize under lock so ActivityLog (List<T>) is not modified mid-enumeration
             lock (_lock) { json = JsonSerializer.Serialize(AllClients, JsonOpts); }
-            File.WriteAllText(ClientsPath, json);
+            // Atomic write via temp→rename — prevents file corruption on crash mid-write
+            var tmp = ClientsPath + ".tmp";
+            File.WriteAllText(tmp, json);
+            File.Move(tmp, ClientsPath, overwrite: true);
         }
         catch { }
     }

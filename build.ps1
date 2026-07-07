@@ -39,6 +39,19 @@ if (Test-Path $serverOut) { Remove-Item $serverOut -Recurse -Force }
 Copy-Item $tmpOut $serverOut -Recurse
 Write-OK "Server -> dist\server\SeroServer.exe"
 
+# ── Crypter.cs stub check ──────────────────────────────────────────────────
+$crypterCs = Join-Path $Server "Builder\Crypter.cs"
+if (Test-Path $crypterCs) {
+    $firstLine = Get-Content $crypterCs -TotalCount 1
+    if ($firstLine -match '// STUB') {
+        Write-Host "[!] WARNING: server/Builder/Crypter.cs is the public stub." -ForegroundColor Yellow
+        Write-Host "    Replace it with your real Crypter.cs before distributing." -ForegroundColor Yellow
+        Write-Host "    Run: git update-index --assume-unchanged server/Builder/Crypter.cs" -ForegroundColor DarkGray
+    } else {
+        Write-OK "Crypter.cs: real implementation detected."
+    }
+}
+
 # Copy Stubs (needed by crypter/loader at runtime — csproj already marks them PreserveNewest,
 # but we copy explicitly here too in case of edge cases with the publish pipeline)
 $stubsSrc = Join-Path $Server "Stubs"
@@ -47,6 +60,71 @@ if (Test-Path $stubsSrc) {
     New-Item -ItemType Directory -Path $stubsDst -Force | Out-Null
     Copy-Item (Join-Path $stubsSrc "*") $stubsDst -ErrorAction SilentlyContinue
     Write-OK "Stubs -> dist\server\Stubs\"
+}
+
+# ── Pre-compile C++ plugins (plugin_*.cpp in Stubs/) ──────────────────────
+# Requires MSVC cl.exe — searches common VS installation paths.
+# Plugin DLLs are placed in dist\server\Stubs\ so they can be loaded at runtime
+# without needing the user to have a compiler installed on the target server.
+
+function Find-ClExe {
+    # Try cl.exe on PATH first (VS Developer Command Prompt)
+    try {
+        $cl = (Get-Command cl.exe -ErrorAction Stop).Source
+        return $cl
+    } catch { }
+    # Search common VS install roots
+    $vsRoots = @(
+        "${env:ProgramFiles}\Microsoft Visual Studio",
+        "${env:ProgramFiles(x86)}\Microsoft Visual Studio"
+    )
+    foreach ($vsRoot in $vsRoots) {
+        if (-not (Test-Path $vsRoot)) { continue }
+        $found = Get-ChildItem $vsRoot -Recurse -Filter "cl.exe" -ErrorAction SilentlyContinue |
+                 Where-Object { $_.FullName -match "Hostx64\\x64|Hostx86\\x64" } |
+                 Select-Object -First 1
+        if ($found) { return $found.FullName }
+    }
+    return $null
+}
+
+$pluginCpps = Get-ChildItem $stubsSrc -Filter "plugin_*.cpp" -ErrorAction SilentlyContinue
+if ($pluginCpps -and $pluginCpps.Count -gt 0) {
+    Write-Step "Pre-compiling $($pluginCpps.Count) plugin(s) from Stubs/..."
+    $clExe = Find-ClExe
+    if ($clExe) {
+        Write-Host "  cl.exe: $clExe" -ForegroundColor DarkGray
+        foreach ($cpp in $pluginCpps) {
+            $baseName = [System.IO.Path]::GetFileNameWithoutExtension($cpp.Name)
+            $dllOut   = Join-Path $stubsDst "$baseName.dll"
+            $objOut   = Join-Path $stubsDst "$baseName.obj"
+            $args     = "`"$($cpp.FullName)`" /LD /O2 /GS- /MT /W0 /nologo /Fe`"$dllOut`" /Fo`"$objOut`" kernel32.lib /link /INCREMENTAL:NO /OPT:REF /OPT:ICF"
+            $psi = New-Object System.Diagnostics.ProcessStartInfo
+            $psi.FileName               = $clExe
+            $psi.Arguments              = $args
+            $psi.RedirectStandardOutput = $true
+            $psi.RedirectStandardError  = $true
+            $psi.UseShellExecute        = $false
+            $psi.CreateNoWindow         = $true
+            $proc = [System.Diagnostics.Process]::Start($psi)
+            $stdout = $proc.StandardOutput.ReadToEnd()
+            $stderr = $proc.StandardError.ReadToEnd()
+            $proc.WaitForExit()
+            if ($proc.ExitCode -eq 0 -and (Test-Path $dllOut)) {
+                $sz = [math]::Round((Get-Item $dllOut).Length / 1KB, 0)
+                Write-OK "  $baseName.dll ($sz KB)"
+                # Remove intermediate .obj so Stubs stay clean
+                Remove-Item $objOut -ErrorAction SilentlyContinue
+            } else {
+                Write-Host "  [!] $baseName compile failed (exit $($proc.ExitCode))" -ForegroundColor Yellow
+                if ($stdout) { Write-Host $stdout.TrimEnd() -ForegroundColor DarkGray }
+                if ($stderr) { Write-Host $stderr.TrimEnd() -ForegroundColor DarkGray }
+            }
+        }
+    } else {
+        Write-Host "[!] cl.exe not found — plugin DLLs not pre-compiled." -ForegroundColor Yellow
+        Write-Host "    Open a VS x64 Developer Command Prompt and re-run build.ps1." -ForegroundColor DarkGray
+    }
 }
 
 

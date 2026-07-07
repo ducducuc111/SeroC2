@@ -5893,9 +5893,9 @@ Read-Host 'Press Enter to close'
         Resources["AccentBrush"] = accentBrush;
         Resources["AccentColor"] = color;
 
-        // Aurora bar: visible only for SeroDark
+        // Aurora bar: visible for all dark themes, hidden for light themes
         if (AuroraBar != null)
-            AuroraBar.Visibility = name == "SeroDark" ? Visibility.Visible : Visibility.Collapsed;
+            AuroraBar.Visibility = _lightThemeKeys.Contains(name) ? Visibility.Collapsed : Visibility.Visible;
 
         // Update sidebar via DynamicResource so the binding in XAML updates automatically
         if (_themeSidebarColors.TryGetValue(name, out var sideHex))
@@ -6928,7 +6928,7 @@ Read-Host 'Press Enter to close'
             "WindowBgBrush", "TitleBgBrush", "TitleBorderBrush", "SectionBgBrush", "SectionBorderBrush",
             "ActivityBgBrush", "InputBgBrush", "InputBorderBrush", "ContentTextBrush", "LabelBrush",
             "FieldLabelBrush", "BtnBgBrush", "BtnBorderBrush", "BtnHoverBgBrush", "BtnHoverBorderBrush",
-            "BtnPressedBgBrush", "BtnFgBrush", "CardBgBrush", "ChartBgBrush", "ProgressTrackBrush",
+            "BtnPressedBgBrush", "BtnFgBrush", "BtnPrimaryBgBrush", "CardBgBrush", "ChartBgBrush", "ProgressTrackBrush",
             "ColHeaderBgBrush", "ColHeaderFgBrush", "ColHeaderBorderBrush",
             "AlternatingRowBgBrush", "RowSelBgBrush", "RowSelTextBrush", "RowSelBorderBrush", "FlagUnknownBrush",
             "ContainerCornerRadius"
@@ -6986,6 +6986,39 @@ Read-Host 'Press Enter to close'
         res["PrimaryGradient"]  = grad;
         wRes["PrimaryGradient"] = grad;
 
+        // Apply gradient as primary button background (themes that already set their own gradient are unaffected)
+        if (res["BtnPrimaryBgBrush"] is System.Windows.Media.SolidColorBrush)
+        {
+            res["BtnPrimaryBgBrush"]  = grad;
+            wRes["BtnPrimaryBgBrush"] = grad;
+        }
+
+        // Adapt aurora bar gradient stops to accent-derived palette
+        if (AuroraBar?.Fill is System.Windows.Media.LinearGradientBrush auroraFill
+            && !auroraFill.IsFrozen
+            && auroraFill.GradientStops.Count >= 7)
+        {
+            var cCyan = System.Windows.Media.Color.FromRgb(
+                (byte)Math.Max(color.R - 20, 0),
+                (byte)Math.Min(color.G + 60, 255),
+                (byte)Math.Min(color.B + 50, 255));
+            var cMid = System.Windows.Media.Color.FromRgb(
+                (byte)Math.Min(color.R + 20, 255),
+                (byte)Math.Max(color.G - 30, 0),
+                (byte)Math.Min(color.B + 15, 255));
+            var cPurple = System.Windows.Media.Color.FromRgb(
+                (byte)Math.Min(color.R + 90, 255),
+                (byte)Math.Max(color.G - 80, 0),
+                (byte)Math.Min(color.B + 60, 255));
+            auroraFill.GradientStops[0].Color = color;
+            auroraFill.GradientStops[1].Color = cCyan;
+            auroraFill.GradientStops[2].Color = cMid;
+            auroraFill.GradientStops[3].Color = cPurple;
+            auroraFill.GradientStops[4].Color = cMid;
+            auroraFill.GradientStops[5].Color = cCyan;
+            auroraFill.GradientStops[6].Color = color;
+        }
+
         // Container corner radius — sharp for classic themes, subtle rounding for modern ones
         var containerRadius = name switch
         {
@@ -7023,7 +7056,7 @@ Read-Host 'Press Enter to close'
             "WindowBgBrush", "TitleBgBrush", "TitleBorderBrush", "SectionBgBrush", "SectionBorderBrush",
             "ActivityBgBrush", "InputBgBrush", "InputBorderBrush", "ContentTextBrush", "LabelBrush",
             "FieldLabelBrush", "BtnBgBrush", "BtnBorderBrush", "BtnHoverBgBrush", "BtnHoverBorderBrush",
-            "BtnPressedBgBrush", "BtnFgBrush", "CardBgBrush", "ChartBgBrush", "ProgressTrackBrush",
+            "BtnPressedBgBrush", "BtnFgBrush", "BtnPrimaryBgBrush", "CardBgBrush", "ChartBgBrush", "ProgressTrackBrush",
             "AlternatingRowBgBrush", "RowSelBgBrush", "RowSelTextBrush", "RowSelBorderBrush",
             "ThemeFontFamily", "PrimaryGradient",
             "WindowOutlineBrush", "WindowOutlineThickness",

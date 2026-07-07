@@ -23,7 +23,9 @@ internal static class WindowResizer
     private const int GripSize      = 8; // pixels from edge
 
     [DllImport("user32.dll")] private static extern bool GetCursorPos(out POINT pt);
+    [DllImport("user32.dll")] private static extern bool GetWindowRect(nint hWnd, out RECT lpRect);
     [StructLayout(LayoutKind.Sequential)] private struct POINT { public int X, Y; }
+    [StructLayout(LayoutKind.Sequential)] private struct RECT  { public int Left, Top, Right, Bottom; }
 
     public static void Enable(Window window)
     {
@@ -37,24 +39,21 @@ internal static class WindowResizer
 
                 GetCursorPos(out var pt);
 
-                // Convert WPF logical coordinates to physical device pixels.
-                // GetCursorPos returns physical pixels; window.Left/ActualWidth are
-                // logical (device-independent) pixels. At 100% DPI they match, but at
-                // 125 %/150 %/etc. the mismatch makes the resize zone invade the content
-                // area, blocking all mouse input and showing a resize cursor everywhere.
-                var src  = HwndSource.FromHwnd(hwnd);
-                double dpiX = src?.CompositionTarget?.TransformToDevice.M11 ?? 1.0;
-                double dpiY = src?.CompositionTarget?.TransformToDevice.M22 ?? 1.0;
+                // GetWindowRect returns the window bounds in physical device pixels —
+                // the same coordinate space as GetCursorPos. This avoids any DPI
+                // conversion math and works correctly on every monitor regardless of
+                // per-monitor DPI scaling (125 %, 150 %, mixed setups, etc.).
+                GetWindowRect(hwnd, out var wr);
 
-                double left   = window.Left                         * dpiX;
-                double top    = window.Top                          * dpiY;
-                double right  = (window.Left + window.ActualWidth)  * dpiX;
-                double bottom = (window.Top  + window.ActualHeight) * dpiY;
+                // Scale the logical grip size to physical pixels so the grabbable
+                // border stays the same visual size at any DPI setting.
+                double dpi     = hwndSource.CompositionTarget?.TransformToDevice.M11 ?? 1.0;
+                double physGrip = GripSize * dpi;
 
-                bool onLeft   = pt.X <= left   + GripSize;
-                bool onRight  = pt.X >= right  - GripSize;
-                bool onTop    = pt.Y <= top    + GripSize;
-                bool onBottom = pt.Y >= bottom - GripSize;
+                bool onLeft   = pt.X <= wr.Left   + physGrip;
+                bool onRight  = pt.X >= wr.Right  - physGrip;
+                bool onTop    = pt.Y <= wr.Top    + physGrip;
+                bool onBottom = pt.Y >= wr.Bottom - physGrip;
 
                 if (onTop    && onLeft)  { handled = true; return HTTOPLEFT;     }
                 if (onTop    && onRight) { handled = true; return HTTOPRIGHT;    }

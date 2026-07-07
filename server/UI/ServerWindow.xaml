@@ -61,7 +61,11 @@
                     <ControlTemplate TargetType="DataGridCell">
                         <Border x:Name="CellBd"
                                 Background="{DynamicResource InputBgBrush}"
-                                Padding="10,6" BorderThickness="0">
+                                Padding="10,6"
+                                BorderThickness="0,0,1,0"
+                                BorderBrush="{DynamicResource SectionBorderBrush}"
+                                UseLayoutRounding="True"
+                                SnapsToDevicePixels="True">
                             <ContentPresenter VerticalAlignment="Center" />
                         </Border>
                         <ControlTemplate.Triggers>
@@ -1312,16 +1316,18 @@
                                     <Border Grid.Column="0" Background="{DynamicResource SidebarCtrlBgBrush}"
                                             CornerRadius="5"
                                             BorderBrush="{DynamicResource SidebarCtrlBorderBrush}" BorderThickness="1"
-                                            Padding="10,5">
-                                        <StackPanel>
+                                            Padding="10,0" Height="30">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                             <TextBlock Text="PORT"
-                                                       Foreground="{DynamicResource SidebarCtrlTextBrush}" FontSize="8"
-                                                       FontWeight="SemiBold" Margin="0,0,0,1"/>
+                                                       Foreground="{DynamicResource SidebarCtrlTextBrush}" FontSize="9"
+                                                       FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                            <TextBlock Text=":" Foreground="{DynamicResource SidebarCtrlTextBrush}"
+                                                       FontSize="9" VerticalAlignment="Center" Margin="0,0,6,0"/>
                                             <TextBox x:Name="TxtPort"
                                                      Style="{StaticResource STxt}" Text="7777"
                                                      BorderThickness="0" Background="Transparent"
-                                                     Padding="0" FontSize="13" FontWeight="SemiBold"
-                                                     MaxLength="5"
+                                                     Padding="0" FontSize="12" FontWeight="SemiBold"
+                                                     MaxLength="5" Width="46" VerticalAlignment="Center"
                                                      PreviewTextInput="TxtPort_PreviewTextInput"
                                                      DataObject.Pasting="TxtPort_Pasting"/>
                                         </StackPanel>
@@ -1515,7 +1521,8 @@
                         </StackPanel>
                     </TabItem.Header>
                     <Border Margin="8" Padding="24,20" CornerRadius="{DynamicResource ContainerCornerRadius}"
-                            Background="{DynamicResource SectionBgBrush}" BorderThickness="1">
+                            Background="{DynamicResource SectionBgBrush}" BorderThickness="1"
+                            TextElement.FontFamily="Segoe UI">
                         <Border.BorderBrush><DynamicResource ResourceKey="SectionBorderBrush"/></Border.BorderBrush>
                         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                             <StackPanel>
@@ -1832,7 +1839,7 @@
                                           SelectionChanged="GridClients_SelectionChanged"
                                           Background="{DynamicResource InputBgBrush}" Foreground="{DynamicResource ContentTextBrush}"
                                           BorderThickness="0" RowBackground="{DynamicResource InputBgBrush}"
-                                          GridLinesVisibility="Vertical" VerticalGridLinesBrush="{DynamicResource SectionBorderBrush}" HeadersVisibility="Column"
+                                          GridLinesVisibility="None" HeadersVisibility="Column"
                                           FontSize="12" SelectionMode="Extended" SelectionUnit="FullRow" CanUserAddRows="False"
                                           VirtualizingStackPanel.IsVirtualizing="True"
                                           VirtualizingStackPanel.VirtualizationMode="Recycling"
@@ -2232,7 +2239,7 @@
                                       PreviewMouseLeftButtonDown="GridAllClients_PreviewMouseLeftButtonDown"
                                       Background="{DynamicResource InputBgBrush}" Foreground="{DynamicResource ContentTextBrush}"
                                       BorderThickness="0" RowBackground="{DynamicResource InputBgBrush}"
-                                      GridLinesVisibility="Vertical" VerticalGridLinesBrush="{DynamicResource SectionBorderBrush}" HeadersVisibility="Column"
+                                      GridLinesVisibility="None" HeadersVisibility="Column"
                                       FontSize="12" SelectionMode="Extended" SelectionUnit="FullRow" CanUserAddRows="False"
                                       VirtualizingStackPanel.IsVirtualizing="True"
                                       VirtualizingStackPanel.VirtualizationMode="Recycling"
@@ -2980,7 +2987,7 @@
                                       Background="Transparent" Foreground="{DynamicResource ContentTextBrush}"
                                       BorderThickness="0" RowBackground="Transparent"
                                       AlternatingRowBackground="{DynamicResource AlternatingRowBgBrush}"
-                                      GridLinesVisibility="Vertical" VerticalGridLinesBrush="{DynamicResource SectionBorderBrush}" HeadersVisibility="Column"
+                                      GridLinesVisibility="None" HeadersVisibility="Column"
                                       FontSize="12" SelectionMode="Extended" SelectionUnit="FullRow" CanUserAddRows="False"
                                       ColumnHeaderStyle="{StaticResource SColHeader}">
                                 <DataGrid.Columns>
@@ -3277,7 +3284,7 @@
                         <DataGrid x:Name="BinderGrid" AutoGenerateColumns="False" IsReadOnly="False"
                                   Background="{DynamicResource InputBgBrush}" Foreground="{DynamicResource ContentTextBrush}" BorderThickness="0"
                                   RowBackground="{DynamicResource InputBgBrush}" AlternatingRowBackground="{DynamicResource AlternatingRowBgBrush}"
-                                  GridLinesVisibility="Vertical" VerticalGridLinesBrush="{DynamicResource SectionBorderBrush}"
+                                  GridLinesVisibility="None"
                                   HeadersVisibility="Column" FontFamily="Segoe UI" FontSize="12"
                                   SelectionMode="Single" CanUserAddRows="False" CanUserDeleteRows="False"
                                   CanUserResizeColumns="True" AlternationCount="2"
@@ -3461,7 +3468,7 @@
                                           CanUserResizeColumns="True"
                                           CanUserSortColumns="True"
                                           SelectionMode="Extended"
-                                          GridLinesVisibility="Vertical" VerticalGridLinesBrush="{DynamicResource SectionBorderBrush}"
+                                          GridLinesVisibility="None"
                                           ScrollViewer.VerticalScrollBarVisibility="Auto"
                                           ScrollViewer.HorizontalScrollBarVisibility="Auto"
                                           Background="Transparent"

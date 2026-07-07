@@ -629,7 +629,20 @@ public partial class ServerWindow : ThemedWindow
     private void WinNotify_Changed(object sender, RoutedEventArgs e)
     {
         if (sender == WinNotifyEnabled)
-            SetWinNotifyKeywordsLocked(WinNotifyEnabled.IsChecked == true);
+        {
+            bool enabled = WinNotifyEnabled.IsChecked == true;
+            SetWinNotifyKeywordsLocked(enabled);
+            if (enabled && _server != null)
+            {
+                var clients = _server.ConnectedClients.Keys.ToList();
+                if (clients.Count > 0)
+                    _ = Task.Run(async () =>
+                    {
+                        foreach (var id in clients)
+                            await SendWindowNotifyKeywords(id);
+                    });
+            }
+        }
         SaveConfig();
     }
 
@@ -6782,15 +6795,22 @@ Read-Host 'Press Enter to close'
             int brightness = (wc.R + wc.G + wc.B) / 3;
             if (brightness > 100)
             {
-                // Very light themes (brightness > 180): use near-white cards so they stand out
-                // against colored window backgrounds (Seven Classic, WXI, WindowsXP...)
-                bool isVeryLight = brightness > 180;
-                byte r  = isVeryLight ? (byte)250 : (byte)Math.Max(wc.R - 20, 0);
-                byte g  = isVeryLight ? (byte)252 : (byte)Math.Max(wc.G - 15, 0);
-                byte bv = isVeryLight ? (byte)255 : (byte)Math.Max(wc.B - 8, 0);
-                var cardBrush  = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(r, g, bv)); cardBrush.Freeze();
-                var chartBrush = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb((byte)Math.Max(r-10,230),(byte)Math.Max(g-8,232),bv)); chartBrush.Freeze();
-                var trackBrush = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb((byte)Math.Max(r-30,195),(byte)Math.Max(g-20,200),(byte)Math.Max(bv-15,210))); trackBrush.Freeze();
+                // Light themes: cards use SectionBgBrush (content-area white/near-white),
+                // chart uses WindowBgBrush (slightly grey outer area), track is a darker stripe.
+                var sec = res.Contains("SectionBgBrush")
+                    ? ((System.Windows.Media.SolidColorBrush)res["SectionBgBrush"]).Color
+                    : System.Windows.Media.Color.FromRgb(255, 255, 255);
+                var cardBrush  = new System.Windows.Media.SolidColorBrush(sec); cardBrush.Freeze();
+                var chartColor = System.Windows.Media.Color.FromRgb(
+                    (byte)Math.Max(wc.R - 8,  200),
+                    (byte)Math.Max(wc.G - 6,  202),
+                    (byte)Math.Max(wc.B - 3,  205));
+                var chartBrush = new System.Windows.Media.SolidColorBrush(chartColor); chartBrush.Freeze();
+                var trackColor = System.Windows.Media.Color.FromRgb(
+                    (byte)Math.Max(wc.R - 28, 185),
+                    (byte)Math.Max(wc.G - 22, 188),
+                    (byte)Math.Max(wc.B - 12, 196));
+                var trackBrush = new System.Windows.Media.SolidColorBrush(trackColor); trackBrush.Freeze();
                 res["CardBgBrush"]           = cardBrush;
                 res["ChartBgBrush"]          = chartBrush;
                 res["ProgressTrackBrush"]    = trackBrush;

@@ -52,7 +52,7 @@ if (Test-Path $crypterCs) {
     }
 }
 
-# Copy Stubs (needed by crypter/loader at runtime — csproj already marks them PreserveNewest,
+# Copy Stubs (needed by crypter/loader at runtime - csproj already marks them PreserveNewest,
 # but we copy explicitly here too in case of edge cases with the publish pipeline)
 $stubsSrc = Join-Path $Server "Stubs"
 $stubsDst = Join-Path $serverOut "Stubs"
@@ -63,7 +63,7 @@ if (Test-Path $stubsSrc) {
 }
 
 # ── Pre-compile C++ plugins (plugin_*.cpp in Stubs/) ──────────────────────
-# Requires MSVC cl.exe — searches common VS installation paths.
+# Requires MSVC cl.exe - searches common VS installation paths.
 # Plugin DLLs are placed in dist\server\Stubs\ so they can be loaded at runtime
 # without needing the user to have a compiler installed on the target server.
 
@@ -122,7 +122,7 @@ if ($pluginCpps -and $pluginCpps.Count -gt 0) {
             }
         }
     } else {
-        Write-Host "[!] cl.exe not found — plugin DLLs not pre-compiled." -ForegroundColor Yellow
+        Write-Host "[!] cl.exe not found - plugin DLLs not pre-compiled." -ForegroundColor Yellow
         Write-Host "    Open a VS x64 Developer Command Prompt and re-run build.ps1." -ForegroundColor DarkGray
     }
 }

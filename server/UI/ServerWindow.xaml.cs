@@ -522,7 +522,6 @@ public partial class ServerWindow : ThemedWindow
     {
         var client = _server?.ConnectedClients.GetValueOrDefault(clientId);
         var user   = client != null ? $"{client.Username}[{client.MachineName}]@{client.IP}" : clientId;
-        var ip     = client?.IP ?? clientId;
         var entry  = new WinNotifyEntry
         {
             Time       = DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss"),

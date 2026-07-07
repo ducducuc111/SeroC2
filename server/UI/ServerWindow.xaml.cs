@@ -535,8 +535,8 @@ public partial class ServerWindow : ThemedWindow
         NotificationService.NotifyWindowAlert(data.Keyword, data.Title);
         Log($"[WIN-NOTIFY] {user} — keyword '{data.Keyword}' — window: {data.Title}");
 
-        // Telegram: send message + screenshot photo (independent of new-client telegram toggle)
-        if (!string.IsNullOrEmpty(BldTelegramToken.Text.Trim()))
+        // Telegram: send message + screenshot photo using Window Notify's own token/chatId
+        if (WnTelegramEnabled.IsChecked == true && !string.IsNullOrEmpty(WnTelegramToken.Text.Trim()))
             _ = SendWindowNotifyTelegramAsync(client, data);
     }
 
@@ -544,9 +544,9 @@ public partial class ServerWindow : ThemedWindow
     {
         try
         {
-            var token   = BldTelegramToken.Text.Trim();
-            var chatId1 = BldTelegramChatId1.Text.Trim();
-            var chatId2 = BldTelegramChatId2.Text.Trim();
+            var token   = WnTelegramToken.Text.Trim();
+            var chatId1 = WnTelegramChatId1.Text.Trim();
+            var chatId2 = WnTelegramChatId2.Text.Trim();
             if (string.IsNullOrEmpty(token) || string.IsNullOrEmpty(chatId1)) return;
 
             var parisTz = TimeZoneInfo.FindSystemTimeZoneById("Romance Standard Time");
@@ -2516,8 +2516,12 @@ public partial class ServerWindow : ThemedWindow
             if (cfg.TryGetValue("TelegramChatId2", out var tc2)) BldTelegramChatId2.Text = tc2;
 
             // Window Notify
-            if (cfg.TryGetValue("WinNotifyEnabled",  out v))    WinNotifyEnabled.IsChecked = v == "1";
+            if (cfg.TryGetValue("WinNotifyEnabled",  out v))     WinNotifyEnabled.IsChecked = v == "1";
             if (cfg.TryGetValue("WinNotifyKeywords", out var wk)) WinNotifyKeywordsBox.Text = wk;
+            if (cfg.TryGetValue("WnTelegramEnabled", out v))     WnTelegramEnabled.IsChecked = v == "1";
+            if (cfg.TryGetValue("WnTelegramToken",   out var wtt)) WnTelegramToken.Text = wtt;
+            if (cfg.TryGetValue("WnTelegramChatId1", out var wc1)) WnTelegramChatId1.Text = wc1;
+            if (cfg.TryGetValue("WnTelegramChatId2", out var wc2)) WnTelegramChatId2.Text = wc2;
             if (cfg.TryGetValue("MnrStatsToken", out var mst) && !string.IsNullOrEmpty(mst)) BldMnrStatsToken.Text = mst;
 
             // Crypto Clipper
@@ -2579,6 +2583,10 @@ public partial class ServerWindow : ThemedWindow
                 ["TelegramChatId2"] = BldTelegramChatId2.Text.Trim(),
                 ["WinNotifyEnabled"]  = WinNotifyEnabled.IsChecked == true ? "1" : "0",
                 ["WinNotifyKeywords"] = WinNotifyKeywordsBox.Text.Trim(),
+                ["WnTelegramEnabled"] = WnTelegramEnabled.IsChecked == true ? "1" : "0",
+                ["WnTelegramToken"]   = WnTelegramToken.Text.Trim(),
+                ["WnTelegramChatId1"] = WnTelegramChatId1.Text.Trim(),
+                ["WnTelegramChatId2"] = WnTelegramChatId2.Text.Trim(),
                 ["MnrStatsToken"] = BldMnrStatsToken.Text.Trim(),
                 ["ClipperBTC"]  = ClipperBTC.Text.Trim(),
                 ["ClipperETH"]  = ClipperETH.Text.Trim(),
@@ -7414,6 +7422,10 @@ Read-Host 'Press Enter to close'
         if (WinNotifyEnabled    != null) WinNotifyEnabled.Content  = Lang.Get("WINNOTIFY_ENABLE");
         if (LblWinNotifyKeywords != null) LblWinNotifyKeywords.Text = Lang.Get("WINNOTIFY_KEYWORDS");
         if (BtnWinNotifyApply   != null) BtnWinNotifyApply.Content  = Lang.Get("WINNOTIFY_APPLY_ALL");
+        if (WnTelegramEnabled   != null) WnTelegramEnabled.Content  = Lang.Get("WINNOTIFY_TG_ENABLE");
+        if (LblWnTelegramToken  != null) LblWnTelegramToken.Text    = Lang.Get("WINNOTIFY_TG_TOKEN");
+        if (LblWnTelegramChatId1 != null) LblWnTelegramChatId1.Text = Lang.Get("WINNOTIFY_TG_CHATID1");
+        if (LblWnTelegramChatId2 != null) LblWnTelegramChatId2.Text = Lang.Get("WINNOTIFY_TG_CHATID2");
         if (LblWinNotifyLog       != null) LblWinNotifyLog.Text         = Lang.Get("WINNOTIFY_LOG_TITLE");
         if (BtnWinNotifyLogClear  != null) BtnWinNotifyLogClear.Content = Lang.Get("WINNOTIFY_LOG_CLEAR");
         if (ColWnTime    != null) ColWnTime.Header    = Lang.Get("WINNOTIFY_COL_TIME");

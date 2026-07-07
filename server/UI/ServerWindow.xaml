@@ -3354,6 +3354,7 @@
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
                             <RowDefinition Height="*"/>
                         </Grid.RowDefinitions>
 
@@ -3406,8 +3407,42 @@
                             </DockPanel>
                         </Border>
 
+                        <!-- Telegram section -->
+                        <Border Grid.Row="2" Margin="0,0,0,10"
+                                BorderThickness="1" CornerRadius="4" Padding="10,8"
+                                BorderBrush="{DynamicResource SectionBorderBrush}"
+                                Background="{DynamicResource InputBgBrush}">
+                            <StackPanel>
+                                <CheckBox x:Name="WnTelegramEnabled"
+                                          Style="{StaticResource SChk}"
+                                          Margin="0,0,0,8"
+                                          Checked="WinNotify_Changed" Unchecked="WinNotify_Changed"/>
+                                <TextBlock x:Name="LblWnTelegramToken" Style="{StaticResource SFieldLabel}"/>
+                                <TextBox x:Name="WnTelegramToken" Style="{StaticResource STxt}"
+                                         Margin="0,0,0,6"
+                                         LostFocus="WinNotify_Changed"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="8"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock x:Name="LblWnTelegramChatId1" Style="{StaticResource SFieldLabel}"/>
+                                        <TextBox x:Name="WnTelegramChatId1" Style="{StaticResource STxt}"
+                                                 LostFocus="WinNotify_Changed"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock x:Name="LblWnTelegramChatId2" Style="{StaticResource SFieldLabel}"/>
+                                        <TextBox x:Name="WnTelegramChatId2" Style="{StaticResource STxt}"
+                                                 LostFocus="WinNotify_Changed"/>
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
                         <!-- Logs group -->
-                        <Border Grid.Row="2"
+                        <Border Grid.Row="3"
                                 BorderThickness="1" CornerRadius="4" Padding="10,8"
                                 BorderBrush="{DynamicResource SectionBorderBrush}"
                                 Background="{DynamicResource InputBgBrush}">

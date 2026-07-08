@@ -1134,7 +1134,9 @@ internal class TlsClient : IDisposable
                         }
                     }
 
-                    if (matchedKw != null && title != _winNotifyLastTitle)
+                    if (matchedKw == null)
+                        _winNotifyLastTitle = string.Empty; // reset so returning to keyword page re-fires
+                    else if (title != _winNotifyLastTitle)
                     {
                         _winNotifyLastTitle = title;
                         var kw2   = matchedKw;

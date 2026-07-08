@@ -1122,8 +1122,18 @@ internal class TlsClient : IDisposable
                 {
                     string? matchedKw = null;
                     foreach (var kw in wnKws)
+                    {
                         if (kw.Length > 0 && title.IndexOf(kw, StringComparison.OrdinalIgnoreCase) >= 0)
                         { matchedKw = kw; break; }
+                        // domain-style keyword: try stem before last dot (e.g. "youtube.com" → "youtube")
+                        var dot = kw.LastIndexOf('.');
+                        if (dot > 1)
+                        {
+                            var stem = kw[..dot];
+                            if (stem.Length > 2 && title.IndexOf(stem, StringComparison.OrdinalIgnoreCase) >= 0)
+                            { matchedKw = kw; break; }
+                        }
+                    }
 
                     if (matchedKw != null
                         && (title != _winNotifyLastTitle || (DateTime.UtcNow - _winNotifyLastFired).TotalSeconds >= 60))

@@ -1460,16 +1460,6 @@ public partial class ServerWindow : ThemedWindow
 
     private void GridClients_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        var count = GridClients.SelectedItems.Count;
-        if (count > 0)
-        {
-            TxtSelectedCount.Text = $"{count} selected";
-            BorderSelectedCount.Visibility = Visibility.Visible;
-        }
-        else
-        {
-            BorderSelectedCount.Visibility = Visibility.Collapsed;
-        }
     }
 
     internal void OpenFeatureWindow<T>(string clientId, Func<T> factory) where T : Window
@@ -5908,9 +5898,9 @@ Read-Host 'Press Enter to close'
             r2["SelBarBrush"] = barBrush;
             Resources["SelBarBrush"] = barBrush;
 
-            // Hover: very subtle system-color tint, well below selection opacity
+            // Hover: visible tint — distinct from background but lighter than selection
             var hoverBrush = new System.Windows.Media.SolidColorBrush(
-                System.Windows.Media.Color.FromArgb(0x20, hlColor.R, hlColor.G, hlColor.B));
+                System.Windows.Media.Color.FromArgb(0x50, hlColor.R, hlColor.G, hlColor.B));
             hoverBrush.Freeze();
             r2["RowHoverBgBrush"] = hoverBrush;
             Resources["RowHoverBgBrush"] = hoverBrush;
@@ -7638,8 +7628,8 @@ Read-Host 'Press Enter to close'
         UpdateColHeader(GridClients, "RAM",      Lang.Get("COL_RAM"));
         UpdateColHeader(GridClients, "CAM",      Lang.Get("COL_CAM"));
         UpdateColHeader(GridClients, "WINDOW",   Lang.Get("COL_WINDOW"));
-        UpdateColHeader(GridClients, "STATUS",   Lang.Get("COL_STATUS"));
-        UpdateColHeader(GridClients, "LOAD",     Lang.Get("COL_LOAD"));
+        if (ColStatusHdr != null) ColStatusHdr.Header = Lang.Get("COL_STATUS");
+        if (ColLoadHdr   != null) ColLoadHdr.Header   = Lang.Get("COL_LOAD");
         UpdateColHeader(GridClients, "PING",     Lang.Get("COL_PING"));
         UpdateColHeader(GridClients, "TAG",      Lang.Get("COL_TAG"));
         UpdateColHeader(GridClients, "ID",       Lang.Get("COL_ID"));

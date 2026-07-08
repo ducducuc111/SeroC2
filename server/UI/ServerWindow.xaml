@@ -1529,12 +1529,12 @@
                             <TextBlock Text="Dashboard"/>
                         </StackPanel>
                     </TabItem.Header>
-                    <Border Margin="8" Padding="24,20" CornerRadius="{DynamicResource ContainerCornerRadius}"
+                    <Border Margin="8" Padding="16,14" CornerRadius="{DynamicResource ContainerCornerRadius}"
                             Background="{DynamicResource SectionBgBrush}" BorderThickness="1"
                             TextElement.FontFamily="Segoe UI">
                         <Border.BorderBrush><DynamicResource ResourceKey="SectionBorderBrush"/></Border.BorderBrush>
-                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                            <StackPanel>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
+                            <StackPanel MinWidth="520">
 
                                 <!-- Header -->
                                 <Grid Margin="0,0,0,16">
@@ -1548,7 +1548,7 @@
                                 <!-- Row 1: 4 stat cards -->
                                 <Grid Margin="0,0,0,10">
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/>
+                                        <ColumnDefinition MinWidth="120"/><ColumnDefinition MinWidth="120"/><ColumnDefinition MinWidth="120"/><ColumnDefinition MinWidth="120"/>
                                     </Grid.ColumnDefinitions>
 
                                     <!-- ONLINE -->
@@ -1561,7 +1561,7 @@
                                                     <TextBlock Text="&#xE839;" FontFamily="Segoe MDL2 Assets, Segoe Fluent Icons" Foreground="#22C55E" FontSize="11" Margin="0,0,6,0" VerticalAlignment="Center"/>
                                                     <TextBlock x:Name="DashLblOnline" Text="ONLINE" Foreground="{DynamicResource LabelBrush}" FontSize="9" FontWeight="SemiBold" VerticalAlignment="Center"/>
                                                 </StackPanel>
-                                                <TextBlock x:Name="DashOnline" Text="0" Foreground="#22C55E" FontSize="34" FontWeight="Bold" Margin="0,5,0,0"/>
+                                                <TextBlock x:Name="DashOnline" Text="0" Foreground="#22C55E" FontSize="34" FontWeight="Bold" Margin="0,5,0,0" TextWrapping="Wrap"/>
                                                 <TextBlock x:Name="DashSubOnline" Text="connected now" Foreground="{DynamicResource LabelBrush}" FontSize="9" Margin="0,3,0,0"/>
                                             </StackPanel>
                                         </Grid>
@@ -1577,7 +1577,7 @@
                                                     <TextBlock Text="&#xE716;" FontFamily="Segoe MDL2 Assets, Segoe Fluent Icons" Foreground="{DynamicResource AccentBrush}" FontSize="11" Margin="0,0,6,0" VerticalAlignment="Center"/>
                                                     <TextBlock x:Name="DashLblTotal" Text="TOTAL SEEN" Foreground="{DynamicResource LabelBrush}" FontSize="9" FontWeight="SemiBold" VerticalAlignment="Center"/>
                                                 </StackPanel>
-                                                <TextBlock x:Name="DashTotal" Text="0" Foreground="{DynamicResource AccentBrush}" FontSize="34" FontWeight="Bold" Margin="0,5,0,0"/>
+                                                <TextBlock x:Name="DashTotal" Text="0" Foreground="{DynamicResource AccentBrush}" FontSize="34" FontWeight="Bold" Margin="0,5,0,0" TextWrapping="Wrap"/>
                                                 <TextBlock x:Name="DashSubTotal" Text="unique clients" Foreground="{DynamicResource LabelBrush}" FontSize="9" Margin="0,3,0,0"/>
                                             </StackPanel>
                                         </Grid>
@@ -1593,7 +1593,7 @@
                                                     <TextBlock Text="&#xE945;" FontFamily="Segoe MDL2 Assets, Segoe Fluent Icons" Foreground="#F59E0B" FontSize="11" Margin="0,0,6,0" VerticalAlignment="Center"/>
                                                     <TextBlock x:Name="DashLblNew24h" Text="NEW 24H" Foreground="{DynamicResource LabelBrush}" FontSize="9" FontWeight="SemiBold" VerticalAlignment="Center"/>
                                                 </StackPanel>
-                                                <TextBlock x:Name="DashNew24h" Text="0" Foreground="#F59E0B" FontSize="34" FontWeight="Bold" Margin="0,5,0,0"/>
+                                                <TextBlock x:Name="DashNew24h" Text="0" Foreground="#F59E0B" FontSize="34" FontWeight="Bold" Margin="0,5,0,0" TextWrapping="Wrap"/>
                                                 <TextBlock x:Name="DashSubNew24h" Text="connections today" Foreground="{DynamicResource LabelBrush}" FontSize="9" Margin="0,3,0,0"/>
                                             </StackPanel>
                                         </Grid>
@@ -1619,9 +1619,9 @@
                                 <!-- Row 2: chart + OS breakdown -->
                                 <Grid Margin="0,0,0,10">
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="3*"/>
+                                        <ColumnDefinition Width="3*" MinWidth="200"/>
                                         <ColumnDefinition Width="10"/>
-                                        <ColumnDefinition Width="2*"/>
+                                        <ColumnDefinition Width="180" MinWidth="160"/>
                                     </Grid.ColumnDefinitions>
 
                                     <!-- Activity chart -->
@@ -1698,7 +1698,7 @@
                                 <!-- Row 3: mini stat pills -->
                                 <Grid>
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/>
+                                        <ColumnDefinition MinWidth="110"/><ColumnDefinition MinWidth="110"/><ColumnDefinition MinWidth="110"/><ColumnDefinition MinWidth="110"/>
                                     </Grid.ColumnDefinitions>
 
                                     <Border Grid.Column="0" Background="{DynamicResource CardBgBrush}" CornerRadius="{DynamicResource ContainerCornerRadius}" Margin="0,0,9,0"
@@ -1781,9 +1781,6 @@
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="40" />
                                     </Grid.ColumnDefinitions>
-                                    <Border Grid.Column="0" x:Name="BorderSelectedCount" Background="{DynamicResource NavSelBgBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="4" Padding="8,4" Margin="10,0,0,0" VerticalAlignment="Center" Visibility="Collapsed">
-                                        <TextBlock x:Name="TxtSelectedCount" Foreground="{DynamicResource AccentBrush}" FontSize="11" FontFamily="Segoe UI" FontWeight="Bold" VerticalAlignment="Center" />
-                                    </Border>
                                     <TextBlock Grid.Column="1" Text="&#xE721;" FontFamily="Segoe MDL2 Assets, Segoe Fluent Icons" FontSize="14"
                                                HorizontalAlignment="Center" VerticalAlignment="Center"
                                                Foreground="{DynamicResource LabelBrush}" />
@@ -1895,35 +1892,39 @@
                                             </DataGridTemplateColumn.CellTemplate>
                                         </DataGridTemplateColumn>
                                         <!-- STATUS: person silhouette icon — Green=active, Yellow=idle, Grey=AFK; orange dot = operator has session open -->
-                                        <DataGridTemplateColumn Header="STATUS" Width="52" MinWidth="52" CanUserSort="True" SortMemberPath="StatusColor" CanUserResize="True">
+                                        <DataGridTemplateColumn x:Name="ColStatusHdr" Header="STATUS" Width="95" MinWidth="70" CanUserSort="True" SortMemberPath="StatusColor" CanUserResize="True">
                                             <DataGridTemplateColumn.CellTemplate>
                                                 <DataTemplate>
-                                                    <Grid Width="22" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                          ToolTip="{Binding StatusTooltip}">
-                                                        <Viewbox Width="11" Height="13"
-                                                                 HorizontalAlignment="Left" VerticalAlignment="Center">
+                                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                                ToolTip="{Binding StatusTooltip}">
+                                                        <Viewbox Width="11" Height="13" VerticalAlignment="Center" Margin="0,0,4,0">
                                                             <Canvas Width="8" Height="10">
                                                                 <Path x:Name="PersonIcon"
                                                                       Data="M6,2.5 A2,2 0 1 0 2,2.5 A2,2 0 1 0 6,2.5 Z M0,10 C0,5.5 2,5 4,5 C6,5 8,5.5 8,10 Z"
                                                                       Fill="#22C55E"/>
                                                             </Canvas>
                                                         </Viewbox>
-                                                        <!-- Orange dot: visible when operator has a feature window open on this client -->
-                                                        <Ellipse x:Name="BusyDot" Width="6" Height="6"
+                                                        <Ellipse x:Name="BusyDot" Width="5" Height="5"
                                                                  Fill="#F97316" Stroke="#0A0A0A" StrokeThickness="0.5"
-                                                                 HorizontalAlignment="Right" VerticalAlignment="Top"
+                                                                 VerticalAlignment="Center" Margin="0,0,3,0"
                                                                  Visibility="Collapsed">
                                                             <Ellipse.Effect>
                                                                 <DropShadowEffect Color="#F97316" BlurRadius="4" ShadowDepth="0" Opacity="0.8"/>
                                                             </Ellipse.Effect>
                                                         </Ellipse>
-                                                    </Grid>
+                                                        <TextBlock x:Name="StatusTxt" Text="Actif" FontSize="10"
+                                                                   Foreground="#22C55E" VerticalAlignment="Center"/>
+                                                    </StackPanel>
                                                     <DataTemplate.Triggers>
                                                         <DataTrigger Binding="{Binding StatusColor}" Value="Yellow">
-                                                            <Setter TargetName="PersonIcon" Property="Fill" Value="#F59E0B"/>
+                                                            <Setter TargetName="PersonIcon" Property="Fill"       Value="#F59E0B"/>
+                                                            <Setter TargetName="StatusTxt"  Property="Text"       Value="Inactif"/>
+                                                            <Setter TargetName="StatusTxt"  Property="Foreground" Value="#F59E0B"/>
                                                         </DataTrigger>
                                                         <DataTrigger Binding="{Binding StatusColor}" Value="Grey">
-                                                            <Setter TargetName="PersonIcon" Property="Fill" Value="#6B7280"/>
+                                                            <Setter TargetName="PersonIcon" Property="Fill"       Value="#6B7280"/>
+                                                            <Setter TargetName="StatusTxt"  Property="Text"       Value="Absent"/>
+                                                            <Setter TargetName="StatusTxt"  Property="Foreground" Value="#6B7280"/>
                                                         </DataTrigger>
                                                         <DataTrigger Binding="{Binding IsOperatorBusy}" Value="True">
                                                             <Setter TargetName="BusyDot" Property="Visibility" Value="Visible"/>
@@ -1945,19 +1946,16 @@
                                             </DataGridTemplateColumn.CellStyle>
                                             <DataGridTemplateColumn.CellTemplate>
                                                 <DataTemplate>
-                                                    <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
-                                                        <dx:DXImage x:Name="CamDxIcon"
-                                                                    Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Electronics_Video.svg'}"
-                                                                    Width="14" Height="14" Visibility="Collapsed"/>
-                                                        <TextBlock x:Name="CamTxt"
-                                                                   Text="{Binding CameraIcon}" FontSize="11"
-                                                                   Foreground="{DynamicResource LabelBrush}"
-                                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                    </Grid>
+                                                    <TextBlock x:Name="CamTxt" Text="—" FontSize="11"
+                                                               Foreground="{DynamicResource LabelBrush}"
+                                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                     <DataTemplate.Triggers>
                                                         <DataTrigger Binding="{Binding CameraStatus}" Value="Yes">
-                                                            <Setter TargetName="CamDxIcon" Property="Visibility" Value="Visible"/>
-                                                            <Setter TargetName="CamTxt"    Property="Visibility" Value="Collapsed"/>
+                                                            <Setter TargetName="CamTxt" Property="Text"       Value="Oui"/>
+                                                            <Setter TargetName="CamTxt" Property="Foreground" Value="#22C55E"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding CameraStatus}" Value="No">
+                                                            <Setter TargetName="CamTxt" Property="Text" Value="Non"/>
                                                         </DataTrigger>
                                                     </DataTemplate.Triggers>
                                                 </DataTemplate>
@@ -1965,7 +1963,7 @@
                                         </DataGridTemplateColumn>
                                         <DataGridTextColumn Header="CPU"      Binding="{Binding CpuDisplay}"                          Width="130" MinWidth="60" MaxWidth="280" FontSize="11"/>
                                         <!-- LOAD: real-time CPU usage %, coloured via CpuBrush -->
-                                        <DataGridTemplateColumn Header="LOAD" Width="55" SortMemberPath="CpuUsage">
+                                        <DataGridTemplateColumn x:Name="ColLoadHdr" Header="LOAD" Width="55" SortMemberPath="CpuUsage">
                                             <DataGridTemplateColumn.CellStyle>
                                                 <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}"/>
                                             </DataGridTemplateColumn.CellStyle>
@@ -3396,14 +3394,14 @@
                                                 Style="{StaticResource SBtn}"
                                                 ToolTip="Add keyword"
                                                 Click="BtnWinNotifyAdd_Click">
-                                            <dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Add.svg'}" Width="12" Height="12"/>
+                                            <TextBlock Text="+" FontSize="14" FontWeight="Bold" VerticalAlignment="Center" HorizontalAlignment="Center"/>
                                         </Button>
                                         <Button x:Name="BtnWinNotifyRemove" Width="26" Height="26"
                                                 Style="{StaticResource SBtn}"
                                                 Margin="4,0,0,0"
                                                 ToolTip="Remove selected"
                                                 Click="BtnWinNotifyRemove_Click">
-                                            <dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Remove.svg'}" Width="12" Height="12"/>
+                                            <TextBlock Text="−" FontSize="14" FontWeight="Bold" VerticalAlignment="Center" HorizontalAlignment="Center"/>
                                         </Button>
                                     </StackPanel>
                                 </Grid>

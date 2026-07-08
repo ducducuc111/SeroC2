@@ -144,26 +144,11 @@ internal sealed class RubberBandAdorner : Adorner
         var clipped    = Rect.Intersect(_rect, gridBounds);
         if (clipped.IsEmpty) return;
 
-        SolidColorBrush fill, stroke;
-        var theme = DevExpress.Xpf.Core.ApplicationThemeHelper.ApplicationThemeName ?? "";
-        bool isLight = theme is "Seven" or "VS2017Light" or "Office2016Colorful"
-                               or "Office2019White" or "Office2019Colorful"
-                               or "Office2010Blue" or "Office2010Silver"
-                               or "Office2013" or "DXStyle";
-        if (isLight)
-        {
-            // Windows Explorer-style selection: translucent blue fill, solid blue border
-            fill   = new SolidColorBrush(Color.FromArgb(45,  0x00, 0x78, 0xD7));
-            stroke = new SolidColorBrush(Color.FromArgb(200, 0x00, 0x78, 0xD7));
-        }
-        else
-        {
-            var accent = TryFindResource("AccentColor") is Color c
-                ? c
-                : Color.FromRgb(0x59, 0xA8, 0xFF);
-            fill   = new SolidColorBrush(Color.FromArgb(50,  accent.R, accent.G, accent.B));
-            stroke = new SolidColorBrush(Color.FromArgb(210, accent.R, accent.G, accent.B));
-        }
+        // Match rubber band to row selection color (set per-theme in ApplyTheme)
+        var selColor = (_grid.TryFindResource("RowSelBgBrush") as SolidColorBrush)?.Color
+                       ?? Color.FromRgb(0x00, 0x78, 0xD7);
+        var fill   = new SolidColorBrush(Color.FromArgb(50,  selColor.R, selColor.G, selColor.B));
+        var stroke = new SolidColorBrush(Color.FromArgb(210, selColor.R, selColor.G, selColor.B));
         dc.DrawRectangle(fill, new System.Windows.Media.Pen(stroke, 1.0), clipped);
     }
 }

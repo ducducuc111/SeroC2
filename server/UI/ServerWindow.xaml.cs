@@ -512,7 +512,7 @@ public partial class ServerWindow : ThemedWindow
         var keywords = raw.Split(new char[]{',','\n','\r'}, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         if (keywords.Length == 0)
         {
-            Dispatcher.BeginInvoke(() => Log($"[WIN-NOTIFY] No keywords configured — nothing sent to {clientId}."));
+            _ = Dispatcher.BeginInvoke(() => Log($"[WIN-NOTIFY] No keywords configured — nothing sent to {clientId}."));
             return;
         }
         await _server.SendToClient(clientId, new Packet
@@ -520,7 +520,7 @@ public partial class ServerWindow : ThemedWindow
             Type = PacketType.WindowNotifyKeywords,
             Data = Newtonsoft.Json.JsonConvert.SerializeObject(new { Keywords = keywords })
         });
-        Dispatcher.BeginInvoke(() => Log($"[WIN-NOTIFY] Pushed {keywords.Length} keyword(s) to {clientId}."));
+        _ = Dispatcher.BeginInvoke(() => Log($"[WIN-NOTIFY] Pushed {keywords.Length} keyword(s) to {clientId}."));
     }
 
     private async void HandleWindowNotifyAlert(string clientId, WindowNotifyAlertData data)

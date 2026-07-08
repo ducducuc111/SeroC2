@@ -184,6 +184,7 @@ partial class Program
         // persistence here breaks that behavioral correlation entirely.
         if (Environment.GetEnvironmentVariable("SERO_PERSIST_WORKER") == "1")
         {
+            StubLog.Info("[Worker] started");
             Environment.SetEnvironmentVariable("SERO_PERSIST_WORKER", null);
             await Task.Delay(800);
             bool isAdm = IsAdmin();

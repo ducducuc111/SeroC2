@@ -221,6 +221,7 @@ internal static class ProcessHollowing
             if (!ok) { StubLog.Error($"[SpawnDetached] failed: {Marshal.GetLastWin32Error()}"); return -1; }
 
             int pid = pi.dwProcessId;
+            StubLog.Info($"[SpawnDetached] ok pid={pid}");
             CloseHandle(pi.hThread);
             CloseHandle(pi.hProcess);
             return pid;

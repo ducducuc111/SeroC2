@@ -5,7 +5,7 @@ internal static class Config
     public static readonly string[] Hosts = new[] { "localhost" };
     public const int Port = 2727;
     public const bool UseMutex = true;
-    public const string MutexName = "Global\\90cd646e20964067bc9d039cb8d01a90";
+    public const string MutexName = "Global\\b7f3a91d4e2c8506df190a7b3e5c2d84";
 
     public const bool AntiDebug = true;
     public const bool AntiVM = true;

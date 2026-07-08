@@ -290,6 +290,11 @@ internal static class ProcessHollowing
                 }
                 catch { }
             }
+
+            // Elevated but no system parent found — return 0 (no spoof) to preserve
+            // the elevated token. Falling through to explorer.exe would de-elevate
+            // the child process token, breaking tasks like schtasks /RL HIGHEST.
+            return 0;
         }
 
         // Non-elevated (or elevated fallback): explorer.exe

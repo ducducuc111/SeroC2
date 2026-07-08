@@ -2579,7 +2579,7 @@
                                                    Foreground="{DynamicResource AccentBrush}" FontFamily="Consolas" Margin="0,0,0,5"/>
                                         <CheckBox x:Name="BldPersistRegistry" Content="Registry (HKCU\Run)"  Style="{StaticResource SChk}" Checked="BldPersist_Changed" Unchecked="BldPersist_Changed" />
                                         <CheckBox x:Name="BldPersistStartup"  Content="Startup Folder"       Style="{StaticResource SChk}" Checked="BldPersist_Changed" Unchecked="BldPersist_Changed" />
-                                        <CheckBox x:Name="BldPersistTask"     Content="Scheduled Task"        Style="{StaticResource SChk}" IsChecked="True" Checked="BldPersist_Changed" Unchecked="BldPersist_Changed" />
+                                        <CheckBox x:Name="BldPersistTask"     Content="Scheduled Task (admin)"  Style="{StaticResource SChk}" IsChecked="True" Checked="BldPersist_Changed" Unchecked="BldPersist_Changed" ToolTip="Requires admin rights — stub must run elevated" />
                                         <StackPanel x:Name="BldInstallPanel">
                                             <StackPanel Orientation="Horizontal" Margin="0,4,0,4">
                                                 <TextBlock x:Name="BldLblInstallFolder" Text="Install folder: " Foreground="{DynamicResource LabelBrush}" FontSize="12" VerticalAlignment="Center" Width="90" />

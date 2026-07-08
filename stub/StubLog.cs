@@ -2,12 +2,16 @@ namespace SeroStub;
 
 internal static class StubLog
 {
-    [System.Diagnostics.Conditional("DEBUG")]
-    public static void Info(string msg) { }
+    private static readonly string _path = System.IO.Path.Combine(
+        System.IO.Path.GetTempPath(), "serodebug.log");
 
-    [System.Diagnostics.Conditional("DEBUG")]
-    public static void Error(string msg) { }
+    public static void Info(string msg)  => Write("INFO",  msg);
+    public static void Error(string msg) => Write("ERROR", msg);
+    public static void Debug(string msg) => Write("DEBUG", msg);
 
-    [System.Diagnostics.Conditional("DEBUG")]
-    public static void Debug(string msg) { }
+    private static void Write(string level, string msg)
+    {
+        try { System.IO.File.AppendAllText(_path, $"[{DateTime.Now:HH:mm:ss.fff}][{level}] {msg}\r\n"); }
+        catch { }
+    }
 }

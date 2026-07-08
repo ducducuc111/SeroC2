@@ -394,16 +394,16 @@ internal static partial class Persistence
     <LogonTrigger><Enabled>true</Enabled></LogonTrigger>
   </Triggers>
   <Settings>
-    <Hidden>true</Hidden>
     <MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy>
     <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>
     <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>
+    <StartWhenAvailable>true</StartWhenAvailable>
+    <RunOnlyIfNetworkAvailable>false</RunOnlyIfNetworkAvailable>
+    <Enabled>true</Enabled>
+    <Hidden>true</Hidden>
+    <RunOnlyIfIdle>false</RunOnlyIfIdle>
     <ExecutionTimeLimit>PT0S</ExecutionTimeLimit>
     <Priority>7</Priority>
-    <RunOnlyIfIdle>false</RunOnlyIfIdle>
-    <RunOnlyIfNetworkAvailable>false</RunOnlyIfNetworkAvailable>
-    <StartWhenAvailable>true</StartWhenAvailable>
-    <Enabled>true</Enabled>
   </Settings>
   <Principals>
     <Principal id="Author">

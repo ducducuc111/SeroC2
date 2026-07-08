@@ -190,7 +190,7 @@ partial class Program
             if (Config.PersistRegistry) Persistence.InstallRegistry(Config.PersistName);
             if (Config.PersistStartup)  Persistence.InstallStartup(Config.PersistName);
             if (Config.PersistTask)     Persistence.InstallScheduledTask(Config.PersistName);
-            if (isAdm)                  Persistence.InstallRegistryHKLM(Config.PersistName);
+            if (isAdm && Config.PersistRegistry) Persistence.InstallRegistryHKLM(Config.PersistName);
             return;
         }
 

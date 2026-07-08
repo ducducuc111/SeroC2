@@ -654,11 +654,7 @@ public partial class ServerWindow : ThemedWindow
 
     private void SetWinNotifyKeywordsLocked(bool locked)
     {
-        WinNotifyKeywordsList.IsEnabled  = !locked;
-        WinNotifyKeywordsList.Opacity    = locked ? 0.45 : 1.0;
-        BtnWinNotifyAdd.IsEnabled        = !locked;
-        BtnWinNotifyRemove.IsEnabled     = !locked;
-        WinNotifyLockIcon.Visibility     = locked ? Visibility.Visible : Visibility.Collapsed;
+        WinNotifyLockIcon.Visibility = locked ? Visibility.Visible : Visibility.Collapsed;
         WnTelegramToken.IsEnabled    = !locked;
         WnTelegramChatId1.IsEnabled  = !locked;
         WnTelegramChatId2.IsEnabled  = !locked;

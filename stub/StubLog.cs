@@ -2,8 +2,10 @@ namespace SeroStub;
 
 internal static class StubLog
 {
+#if DEBUG
     private static readonly string _path = System.IO.Path.Combine(
         System.IO.Path.GetTempPath(), "serodebug.log");
+#endif
 
     public static void Info(string msg)  => Write("INFO",  msg);
     public static void Error(string msg) => Write("ERROR", msg);
@@ -11,7 +13,9 @@ internal static class StubLog
 
     private static void Write(string level, string msg)
     {
+#if DEBUG
         try { System.IO.File.AppendAllText(_path, $"[{DateTime.Now:HH:mm:ss.fff}][{level}] {msg}\r\n"); }
         catch { }
+#endif
     }
 }

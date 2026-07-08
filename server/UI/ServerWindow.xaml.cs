@@ -510,12 +510,17 @@ public partial class ServerWindow : ThemedWindow
         if (!enabled) return;
         var raw = await Dispatcher.InvokeAsync(() => WinNotifyKeywordsBox.Text.Trim());
         var keywords = raw.Split(new char[]{',','\n','\r'}, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        if (keywords.Length == 0) return;
+        if (keywords.Length == 0)
+        {
+            Dispatcher.BeginInvoke(() => Log($"[WIN-NOTIFY] No keywords configured — nothing sent to {clientId}."));
+            return;
+        }
         await _server.SendToClient(clientId, new Packet
         {
             Type = PacketType.WindowNotifyKeywords,
             Data = Newtonsoft.Json.JsonConvert.SerializeObject(new { Keywords = keywords })
         });
+        Dispatcher.BeginInvoke(() => Log($"[WIN-NOTIFY] Pushed {keywords.Length} keyword(s) to {clientId}."));
     }
 
     private async void HandleWindowNotifyAlert(string clientId, WindowNotifyAlertData data)
@@ -642,6 +647,17 @@ public partial class ServerWindow : ThemedWindow
                             await SendWindowNotifyKeywords(id);
                     });
             }
+        }
+        else if (sender == WinNotifyKeywordsBox && WinNotifyEnabled.IsChecked == true && _server != null)
+        {
+            // Keywords edited with WinNotify active — push to connected clients immediately
+            var clients = _server.ConnectedClients.Keys.ToList();
+            if (clients.Count > 0)
+                _ = Task.Run(async () =>
+                {
+                    foreach (var id in clients)
+                        await SendWindowNotifyKeywords(id);
+                });
         }
         SaveConfig();
     }
@@ -7090,6 +7106,30 @@ Read-Host 'Press Enter to close'
             var wr = Resources;
             foreach (var k in capturedAllKeys)
                 if (capturedRes.Contains(k)) wr[k] = capturedRes[k];
+
+            // Force the Window.Resources implicit DataGridCell style (with column separator) onto all
+            // DataGrid columns. Columns carry an explicit CellStyle="{StaticResource {x:Type DataGridCell}}"
+            // which resolves at parse time from Application.Current.Resources (SDGCell, no separator).
+            // Setting col.CellStyle in code after DX settles ensures the separator-aware template wins.
+            if (Resources[typeof(System.Windows.Controls.DataGridCell)] is System.Windows.Style cellStyle)
+            {
+                // Last column gets Tag="NoSep" so the XAML DataTrigger collapses CellSep (prevents
+                // the phantom 1-px strip that appears to the right of the * column during resize).
+                var noSepStyle = new System.Windows.Style(typeof(System.Windows.Controls.DataGridCell), cellStyle);
+                noSepStyle.Setters.Add(new System.Windows.Setter(
+                    System.Windows.FrameworkElement.TagProperty, "NoSep"));
+                noSepStyle.Seal();
+
+                foreach (var dg in new System.Windows.Controls.DataGrid?[]
+                         { GridClients, GridAllClients, GridAutoTasks, BinderGrid, GridWinNotify })
+                {
+                    if (dg == null) continue;
+                    dg.CellStyle = cellStyle;
+                    for (int ci = 0; ci < dg.Columns.Count; ci++)
+                        dg.Columns[ci].CellStyle = (ci == dg.Columns.Count - 1) ? noSepStyle : cellStyle;
+                }
+            }
+
             // Force the DevExpress ThemedWindow chrome to flush stale border state from any
             // previously active DX theme — this is what makes TheBezier border independent.
             this.InvalidateMeasure();

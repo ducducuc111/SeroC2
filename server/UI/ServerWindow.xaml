@@ -76,6 +76,10 @@
                                        SnapsToDevicePixels="True"/>
                         </Grid>
                         <ControlTemplate.Triggers>
+                            <!-- Last column: collapse separator to prevent phantom column during resize -->
+                            <Trigger Property="Tag" Value="NoSep">
+                                <Setter TargetName="CellSep" Property="Visibility" Value="Collapsed"/>
+                            </Trigger>
                             <!-- Tagged rows get amber tint at cell level -->
                             <DataTrigger Binding="{Binding HasTag}" Value="True">
                                 <Setter TargetName="CellBd" Property="Background" Value="#20F59E0B"/>

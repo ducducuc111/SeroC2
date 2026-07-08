@@ -83,10 +83,10 @@
                             <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow}, Path=IsMouseOver}" Value="True">
                                 <Setter TargetName="CellBd" Property="Background" Value="{DynamicResource RowHoverBgBrush}"/>
                             </DataTrigger>
-                            <!-- Selection — blend separator into selection background -->
+                            <!-- Selection — keep separator visible against selection background -->
                             <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow}, Path=IsSelected}" Value="True">
                                 <Setter TargetName="CellBd" Property="Background"   Value="{DynamicResource RowSelBgBrush}"/>
-                                <Setter TargetName="CellBd" Property="BorderBrush"  Value="{DynamicResource RowSelBgBrush}"/>
+                                <Setter TargetName="CellBd" Property="BorderBrush"  Value="{DynamicResource RowSelBorderBrush}"/>
                                 <Setter Property="Foreground" Value="{DynamicResource RowSelTextBrush}"/>
                             </DataTrigger>
                         </ControlTemplate.Triggers>

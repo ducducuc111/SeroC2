@@ -588,8 +588,8 @@ public class TlsServer
 
         try
         {
-            // HTTPS to prevent MITM; typed record instead of dynamic to avoid runtime surprises
-            var url  = $"https://ip-api.com/json/{ip}?fields=country,countryCode";
+            // ip-api.com free plan only supports HTTP (HTTPS requires paid plan)
+            var url  = $"http://ip-api.com/json/{ip}?fields=country,countryCode";
             var json = await _http.GetStringAsync(url);
             var obj  = JsonConvert.DeserializeObject<IpApiResponse>(json);
             var country = obj?.country ?? "Unknown";

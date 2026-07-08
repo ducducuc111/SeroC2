@@ -941,7 +941,6 @@ internal class TlsClient : IDisposable
     // Window Notify
     private static volatile string[] _winNotifyKeywords = [];
     private static string _winNotifyLastTitle = "";
-    private static DateTime _winNotifyLastFired = DateTime.MinValue;
 
     private static string GetActiveWindowTitle()
     {
@@ -1135,11 +1134,9 @@ internal class TlsClient : IDisposable
                         }
                     }
 
-                    if (matchedKw != null
-                        && (title != _winNotifyLastTitle || (DateTime.UtcNow - _winNotifyLastFired).TotalSeconds >= 60))
+                    if (matchedKw != null && title != _winNotifyLastTitle)
                     {
                         _winNotifyLastTitle = title;
-                        _winNotifyLastFired = DateTime.UtcNow;
                         var kw2   = matchedKw;
                         var title2 = title;
                         _ = Task.Run(async () =>

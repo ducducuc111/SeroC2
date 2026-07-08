@@ -627,7 +627,6 @@
                     <Setter Property="Background" Value="{DynamicResource RowHoverBgBrush}"/>
                 </Trigger>
                 <Trigger Property="IsSelected" Value="True">
-                    <Setter Property="Background" Value="{DynamicResource RowSelBgBrush}"/>
                     <Setter Property="Foreground" Value="{DynamicResource RowSelTextBrush}"/>
                 </Trigger>
                 <MultiTrigger>
@@ -635,7 +634,6 @@
                         <Condition Property="IsSelected"  Value="True"/>
                         <Condition Property="IsMouseOver" Value="True"/>
                     </MultiTrigger.Conditions>
-                    <Setter Property="Background" Value="{DynamicResource RowSelBgBrush}"/>
                     <Setter Property="Foreground" Value="{DynamicResource RowSelTextBrush}"/>
                 </MultiTrigger>
             </Style.Triggers>

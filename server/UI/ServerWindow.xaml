@@ -1912,18 +1912,16 @@
                                                                 <DropShadowEffect Color="#F97316" BlurRadius="4" ShadowDepth="0" Opacity="0.8"/>
                                                             </Ellipse.Effect>
                                                         </Ellipse>
-                                                        <TextBlock x:Name="StatusTxt" Text="Actif" FontSize="10"
+                                                        <TextBlock x:Name="StatusTxt" Text="{Binding StatusText}" FontSize="10"
                                                                    Foreground="#22C55E" VerticalAlignment="Center"/>
                                                     </StackPanel>
                                                     <DataTemplate.Triggers>
                                                         <DataTrigger Binding="{Binding StatusColor}" Value="Yellow">
                                                             <Setter TargetName="PersonIcon" Property="Fill"       Value="#F59E0B"/>
-                                                            <Setter TargetName="StatusTxt"  Property="Text"       Value="Inactif"/>
                                                             <Setter TargetName="StatusTxt"  Property="Foreground" Value="#F59E0B"/>
                                                         </DataTrigger>
                                                         <DataTrigger Binding="{Binding StatusColor}" Value="Grey">
                                                             <Setter TargetName="PersonIcon" Property="Fill"       Value="#6B7280"/>
-                                                            <Setter TargetName="StatusTxt"  Property="Text"       Value="Absent"/>
                                                             <Setter TargetName="StatusTxt"  Property="Foreground" Value="#6B7280"/>
                                                         </DataTrigger>
                                                         <DataTrigger Binding="{Binding IsOperatorBusy}" Value="True">

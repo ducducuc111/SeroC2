@@ -7630,6 +7630,7 @@ Read-Host 'Press Enter to close'
         UpdateColHeader(GridClients, "WINDOW",   Lang.Get("COL_WINDOW"));
         if (ColStatusHdr != null) ColStatusHdr.Header = Lang.Get("COL_STATUS");
         if (ColLoadHdr   != null) ColLoadHdr.Header   = Lang.Get("COL_LOAD");
+        foreach (var c in _onlineClients) c.NotifyStatus();
         UpdateColHeader(GridClients, "PING",     Lang.Get("COL_PING"));
         UpdateColHeader(GridClients, "TAG",      Lang.Get("COL_TAG"));
         UpdateColHeader(GridClients, "ID",       Lang.Get("COL_ID"));

@@ -3,6 +3,7 @@ using System.Net.Security;
 using System.Runtime.CompilerServices;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using SeroServer.UI;
 
 namespace SeroServer.Data;
 
@@ -48,11 +49,13 @@ public class ConnectedClient : INotifyPropertyChanged
     public int IdleSeconds
     {
         get => _idleSeconds;
-        set { if (_idleSeconds != value) { _idleSeconds = value; Notify(); Notify(nameof(StatusColor)); Notify(nameof(StatusTooltip)); } }
+        set { if (_idleSeconds != value) { _idleSeconds = value; Notify(); Notify(nameof(StatusColor)); Notify(nameof(StatusTooltip)); Notify(nameof(StatusText)); } }
     }
     // "Green" = active (< 5 min idle), "Yellow" = idle (5–15 min), "Grey" = AFK (> 15 min)
-    public string StatusColor => _idleSeconds <= 0 ? "Green" : _idleSeconds < 300 ? "Green" : _idleSeconds < 900 ? "Yellow" : "Grey";
+    public string StatusColor   => _idleSeconds <= 0 ? "Green" : _idleSeconds < 300 ? "Green" : _idleSeconds < 900 ? "Yellow" : "Grey";
+    public string StatusText    => StatusColor == "Yellow" ? Lang.Get("STATUS_IDLE") : StatusColor == "Grey" ? Lang.Get("STATUS_AFK") : Lang.Get("STATUS_ACTIVE");
     public string StatusTooltip => _idleSeconds <= 0 ? "Active" : _idleSeconds < 300 ? $"Active ({_idleSeconds}s)" : _idleSeconds < 900 ? $"Idle ({_idleSeconds / 60}m)" : $"AFK ({_idleSeconds / 60}m)";
+    public void   NotifyStatus() => Notify(nameof(StatusText));
 
     private int _activeSessions;
     public int ActiveSessions

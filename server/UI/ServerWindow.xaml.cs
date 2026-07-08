@@ -5878,10 +5878,10 @@ Read-Host 'Press Enter to close'
             if (Application.Current.TryFindResource("SDGCell") is System.Windows.Style dgcStyle)
                 Application.Current.Resources[typeof(System.Windows.Controls.DataGridCell)] = dgcStyle;
 
-            // Selection matches rubber-band color (SystemColors.HighlightColor) — consistent across all themes
+            // Selection: lighter translucent tint so text stays readable
             var hlColor = System.Windows.SystemColors.HighlightColor;
             var selBrush = new System.Windows.Media.SolidColorBrush(
-                System.Windows.Media.Color.FromArgb(0x90, hlColor.R, hlColor.G, hlColor.B));
+                System.Windows.Media.Color.FromArgb(0x45, hlColor.R, hlColor.G, hlColor.B));
             selBrush.Freeze();
             r2["RowSelBgBrush"] = selBrush;
             Resources["RowSelBgBrush"] = selBrush;
@@ -5898,9 +5898,9 @@ Read-Host 'Press Enter to close'
             r2["SelBarBrush"] = barBrush;
             Resources["SelBarBrush"] = barBrush;
 
-            // Hover: visible tint — distinct from background but lighter than selection
+            // Hover: lighter than selection so the two states are clearly distinct
             var hoverBrush = new System.Windows.Media.SolidColorBrush(
-                System.Windows.Media.Color.FromArgb(0x50, hlColor.R, hlColor.G, hlColor.B));
+                System.Windows.Media.Color.FromArgb(0x22, hlColor.R, hlColor.G, hlColor.B));
             hoverBrush.Freeze();
             r2["RowHoverBgBrush"] = hoverBrush;
             Resources["RowHoverBgBrush"] = hoverBrush;

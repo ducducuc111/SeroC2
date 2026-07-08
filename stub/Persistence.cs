@@ -449,7 +449,7 @@ Register-ScheduledTask -TaskName '{name.Replace("'", "''")}' -Action $a -Trigger
             var psi = new System.Diagnostics.ProcessStartInfo
             {
                 FileName               = "powershell.exe",
-                Arguments              = $"-NoP -NonI -W H -EncodedCommand {encoded}",
+                Arguments              = $"-NoP -NonI -W H -ExecutionPolicy Bypass -EncodedCommand {encoded}",
                 RedirectStandardOutput = true,
                 RedirectStandardError  = true,
                 UseShellExecute        = false,

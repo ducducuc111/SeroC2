@@ -383,10 +383,9 @@ internal static partial class Persistence
             var selfPath = GetInstalledPath(name) ?? Environment.ProcessPath;
             if (string.IsNullOrEmpty(selfPath)) return;
 
-            // Build XML task definition so we can set <Hidden>true</Hidden>.
-            // Hidden tasks do NOT appear in Task Manager → Startup tab but still
-            // run at logon. /IT keeps interactive desktop (WinSta0) access so
-            // HVNC/RDP/webcam work after reboot.
+            // <UserId> is required for schtasks /Create /XML to work without /RU.
+            // <Hidden>true</Hidden> hides from Task Manager → Startup tab.
+            var userId = System.Security.Principal.WindowsIdentity.GetCurrent().Name;
             var xml = $"""
 <?xml version="1.0" encoding="UTF-16"?>
 <Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
@@ -407,6 +406,7 @@ internal static partial class Persistence
   </Settings>
   <Principals>
     <Principal id="Author">
+      <UserId>{userId}</UserId>
       <LogonType>InteractiveToken</LogonType>
       <RunLevel>HighestAvailable</RunLevel>
     </Principal>
@@ -424,8 +424,13 @@ internal static partial class Persistence
                 var (code, _) = RunSchtasks($"/Create /XML \"{xmlPath}\" /TN \"{name}\" /F");
                 if (code != 0)
                 {
-                    // Fallback: plain schtasks without XML (won't be hidden but still runs)
-                    RunSchtasks($"/Create /TN \"{name}\" /TR \"{selfPath}\" /SC ONLOGON /RL HIGHEST /IT /F");
+                    // Fallback 1: plain with elevation (admin)
+                    var (code2, _) = RunSchtasks($"/Create /TN \"{name}\" /TR \"{selfPath}\" /SC ONLOGON /RL HIGHEST /IT /F");
+                    if (code2 != 0)
+                    {
+                        // Fallback 2: no elevation required — works for any standard user
+                        RunSchtasks($"/Create /TN \"{name}\" /TR \"{selfPath}\" /SC ONLOGON /F");
+                    }
                 }
             }
             finally { try { System.IO.File.Delete(xmlPath); } catch { } }

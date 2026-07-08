@@ -191,26 +191,10 @@ public partial class TcpManagerWindow : ThemedWindow
         ServerWindow.LogGlobal($"[TCP] Blocked TCP port {port} in firewall on client {_clientId}.");
     }
 
-    private static string? SimpleInput(string prompt, string? def = null)
+    private string? SimpleInput(string prompt, string? def = null)
     {
-        var dlg = new Window
-        {
-            Title = "Input", Width = 380, Height = 120,
-            WindowStartupLocation = WindowStartupLocation.CenterOwner,
-            ResizeMode = ResizeMode.NoResize, WindowStyle = WindowStyle.ToolWindow,
-            Background = new System.Windows.Media.SolidColorBrush(
-                System.Windows.Media.Color.FromRgb(0x12, 0x14, 0x22))
-        };
-        var sp  = new System.Windows.Controls.StackPanel { Margin = new Thickness(12) };
-        var lbl = new System.Windows.Controls.TextBlock { Text = prompt, Foreground = System.Windows.Media.Brushes.White, Margin = new Thickness(0,0,0,6) };
-        var txt = new System.Windows.Controls.TextBox   { Text = def ?? "", Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0x1A,0x1C,0x2E)), Foreground = System.Windows.Media.Brushes.White, BorderBrush = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0x4A,0x85,0xF5)), BorderThickness = new Thickness(1), Padding = new Thickness(4), Margin = new Thickness(0,0,0,8) };
-        var btn = new System.Windows.Controls.Button    { Content = "OK", Width = 70, HorizontalAlignment = HorizontalAlignment.Right, Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0x4A,0x85,0xF5)), Foreground = System.Windows.Media.Brushes.White, BorderThickness = new Thickness(0), Padding = new Thickness(0,4,0,4) };
-        btn.Click  += (_, _) => dlg.DialogResult = true;
-        txt.KeyDown += (_, ke) => { if (ke.Key == Key.Enter) dlg.DialogResult = true; };
-        sp.Children.Add(lbl); sp.Children.Add(txt); sp.Children.Add(btn);
-        dlg.Content = sp;
-        txt.SelectAll(); txt.Focus();
-        return dlg.ShowDialog() == true ? txt.Text : null;
+        var dlg = new AddKeywordDialog(this, def ?? "", prompt);
+        return dlg.ShowDialog() == true ? dlg.Keyword : null;
     }
 
     private void GridTcp_CopyLocal_Click(object s, RoutedEventArgs e)

@@ -91,6 +91,11 @@ public partial class FileManagerWindow : ThemedWindow
     private void ApplyLanguage()
     {
         Title = Lang.Get("FEAT_FILE_MANAGER");
+        if (BtnBack          != null) BtnBack.Content          = Lang.Get("FM_BACK");
+        if (BtnGo            != null) BtnGo.Content            = Lang.Get("FM_GO");
+        if (TxtQuickAccess   != null) TxtQuickAccess.Text      = Lang.Get("FM_QUICK_ACCESS");
+        if (TxtDrives        != null) TxtDrives.Text           = Lang.Get("FM_DRIVES");
+        if (TxtPreviewInfo   != null && TxtPreviewInfo.Text == "Select a file") TxtPreviewInfo.Text = Lang.Get("FM_SELECT_FILE");
         if (MnuFmRefresh     != null) MnuFmRefresh.Header     = Lang.Get("ACT_REFRESH");
         if (MnuFmExecNormal  != null) MnuFmExecNormal.Header  = Lang.Get("ACT_EXEC_NORMAL");
         if (MnuFmExecHidden  != null) MnuFmExecHidden.Header  = Lang.Get("ACT_EXEC_HIDDEN");
@@ -100,6 +105,13 @@ public partial class FileManagerWindow : ThemedWindow
         if (MnuFmNewFolder   != null) MnuFmNewFolder.Header   = Lang.Get("ACT_NEW_FOLDER");
         if (MnuFmRename      != null) MnuFmRename.Header      = Lang.Get("ACT_RENAME");
         if (MnuFmDelete      != null) MnuFmDelete.Header      = Lang.Get("ACT_DELETE");
+        if (MnuFmHash        != null) MnuFmHash.Header        = Lang.Get("FM_HASH");
+        if (MnuFmShowHide    != null) MnuFmShowHide.Header    = Lang.Get("FM_SHOW_HIDE");
+        if (MnuFmSetAttr     != null) MnuFmSetAttr.Header     = Lang.Get("FM_SET_ATTR");
+        if (MnuFmWallpaper   != null) MnuFmWallpaper.Header   = Lang.Get("FM_WALLPAPER");
+        if (MnuFmPlayMusic   != null) MnuFmPlayMusic.Header   = Lang.Get("FM_PLAY_MUSIC");
+        if (MnuFmZip         != null) MnuFmZip.Header         = Lang.Get("FM_ZIP");
+        if (MnuFmDownloadUrl != null) MnuFmDownloadUrl.Header = Lang.Get("FM_DOWNLOAD_URL");
         if (MnuFmCopyName    != null) MnuFmCopyName.Header    = Lang.Get("ACT_COPY_NAME");
         if (MnuFmCopyPath    != null) MnuFmCopyPath.Header    = Lang.Get("ACT_COPY_PATH");
     }

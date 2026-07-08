@@ -7,11 +7,12 @@ public partial class AddKeywordDialog : Window
 {
     public string Keyword => TxtKeyword.Text.Trim();
 
-    public AddKeywordDialog(Window owner, string initial = "")
+    public AddKeywordDialog(Window owner, string initial = "", string prompt = "Enter window name keyword")
     {
         InitializeComponent();
         Owner = owner;
         TxtKeyword.Text = initial;
+        LblPrompt.Text  = prompt;
         Loaded += (_, _) => { TxtKeyword.Focus(); TxtKeyword.SelectAll(); };
     }
 

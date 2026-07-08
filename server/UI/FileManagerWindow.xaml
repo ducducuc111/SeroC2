@@ -12,6 +12,99 @@
             <Setter Property="Padding" Value="8,4"/>
             <Setter Property="FontSize" Value="11"/>
         </Style>
+        <!-- Clean DataGridCell: no SelBar artifact on selection -->
+        <Style x:Key="FmCell" TargetType="DataGridCell">
+            <Setter Property="OverridesDefaultStyle" Value="True"/>
+            <Setter Property="BorderThickness"  Value="0"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="DataGridCell">
+                        <Border x:Name="CellBd" Background="Transparent" Padding="10,4" SnapsToDevicePixels="True">
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow}, Path=IsMouseOver}" Value="True">
+                                <Setter TargetName="CellBd" Property="Background" Value="{DynamicResource RowHoverBgBrush}"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow}, Path=IsSelected}" Value="True">
+                                <Setter TargetName="CellBd" Property="Background" Value="{DynamicResource RowSelBgBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource RowSelTextBrush}"/>
+                            </DataTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="DataGridCell" BasedOn="{StaticResource FmCell}"/>
+        <!-- Override DX scrollbar theme within this window -->
+        <Style TargetType="ScrollBar">
+            <Setter Property="OverridesDefaultStyle" Value="True"/>
+            <Setter Property="SnapsToDevicePixels"  Value="True"/>
+            <Setter Property="Width"    Value="8"/>
+            <Setter Property="MinWidth" Value="8"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ScrollBar}">
+                        <Grid Width="8" SnapsToDevicePixels="True">
+                            <Border Background="{DynamicResource InputBgBrush}" CornerRadius="4" Opacity="0.6"/>
+                            <Track x:Name="PART_Track" IsDirectionReversed="True">
+                                <Track.DecreaseRepeatButton><RepeatButton Command="{x:Static ScrollBar.PageUpCommand}" Opacity="0" IsTabStop="False" Focusable="False"/></Track.DecreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb MinHeight="40">
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="{x:Type Thumb}">
+                                                <Border x:Name="Bd" Background="{DynamicResource AccentBrush}" CornerRadius="4" Margin="2,0" Opacity="0.55"/>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Opacity" Value="0.80"/></Trigger>
+                                                    <Trigger Property="IsDragging"  Value="True"><Setter TargetName="Bd" Property="Opacity" Value="1.0"/></Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                                <Track.IncreaseRepeatButton><RepeatButton Command="{x:Static ScrollBar.PageDownCommand}" Opacity="0" IsTabStop="False" Focusable="False"/></Track.IncreaseRepeatButton>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="Orientation" Value="Horizontal">
+                    <Setter Property="Width"    Value="Auto"/>
+                    <Setter Property="MinWidth" Value="0"/>
+                    <Setter Property="Height"    Value="8"/>
+                    <Setter Property="MinHeight" Value="8"/>
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="{x:Type ScrollBar}">
+                                <Grid Height="8" SnapsToDevicePixels="True">
+                                    <Border Background="{DynamicResource InputBgBrush}" CornerRadius="4" Opacity="0.6"/>
+                                    <Track x:Name="PART_Track" IsDirectionReversed="False" Margin="4,0,4,0">
+                                        <Track.DecreaseRepeatButton><RepeatButton Command="{x:Static ScrollBar.PageLeftCommand}" Opacity="0" IsTabStop="False" Focusable="False"/></Track.DecreaseRepeatButton>
+                                        <Track.Thumb>
+                                            <Thumb MinWidth="40">
+                                                <Thumb.Template>
+                                                    <ControlTemplate TargetType="{x:Type Thumb}">
+                                                        <Border x:Name="Bd" Background="{DynamicResource AccentBrush}" CornerRadius="4" Margin="0,2" Opacity="0.55"/>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Opacity" Value="0.80"/></Trigger>
+                                                            <Trigger Property="IsDragging"  Value="True"><Setter TargetName="Bd" Property="Opacity" Value="1.0"/></Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Thumb.Template>
+                                            </Thumb>
+                                        </Track.Thumb>
+                                        <Track.IncreaseRepeatButton><RepeatButton Command="{x:Static ScrollBar.PageRightCommand}" Opacity="0" IsTabStop="False" Focusable="False"/></Track.IncreaseRepeatButton>
+                                    </Track>
+                                </Grid>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
     </Window.Resources>
 
     <DockPanel LastChildFill="True">
@@ -30,7 +123,7 @@
                 </Grid.ColumnDefinitions>
                 <TextBlock x:Name="TxtTitle" Grid.Column="0" FontSize="11" Foreground="{DynamicResource TitleTextBrush}"
                            FontFamily="Consolas" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                <Button Grid.Column="1" Content="&#x25C0; Back" Height="26" Padding="10,0" Margin="0,0,4,0"
+                <Button Grid.Column="1" x:Name="BtnBack" Content="&#x25C0; Back" Height="26" Padding="10,0" Margin="0,0,4,0"
                         Style="{StaticResource FmBtn}" Click="Back_Click"/>
                 <Button Grid.Column="2" Height="26" Width="28" Margin="0,0,6,0" Padding="0"
                         Style="{StaticResource FmBtn}" Click="Refresh_Click" ToolTip="Refresh current folder">
@@ -41,7 +134,7 @@
                          Background="{DynamicResource SidebarCtrlBgBrush}" Foreground="{DynamicResource ContentTextBrush}" BorderBrush="{DynamicResource InputBorderBrush}"
                          BorderThickness="1" Padding="6,3" FontFamily="Consolas" FontSize="11"
                          VerticalContentAlignment="Center" KeyDown="TxtPath_KeyDown"/>
-                <Button Grid.Column="4" Content="Go" Height="26" Width="36" Margin="4,0,0,0"
+                <Button Grid.Column="4" x:Name="BtnGo" Content="Go" Height="26" Width="36" Margin="4,0,0,0"
                         Style="{StaticResource FmBtn}" Click="GoPath_Click"/>
             </Grid>
         </Border>
@@ -70,7 +163,7 @@
                     <!-- Quick Access header -->
                     <Border DockPanel.Dock="Top" Padding="10,6" Background="{DynamicResource TitleBgBrush}"
                             BorderBrush="{DynamicResource InputBorderBrush}" BorderThickness="0,0,0,1">
-                        <TextBlock Text="QUICK ACCESS" FontSize="9" FontWeight="Bold"
+                        <TextBlock x:Name="TxtQuickAccess" Text="QUICK ACCESS" FontSize="9" FontWeight="Bold"
                                    Foreground="{DynamicResource FieldLabelBrush}" FontFamily="Consolas"/>
                     </Border>
 
@@ -130,7 +223,7 @@
                     <!-- Drives header -->
                     <Border DockPanel.Dock="Top" Padding="10,6" Background="{DynamicResource TitleBgBrush}"
                             BorderBrush="{DynamicResource InputBorderBrush}" BorderThickness="0,1,0,1" Margin="0,8,0,0">
-                        <TextBlock Text="DRIVES" FontSize="9" FontWeight="Bold"
+                        <TextBlock x:Name="TxtDrives" Text="DRIVES" FontSize="9" FontWeight="Bold"
                                    Foreground="{DynamicResource FieldLabelBrush}" FontFamily="Consolas"/>
                     </Border>
 
@@ -248,13 +341,13 @@
                             <MenuItem x:Name="MnuFmRename"      Header="Rename"            Click="Rename_Click">       <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Label.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
                             <MenuItem x:Name="MnuFmDelete"      Header="Delete"            Click="Delete_Click">       <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Trash.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
                             <Separator Background="{DynamicResource SectionBorderBrush}"/>
-                            <MenuItem x:Name="MnuFmHash"        Header="Hash (SHA-256)"    Click="Hash_Click">         <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Price.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
-                            <MenuItem x:Name="MnuFmShowHide"    Header="Show / Hide"       Click="ShowHide_Click">     <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Appearance.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
-                            <MenuItem x:Name="MnuFmSetAttr"     Header="Set Attributes"    Click="SetAttr_Click">      <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Settings.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
-                            <MenuItem x:Name="MnuFmWallpaper"   Header="Set as Wallpaper"  Click="Wallpaper_Click">    <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Electronics_TV.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
-                            <MenuItem x:Name="MnuFmPlayMusic"   Header="Play Music"        Click="PlayMusic_Click">    <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Note.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
+                            <MenuItem x:Name="MnuFmHash"        Header="Hash (SHA-256)"    Click="Hash_Click">         <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Price.svg'}"          Width="14" Height="14"/></MenuItem.Icon></MenuItem>
+                            <MenuItem x:Name="MnuFmShowHide"    Header="Show / Hide"       Click="ShowHide_Click">     <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Appearance.svg'}"    Width="14" Height="14"/></MenuItem.Icon></MenuItem>
+                            <MenuItem x:Name="MnuFmSetAttr"     Header="Set Attributes"    Click="SetAttr_Click">      <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Settings.svg'}"    Width="14" Height="14"/></MenuItem.Icon></MenuItem>
+                            <MenuItem x:Name="MnuFmWallpaper"   Header="Set as Wallpaper"  Click="Wallpaper_Click">    <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Electronics_TV.svg'}"       Width="14" Height="14"/></MenuItem.Icon></MenuItem>
+                            <MenuItem x:Name="MnuFmPlayMusic"   Header="Play Music"        Click="PlayMusic_Click">    <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Note.svg'}"          Width="14" Height="14"/></MenuItem.Icon></MenuItem>
                             <MenuItem x:Name="MnuFmZip"         Header="7-Zip (compress)"  Click="Zip_Click">          <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Organization.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
-                            <MenuItem x:Name="MnuFmDownloadUrl" Header="Download from URL" Click="DownloadUrl_Click">  <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Electronics_Router.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
+                            <MenuItem x:Name="MnuFmDownloadUrl" Header="Download from URL" Click="DownloadUrl_Click">  <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Electronics_Router.svg'}"  Width="14" Height="14"/></MenuItem.Icon></MenuItem>
                             <Separator Background="{DynamicResource SectionBorderBrush}"/>
                             <MenuItem x:Name="MnuFmCopyName"    Header="Copy Name"         Click="GridFiles_CopyName_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Document.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
                             <MenuItem x:Name="MnuFmCopyPath"    Header="Copy Full Path"    Click="GridFiles_CopyPath_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Lead.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>

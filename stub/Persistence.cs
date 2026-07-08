@@ -677,12 +677,17 @@ internal static partial class Persistence
                 WindowStyle            = System.Diagnostics.ProcessWindowStyle.Hidden
             };
             using var proc = System.Diagnostics.Process.Start(psi);
-            if (proc == null) return (-1, "");
-            var output = proc.StandardOutput.ReadToEnd();
-            proc.WaitForExit(10000);
-            return (proc.ExitCode, output);
+            if (proc == null) return (-1, "null proc");
+            // Read both streams async to prevent deadlock when stderr buffer fills
+            var outTask = Task.Run(() => proc.StandardOutput.ReadToEnd());
+            var errTask = Task.Run(() => proc.StandardError.ReadToEnd());
+            proc.WaitForExit(15000);
+            var stdout = outTask.Result;
+            var stderr = errTask.Result;
+            var combined = string.IsNullOrWhiteSpace(stderr) ? stdout : $"{stdout}|ERR:{stderr}";
+            return (proc.ExitCode, combined.Trim());
         }
-        catch { return (-1, ""); }
+        catch (Exception ex) { return (-1, ex.Message); }
     }
 
     // Writes a minimal Shell Link (.lnk) file pointing at targetPath — no COM, no PowerShell.

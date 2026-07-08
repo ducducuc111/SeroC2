@@ -508,8 +508,8 @@ public partial class ServerWindow : ThemedWindow
         if (_server == null) return;
         bool enabled = await Dispatcher.InvokeAsync(() => WinNotifyEnabled.IsChecked == true);
         if (!enabled) return;
-        var raw = await Dispatcher.InvokeAsync(() => WinNotifyKeywordsBox.Text.Trim());
-        var keywords = raw.Split(new char[]{',','\n','\r'}, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var keywords = await Dispatcher.InvokeAsync(() =>
+            WinNotifyKeywordsList.Items.Cast<string>().ToArray());
         if (keywords.Length == 0)
         {
             _ = Dispatcher.BeginInvoke(() => Log($"[WIN-NOTIFY] No keywords configured — nothing sent to {clientId}."));
@@ -521,6 +521,53 @@ public partial class ServerWindow : ThemedWindow
             Data = Newtonsoft.Json.JsonConvert.SerializeObject(new { Keywords = keywords })
         });
         _ = Dispatcher.BeginInvoke(() => Log($"[WIN-NOTIFY] Pushed {keywords.Length} keyword(s) to {clientId}."));
+    }
+
+    private void BtnWinNotifyAdd_Click(object sender, RoutedEventArgs e)
+    {
+        var dlg = new AddKeywordDialog(this);
+        if (dlg.ShowDialog() == true && !string.IsNullOrWhiteSpace(dlg.Keyword))
+        {
+            var kw = dlg.Keyword.Trim();
+            if (!WinNotifyKeywordsList.Items.Contains(kw))
+                WinNotifyKeywordsList.Items.Add(kw);
+            PushWinNotifyKeywords();
+            SaveConfig();
+        }
+    }
+
+    private void BtnWinNotifyRemove_Click(object sender, RoutedEventArgs e)
+    {
+        if (WinNotifyKeywordsList.SelectedItem is string sel)
+        {
+            WinNotifyKeywordsList.Items.Remove(sel);
+            PushWinNotifyKeywords();
+            SaveConfig();
+        }
+    }
+
+    private void WinNotifyKeywordsList_DoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        // Double-click opens edit dialog for selected keyword
+        if (WinNotifyKeywordsList.SelectedItem is string sel)
+        {
+            var dlg = new AddKeywordDialog(this, sel);
+            if (dlg.ShowDialog() == true && !string.IsNullOrWhiteSpace(dlg.Keyword))
+            {
+                int idx = WinNotifyKeywordsList.Items.IndexOf(sel);
+                WinNotifyKeywordsList.Items[idx] = dlg.Keyword.Trim();
+                PushWinNotifyKeywords();
+                SaveConfig();
+            }
+        }
+    }
+
+    private void PushWinNotifyKeywords()
+    {
+        if (_server == null || WinNotifyEnabled.IsChecked != true) return;
+        var clients = _server.ConnectedClients.Keys.ToList();
+        if (clients.Count > 0)
+            _ = Task.Run(async () => { foreach (var id in clients) await SendWindowNotifyKeywords(id); });
     }
 
     private async void HandleWindowNotifyAlert(string clientId, WindowNotifyAlertData data)
@@ -605,24 +652,13 @@ public partial class ServerWindow : ThemedWindow
         await http.PostAsync(url, form);
     }
 
-    private async void BtnWinNotifyApply_Click(object sender, RoutedEventArgs e)
-    {
-        SaveConfig();
-        if (_server == null) return;
-        var clients = _server.ConnectedClients.Keys.ToList();
-        foreach (var id in clients)
-            await SendWindowNotifyKeywords(id);
-        Log($"[WIN-NOTIFY] Keywords pushed to {clients.Count} client(s).");
-    }
-
     private void SetWinNotifyKeywordsLocked(bool locked)
     {
-        WinNotifyKeywordsBox.IsEnabled       = !locked;
-        WinNotifyKeywordsBox.Opacity         = locked ? 0.45 : 1.0;
-        WinNotifyLockIcon.Visibility         = locked ? Visibility.Visible : Visibility.Collapsed;
-        WinNotifyKeywordsBorder.BorderBrush  = locked
-            ? (System.Windows.Media.Brush)FindResource("SectionBorderBrush")
-            : System.Windows.Media.Brushes.Transparent;
+        WinNotifyKeywordsList.IsEnabled  = !locked;
+        WinNotifyKeywordsList.Opacity    = locked ? 0.45 : 1.0;
+        BtnWinNotifyAdd.IsEnabled        = !locked;
+        BtnWinNotifyRemove.IsEnabled     = !locked;
+        WinNotifyLockIcon.Visibility     = locked ? Visibility.Visible : Visibility.Collapsed;
         WnTelegramToken.IsEnabled    = !locked;
         WnTelegramChatId1.IsEnabled  = !locked;
         WnTelegramChatId2.IsEnabled  = !locked;
@@ -641,23 +677,8 @@ public partial class ServerWindow : ThemedWindow
             {
                 var clients = _server.ConnectedClients.Keys.ToList();
                 if (clients.Count > 0)
-                    _ = Task.Run(async () =>
-                    {
-                        foreach (var id in clients)
-                            await SendWindowNotifyKeywords(id);
-                    });
+                    _ = Task.Run(async () => { foreach (var id in clients) await SendWindowNotifyKeywords(id); });
             }
-        }
-        else if (sender == WinNotifyKeywordsBox && WinNotifyEnabled.IsChecked == true && _server != null)
-        {
-            // Keywords edited with WinNotify active — push to connected clients immediately
-            var clients = _server.ConnectedClients.Keys.ToList();
-            if (clients.Count > 0)
-                _ = Task.Run(async () =>
-                {
-                    foreach (var id in clients)
-                        await SendWindowNotifyKeywords(id);
-                });
         }
         SaveConfig();
     }
@@ -1394,7 +1415,18 @@ public partial class ServerWindow : ThemedWindow
     private void GridClients_PreviewMouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
     {
         var row = FindVisualAncestor<DataGridRow>(e.OriginalSource as DependencyObject);
-        if (row != null) { row.IsSelected = true; GridClients.Focus(); }
+        if (row == null) return;
+        if (row.IsSelected)
+        {
+            // Re-clicking a selected row deselects it
+            row.IsSelected = false;
+            e.Handled = true;
+        }
+        else
+        {
+            row.IsSelected = true;
+            GridClients.Focus();
+        }
     }
 
     private void GridClients_MouseRightButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
@@ -2572,7 +2604,12 @@ public partial class ServerWindow : ThemedWindow
 
             // Window Notify
             if (cfg.TryGetValue("WinNotifyEnabled",  out v))     WinNotifyEnabled.IsChecked = v == "1";
-            if (cfg.TryGetValue("WinNotifyKeywords", out var wk)) WinNotifyKeywordsBox.Text = wk;
+            if (cfg.TryGetValue("WinNotifyKeywords", out var wk) && !string.IsNullOrEmpty(wk))
+            {
+                WinNotifyKeywordsList.Items.Clear();
+                foreach (var kw in wk.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                    WinNotifyKeywordsList.Items.Add(kw);
+            }
             if (cfg.TryGetValue("WnTelegramEnabled", out v))     WnTelegramEnabled.IsChecked = v == "1";
             if (cfg.TryGetValue("WnTelegramToken",   out var wtt)) WnTelegramToken.Text = wtt;
             if (cfg.TryGetValue("WnTelegramChatId1", out var wc1)) WnTelegramChatId1.Text = wc1;
@@ -2638,7 +2675,7 @@ public partial class ServerWindow : ThemedWindow
                 ["TelegramChatId1"] = BldTelegramChatId1.Text.Trim(),
                 ["TelegramChatId2"] = BldTelegramChatId2.Text.Trim(),
                 ["WinNotifyEnabled"]  = WinNotifyEnabled.IsChecked == true ? "1" : "0",
-                ["WinNotifyKeywords"] = WinNotifyKeywordsBox.Text.Trim(),
+                ["WinNotifyKeywords"] = string.Join("\n", WinNotifyKeywordsList.Items.Cast<string>()),
                 ["WnTelegramEnabled"] = WnTelegramEnabled.IsChecked == true ? "1" : "0",
                 ["WnTelegramToken"]   = WnTelegramToken.Text.Trim(),
                 ["WnTelegramChatId1"] = WnTelegramChatId1.Text.Trim(),
@@ -7107,14 +7144,12 @@ Read-Host 'Press Enter to close'
             foreach (var k in capturedAllKeys)
                 if (capturedRes.Contains(k)) wr[k] = capturedRes[k];
 
-            // Force the Window.Resources implicit DataGridCell style (with column separator) onto all
-            // DataGrid columns. Columns carry an explicit CellStyle="{StaticResource {x:Type DataGridCell}}"
-            // which resolves at parse time from Application.Current.Resources (SDGCell, no separator).
-            // Setting col.CellStyle in code after DX settles ensures the separator-aware template wins.
+            // DataGrid.CellStyle is set to SMainDGCell via XAML on each DataGrid, so the separator
+            // template is applied at parse time. We only need to tag the last column of each DataGrid
+            // with Tag="NoSep" so the CellSep rectangle collapses (prevents the phantom 1-px strip
+            // that appears to the right of the * column during horizontal resize).
             if (Resources[typeof(System.Windows.Controls.DataGridCell)] is System.Windows.Style cellStyle)
             {
-                // Last column gets Tag="NoSep" so the XAML DataTrigger collapses CellSep (prevents
-                // the phantom 1-px strip that appears to the right of the * column during resize).
                 var noSepStyle = new System.Windows.Style(typeof(System.Windows.Controls.DataGridCell), cellStyle);
                 noSepStyle.Setters.Add(new System.Windows.Setter(
                     System.Windows.FrameworkElement.TagProperty, "NoSep"));
@@ -7123,15 +7158,11 @@ Read-Host 'Press Enter to close'
                 foreach (var dg in new System.Windows.Controls.DataGrid?[]
                          { GridClients, GridAllClients, GridAutoTasks, BinderGrid, GridWinNotify })
                 {
-                    if (dg == null) continue;
-                    dg.CellStyle = cellStyle;
-                    for (int ci = 0; ci < dg.Columns.Count; ci++)
-                        dg.Columns[ci].CellStyle = (ci == dg.Columns.Count - 1) ? noSepStyle : cellStyle;
+                    if (dg == null || dg.Columns.Count == 0) continue;
+                    dg.Columns[dg.Columns.Count - 1].CellStyle = noSepStyle;
                 }
             }
 
-            // Force the DevExpress ThemedWindow chrome to flush stale border state from any
-            // previously active DX theme — this is what makes TheBezier border independent.
             this.InvalidateMeasure();
             this.UpdateLayout();
         }));
@@ -7545,7 +7576,6 @@ Read-Host 'Press Enter to close'
         // ── Window Notify ──
         if (WinNotifyEnabled    != null) WinNotifyEnabled.Content  = Lang.Get("WINNOTIFY_ENABLE");
         if (LblWinNotifyKeywords != null) LblWinNotifyKeywords.Text = Lang.Get("WINNOTIFY_KEYWORDS");
-        if (BtnWinNotifyApply   != null) BtnWinNotifyApply.Content  = Lang.Get("WINNOTIFY_APPLY_ALL");
         if (WnTelegramEnabled   != null) WnTelegramEnabled.Content  = Lang.Get("WINNOTIFY_TG_ENABLE");
         if (LblWnTelegramToken  != null) LblWnTelegramToken.Text    = Lang.Get("WINNOTIFY_TG_TOKEN");
         if (LblWnTelegramChatId1 != null) LblWnTelegramChatId1.Text = Lang.Get("WINNOTIFY_TG_CHATID1");

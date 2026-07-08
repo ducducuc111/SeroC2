@@ -29,27 +29,30 @@
 
         <!-- Controls -->
         <Border DockPanel.Dock="Bottom" Background="{DynamicResource TitleBgBrush}"
-                BorderBrush="{DynamicResource InputBorderBrush}" BorderThickness="0,1,0,0" Padding="14,10">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="Device:" Foreground="{DynamicResource LabelBrush}" FontSize="11" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                    <ComboBox x:Name="CmbDevice" Height="28" MinWidth="180"
+                BorderBrush="{DynamicResource InputBorderBrush}" BorderThickness="0,1,0,0" Padding="14,8">
+            <StackPanel>
+                <!-- Row 1: device selector -->
+                <Grid Margin="0,0,0,6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="Device:" Foreground="{DynamicResource LabelBrush}"
+                               FontSize="11" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <ComboBox Grid.Column="1" x:Name="CmbDevice" Height="28"
                               Style="{StaticResource SCombo}" FontSize="11"/>
+                </Grid>
+                <!-- Row 2: action buttons -->
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button x:Name="BtnRecord" Content="Start" Height="28" Padding="14,0"
+                            Margin="0,0,6,0" Style="{StaticResource SGreenBtn}" FontSize="11" Click="Record_Click"/>
+                    <Button x:Name="BtnStop" Content="Stop" Height="28" Padding="14,0"
+                            Margin="0,0,6,0" Style="{StaticResource SRedBtn}" FontSize="11"
+                            Click="Stop_Click" IsEnabled="False"/>
+                    <Button Content="Save WAV" Height="28" Padding="12,0"
+                            Style="{StaticResource SBtn}" FontSize="11" Click="SaveWav_Click"/>
                 </StackPanel>
-                <Button Grid.Column="1" x:Name="BtnRecord" Content="Start" Height="28" Padding="14,0"
-                        Margin="0,0,6,0" Style="{StaticResource SGreenBtn}" FontSize="11" Click="Record_Click"/>
-                <Button Grid.Column="2" x:Name="BtnStop" Content="Stop" Height="28" Padding="14,0"
-                        Margin="0,0,6,0" Style="{StaticResource SRedBtn}" FontSize="11"
-                        Click="Stop_Click" IsEnabled="False"/>
-                <Button Grid.Column="3" Content="Save WAV" Height="28" Padding="12,0"
-                        Style="{StaticResource SBtn}" FontSize="11" Click="SaveWav_Click"/>
-            </Grid>
+            </StackPanel>
         </Border>
 
         <!-- Waveform canvas -->

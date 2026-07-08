@@ -18,11 +18,10 @@
                     <Setter Property="Background" Value="{DynamicResource NavHoverBgBrush}"/>
                 </Trigger>
                 <Trigger Property="IsSelected" Value="True">
-                    <Setter Property="Background"      Value="{DynamicResource RowSelBgBrush}"/>
-                                    <Setter Property="Foreground"      Value="{DynamicResource RowSelTextBrush}"/>
-                                    <Setter Property="BorderBrush"     Value="{DynamicResource RowSelBorderBrush}"/>
-                                    <Setter Property="BorderThickness" Value="3,0,0,0"/>
-                    </Trigger>
+                    <Setter Property="Background"  Value="{DynamicResource RowSelBgBrush}"/>
+                    <Setter Property="Foreground"  Value="{DynamicResource RowSelTextBrush}"/>
+                    <Setter Property="BorderThickness" Value="0"/>
+                </Trigger>
                 <DataTrigger Binding="{Binding State}" Value="ESTABLISHED">
                     <Setter Property="Foreground" Value="#7DD8A0"/>
                 </DataTrigger>

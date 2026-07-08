@@ -37,14 +37,14 @@
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="PART_Bg" Property="Background"   Value="{DynamicResource BtnPressedBgBrush}"/>
                             </Trigger>
-                            <!-- Inactive: partner was clicked � heavily dimmed -->
+                            <!-- Inactive: partner was clicked &#176; heavily dimmed -->
                             <Trigger Property="Tag" Value="off">
                                 <Setter TargetName="PART_Bg" Property="Background"  Value="{DynamicResource WindowBgBrush}"/>
                                 <Setter TargetName="PART_Bg" Property="BorderBrush" Value="{DynamicResource BtnBorderBrush}"/>
                                 <Setter Property="Foreground"                        Value="{DynamicResource FieldLabelBrush}"/>
                                 <Setter Property="Opacity"                           Value="0.6"/>
                             </Trigger>
-                            <!-- Active state: thick left accent + blue fill � clearly visible on all variants -->
+                            <!-- Active state: thick left accent + blue fill &#176; clearly visible on all variants -->
                             <Trigger Property="Tag" Value="on">
                                 <Setter TargetName="PART_Bg" Property="BorderBrush"     Value="{DynamicResource AccentBrush}"/>
                                 <Setter TargetName="PART_Bg" Property="BorderThickness" Value="3,1,1,1"/>
@@ -244,10 +244,10 @@
                                     <TextBlock Text="Screen Rotation" Style="{StaticResource SectionLabel}" Margin="0"/>
                                 </StackPanel>
                                 <WrapPanel>
-                                    <Button x:Name="BtnFlip0"   Content="0�"   Width="44" Style="{StaticResource FBtn}"       Click="Flip0_Click"/>
-                                    <Button x:Name="BtnFlip90"  Content="90�"  Width="44" Style="{StaticResource FBtnOrange}" Click="Flip90_Click"/>
-                                    <Button x:Name="BtnFlip180" Content="180�" Width="48" Style="{StaticResource FBtnOrange}" Click="Flip180_Click"/>
-                                    <Button x:Name="BtnFlip270" Content="270�" Width="48" Style="{StaticResource FBtnOrange}" Click="Flip270_Click"/>
+                                    <Button x:Name="BtnFlip0"   Content="0&#176;"   Width="44" Style="{StaticResource FBtn}"       Click="Flip0_Click"/>
+                                    <Button x:Name="BtnFlip90"  Content="90&#176;"  Width="44" Style="{StaticResource FBtnOrange}" Click="Flip90_Click"/>
+                                    <Button x:Name="BtnFlip180" Content="180&#176;" Width="48" Style="{StaticResource FBtnOrange}" Click="Flip180_Click"/>
+                                    <Button x:Name="BtnFlip270" Content="270&#176;" Width="48" Style="{StaticResource FBtnOrange}" Click="Flip270_Click"/>
                                 </WrapPanel>
                             </StackPanel>
                         </Border>

@@ -51,36 +51,31 @@
             </Style.Triggers>
         </Style>
 
-        <Style TargetType="DataGridCell">
-            <Setter Property="OverridesDefaultStyle" Value="True" />
-            <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="Padding"         Value="0" />
-            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <!-- Named cell style — set directly on DataGrid.CellStyle (FrameworkElement context finds
+             Window.Resources). Uses Border right-side border as separator: simpler and more reliable
+             than a Grid+Rectangle which can disappear at certain sub-pixel window widths. -->
+        <Style x:Key="SMainDGCell" TargetType="DataGridCell">
+            <Setter Property="OverridesDefaultStyle" Value="True"/>
+            <Setter Property="BorderThickness"       Value="0"/>
+            <Setter Property="Padding"               Value="0"/>
+            <Setter Property="FocusVisualStyle"      Value="{x:Null}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="DataGridCell">
-                        <Grid SnapsToDevicePixels="True" UseLayoutRounding="True">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="1"/>
-                            </Grid.ColumnDefinitions>
-                            <Border x:Name="CellBd"
-                                    Grid.Column="0"
-                                    Background="{DynamicResource InputBgBrush}"
-                                    Padding="10,6">
-                                <ContentPresenter VerticalAlignment="Center" />
-                            </Border>
-                            <Rectangle x:Name="CellSep"
-                                       Grid.Column="1"
-                                       Fill="{DynamicResource ColHeaderBorderBrush}"
-                                       SnapsToDevicePixels="True"/>
-                        </Grid>
+                        <Border x:Name="CellBd"
+                                Background="{DynamicResource InputBgBrush}"
+                                BorderBrush="{DynamicResource InputBorderBrush}"
+                                BorderThickness="0,0,1,0"
+                                Padding="10,6"
+                                SnapsToDevicePixels="True">
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </Border>
                         <ControlTemplate.Triggers>
-                            <!-- Last column: collapse separator to prevent phantom column during resize -->
+                            <!-- Last column: remove right border to prevent phantom strip during resize -->
                             <Trigger Property="Tag" Value="NoSep">
-                                <Setter TargetName="CellSep" Property="Visibility" Value="Collapsed"/>
+                                <Setter TargetName="CellBd" Property="BorderThickness" Value="0"/>
                             </Trigger>
-                            <!-- Tagged rows get amber tint at cell level -->
+                            <!-- Tagged rows get amber tint -->
                             <DataTrigger Binding="{Binding HasTag}" Value="True">
                                 <Setter TargetName="CellBd" Property="Background" Value="#20F59E0B"/>
                             </DataTrigger>
@@ -88,9 +83,10 @@
                             <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow}, Path=IsMouseOver}" Value="True">
                                 <Setter TargetName="CellBd" Property="Background" Value="{DynamicResource RowHoverBgBrush}"/>
                             </DataTrigger>
-                            <!-- Selection -->
+                            <!-- Selection — blend separator into selection background -->
                             <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow}, Path=IsSelected}" Value="True">
-                                <Setter TargetName="CellBd" Property="Background" Value="{DynamicResource RowSelBgBrush}"/>
+                                <Setter TargetName="CellBd" Property="Background"   Value="{DynamicResource RowSelBgBrush}"/>
+                                <Setter TargetName="CellBd" Property="BorderBrush"  Value="{DynamicResource RowSelBgBrush}"/>
                                 <Setter Property="Foreground" Value="{DynamicResource RowSelTextBrush}"/>
                             </DataTrigger>
                         </ControlTemplate.Triggers>
@@ -98,6 +94,8 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        <!-- Implicit fallback — wins over App.xaml SDGCell for all DataGridCells in this window -->
+        <Style TargetType="DataGridCell" BasedOn="{StaticResource SMainDGCell}"/>
 
         <Style TargetType="ContextMenu">
             <Setter Property="Background"      Value="{DynamicResource InputBgBrush}" />
@@ -1859,13 +1857,14 @@
                                           ScrollViewer.HorizontalScrollBarVisibility="Auto"
                                           ScrollViewer.VerticalScrollBarVisibility="Auto"
                                           MinHeight="300"
+                                      CellStyle="{StaticResource SMainDGCell}"
                                       ColumnHeaderStyle="{StaticResource SColHeader}">
+                                    <DataGrid.Resources>
+                                        <Style TargetType="{x:Type ScrollBar}" BasedOn="{StaticResource ModernScrollBarStyle}"/>
+                                    </DataGrid.Resources>
                                     <DataGrid.Columns>
                                         <!-- FLAG + IP (combined first column for quick geo identification) -->
                                         <DataGridTemplateColumn Header="IP" Width="136" SortMemberPath="IP">
-                                            <DataGridTemplateColumn.CellStyle>
-                                                <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}"/>
-                                            </DataGridTemplateColumn.CellStyle>
                                             <DataGridTemplateColumn.CellTemplate>
                                                 <DataTemplate>
                                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -1897,9 +1896,6 @@
                                         </DataGridTemplateColumn>
                                         <!-- STATUS: person silhouette icon — Green=active, Yellow=idle, Grey=AFK; orange dot = operator has session open -->
                                         <DataGridTemplateColumn Header="STATUS" Width="52" MinWidth="52" CanUserSort="True" SortMemberPath="StatusColor" CanUserResize="True">
-                                            <DataGridTemplateColumn.CellStyle>
-                                                <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}"/>
-                                            </DataGridTemplateColumn.CellStyle>
                                             <DataGridTemplateColumn.CellTemplate>
                                                 <DataTemplate>
                                                     <Grid Width="22" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center"
@@ -1936,12 +1932,12 @@
                                                 </DataTemplate>
                                             </DataGridTemplateColumn.CellTemplate>
                                         </DataGridTemplateColumn>
-                                        <DataGridTextColumn Header="COUNTRY"  Binding="{Binding CountryDisplay}"                      Width="105" MinWidth="60" MaxWidth="240" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
-                                        <DataGridTextColumn Header="USER"     Binding="{Binding Username}"                            Width="130" MinWidth="60" MaxWidth="280" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
-                                        <DataGridTextColumn Header="OS"       Binding="{Binding OS}"                                  Width="120" MinWidth="60" MaxWidth="260" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
-                                        <DataGridTextColumn Header="MACHINE"  Binding="{Binding MachineName}"                         Width="110" MinWidth="60" MaxWidth="260" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
-                                        <DataGridTextColumn Header="PRIV"     Binding="{Binding Privilege}"                           Width="90"  MinWidth="50" MaxWidth="180" FontSize="11" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
-                                        <DataGridTextColumn Header="ID"       Binding="{Binding Id}"                                  Width="96"  MinWidth="50" MaxWidth="200" FontFamily="Consolas" FontSize="11" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
+                                        <DataGridTextColumn Header="COUNTRY"  Binding="{Binding CountryDisplay}"                      Width="105" MinWidth="60" MaxWidth="240"/>
+                                        <DataGridTextColumn Header="USER"     Binding="{Binding Username}"                            Width="130" MinWidth="60" MaxWidth="280"/>
+                                        <DataGridTextColumn Header="OS"       Binding="{Binding OS}"                                  Width="120" MinWidth="60" MaxWidth="260"/>
+                                        <DataGridTextColumn Header="MACHINE"  Binding="{Binding MachineName}"                         Width="110" MinWidth="60" MaxWidth="260"/>
+                                        <DataGridTextColumn Header="PRIV"     Binding="{Binding Privilege}"                           Width="90"  MinWidth="50" MaxWidth="180" FontSize="11"/>
+                                        <DataGridTextColumn Header="ID"       Binding="{Binding Id}"                                  Width="96"  MinWidth="50" MaxWidth="200" FontFamily="Consolas" FontSize="11"/>
                                         <!-- CAM: shows camera icon when webcam detected -->
                                         <DataGridTemplateColumn Header="CAM" Width="40" SortMemberPath="CameraIcon">
                                             <DataGridTemplateColumn.CellStyle>
@@ -1967,7 +1963,7 @@
                                                 </DataTemplate>
                                             </DataGridTemplateColumn.CellTemplate>
                                         </DataGridTemplateColumn>
-                                        <DataGridTextColumn Header="CPU"      Binding="{Binding CpuDisplay}"                          Width="130" MinWidth="60" MaxWidth="280" FontSize="11" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
+                                        <DataGridTextColumn Header="CPU"      Binding="{Binding CpuDisplay}"                          Width="130" MinWidth="60" MaxWidth="280" FontSize="11"/>
                                         <!-- LOAD: real-time CPU usage %, coloured via CpuBrush -->
                                         <DataGridTemplateColumn Header="LOAD" Width="55" SortMemberPath="CpuUsage">
                                             <DataGridTemplateColumn.CellStyle>
@@ -1980,9 +1976,9 @@
                                                 </DataTemplate>
                                             </DataGridTemplateColumn.CellTemplate>
                                         </DataGridTemplateColumn>
-                                        <DataGridTextColumn Header="AV"       Binding="{Binding Antivirus}"                           Width="95"  MinWidth="50" MaxWidth="220" FontSize="11" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
-                                        <DataGridTextColumn Header="RAM"      Binding="{Binding RamDisplay}"                          Width="90"  MinWidth="50" MaxWidth="180" FontFamily="Consolas" FontSize="11" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
-                                        <DataGridTextColumn Header="GPU"      Binding="{Binding GpuDisplay}"                          Width="120" MinWidth="60" MaxWidth="280" FontSize="11" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
+                                        <DataGridTextColumn Header="AV"       Binding="{Binding Antivirus}"                           Width="95"  MinWidth="50" MaxWidth="220" FontSize="11"/>
+                                        <DataGridTextColumn Header="RAM"      Binding="{Binding RamDisplay}"                          Width="90"  MinWidth="50" MaxWidth="180" FontFamily="Consolas" FontSize="11"/>
+                                        <DataGridTextColumn Header="GPU"      Binding="{Binding GpuDisplay}"                          Width="120" MinWidth="60" MaxWidth="280" FontSize="11"/>
                                         <DataGridTemplateColumn Header="PING" Width="70" MinWidth="50" SortMemberPath="PingMs">
                                             <DataGridTemplateColumn.CellStyle>
                                                 <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}"/>
@@ -1994,12 +1990,9 @@
                                                 </DataTemplate>
                                             </DataGridTemplateColumn.CellTemplate>
                                         </DataGridTemplateColumn>
-                                        <DataGridTextColumn Header="WINDOW"   Binding="{Binding ActiveWindow}"                        Width="140" MinWidth="60" MaxWidth="320" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
-                                        <DataGridTextColumn Header="1ST SEEN" Binding="{Binding FirstSeen, StringFormat=yyyy-MM-dd}"  Width="84"  MinWidth="60" MaxWidth="160" FontFamily="Consolas" FontSize="11" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
+                                        <DataGridTextColumn Header="WINDOW"   Binding="{Binding ActiveWindow}"                        Width="140" MinWidth="60" MaxWidth="320"/>
+                                        <DataGridTextColumn Header="1ST SEEN" Binding="{Binding FirstSeen, StringFormat=yyyy-MM-dd}"  Width="84"  MinWidth="60" MaxWidth="160" FontFamily="Consolas" FontSize="11"/>
                                         <DataGridTemplateColumn Header="TAG" Width="*" MinWidth="60" SortMemberPath="Tag">
-                                            <DataGridTemplateColumn.CellStyle>
-                                                <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}"/>
-                                            </DataGridTemplateColumn.CellStyle>
                                             <DataGridTemplateColumn.CellTemplate>
                                                 <DataTemplate>
                                                     <Grid>
@@ -2260,12 +2253,10 @@
                                       ScrollViewer.VerticalScrollBarVisibility="Auto"
                                       Template="{StaticResource DataGridFullHeightScrollbar}"
                                       VerticalAlignment="Stretch" MinHeight="300"
+                                      CellStyle="{StaticResource SMainDGCell}"
                                       ColumnHeaderStyle="{StaticResource SColHeader}">
                                 <DataGrid.Columns>
                                     <DataGridTemplateColumn Header="IP" Width="136" MinWidth="80" SortMemberPath="LastIP">
-                                        <DataGridTemplateColumn.CellStyle>
-                                            <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}"/>
-                                        </DataGridTemplateColumn.CellStyle>
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
                                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -2297,15 +2288,15 @@
                                             </DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
                                     </DataGridTemplateColumn>
-                                    <DataGridTextColumn Header="ID"        Binding="{Binding AssignedId}"                                   Width="96"  MinWidth="50" MaxWidth="200" FontFamily="Consolas" FontSize="11" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
-                                    <DataGridTextColumn Header="USER"      Binding="{Binding LastUsername}"                                 Width="110" MinWidth="60" MaxWidth="260" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
-                                    <DataGridTextColumn Header="COUNTRY"   Binding="{Binding LastCountry}"                                  Width="110" MinWidth="60" MaxWidth="220" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
-                                    <DataGridTextColumn Header="MACHINE"   Binding="{Binding LastMachineName}"                              Width="120" MinWidth="60" MaxWidth="280" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
-                                    <DataGridTextColumn Header="OS"        Binding="{Binding LastOS}"                                       Width="115" MinWidth="60" MaxWidth="260" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
-                                    <DataGridTextColumn Header="AV"        Binding="{Binding LastAntivirus}"                                Width="100" MinWidth="50" MaxWidth="240" FontSize="11" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
-                                    <DataGridTextColumn Header="RAM"        Binding="{Binding LastRamDisplay}"                               Width="105" MinWidth="50" MaxWidth="200" FontFamily="Consolas" FontSize="11" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
-                                    <DataGridTextColumn Header="FIRST SEEN" Binding="{Binding FirstSeen, StringFormat=yyyy-MM-dd HH:mm}"   Width="118" MinWidth="80" FontFamily="Consolas" FontSize="11" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
-                                    <DataGridTextColumn Header="LAST SEEN"  Binding="{Binding LastSeen,  StringFormat=yyyy-MM-dd HH:mm}"   Width="118" MinWidth="80" FontFamily="Consolas" FontSize="11" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
+                                    <DataGridTextColumn Header="ID"        Binding="{Binding AssignedId}"                                   Width="96"  MinWidth="50" MaxWidth="200" FontFamily="Consolas" FontSize="11"/>
+                                    <DataGridTextColumn Header="USER"      Binding="{Binding LastUsername}"                                 Width="110" MinWidth="60" MaxWidth="260"/>
+                                    <DataGridTextColumn Header="COUNTRY"   Binding="{Binding LastCountry}"                                  Width="110" MinWidth="60" MaxWidth="220"/>
+                                    <DataGridTextColumn Header="MACHINE"   Binding="{Binding LastMachineName}"                              Width="120" MinWidth="60" MaxWidth="280"/>
+                                    <DataGridTextColumn Header="OS"        Binding="{Binding LastOS}"                                       Width="115" MinWidth="60" MaxWidth="260"/>
+                                    <DataGridTextColumn Header="AV"        Binding="{Binding LastAntivirus}"                                Width="100" MinWidth="50" MaxWidth="240" FontSize="11"/>
+                                    <DataGridTextColumn Header="RAM"        Binding="{Binding LastRamDisplay}"                               Width="105" MinWidth="50" MaxWidth="200" FontFamily="Consolas" FontSize="11"/>
+                                    <DataGridTextColumn Header="FIRST SEEN" Binding="{Binding FirstSeen, StringFormat=yyyy-MM-dd HH:mm}"   Width="118" MinWidth="80" FontFamily="Consolas" FontSize="11"/>
+                                    <DataGridTextColumn Header="LAST SEEN"  Binding="{Binding LastSeen,  StringFormat=yyyy-MM-dd HH:mm}"   Width="118" MinWidth="80" FontFamily="Consolas" FontSize="11"/>
                                     <DataGridTemplateColumn Header="TAG" Width="*" MinWidth="60" SortMemberPath="Tag">
                                         <DataGridTemplateColumn.CellStyle>
                                             <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}"/>
@@ -3001,6 +2992,7 @@
                                       AlternatingRowBackground="{DynamicResource AlternatingRowBgBrush}"
                                       GridLinesVisibility="None" HeadersVisibility="Column"
                                       FontSize="12" SelectionMode="Extended" SelectionUnit="FullRow" CanUserAddRows="False"
+                                      CellStyle="{StaticResource SMainDGCell}"
                                       ColumnHeaderStyle="{StaticResource SColHeader}">
                                 <DataGrid.Columns>
                                     <DataGridTextColumn Header="NAME"       Binding="{Binding FileName}"                                Width="*"   />
@@ -3302,17 +3294,13 @@
                                   SelectionMode="Single" CanUserAddRows="False" CanUserDeleteRows="False"
                                   CanUserResizeColumns="True" AlternationCount="2"
                                   VirtualizingStackPanel.IsVirtualizing="True"
+                                  CellStyle="{StaticResource SMainDGCell}"
                                   ColumnHeaderStyle="{StaticResource SColHeader}"
                                   ScrollViewer.VerticalScrollBarVisibility="Auto"
                                   ScrollViewer.HorizontalScrollBarVisibility="Auto"
                                   MinHeight="200">
                             <DataGrid.Columns>
                                 <DataGridTemplateColumn x:Name="BinderColIcon" Header="ICON" Width="50" MinWidth="40" CanUserSort="False" CanUserResize="True">
-                                    <DataGridTemplateColumn.CellStyle>
-                                        <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}">
-                                            <Setter Property="Padding" Value="4,2"/>
-                                        </Style>
-                                    </DataGridTemplateColumn.CellStyle>
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <Image Source="{Binding Icon}" Width="18" Height="18"
@@ -3322,8 +3310,8 @@
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
-                                <DataGridTextColumn x:Name="BinderColFile" Header="FILE" Binding="{Binding FileName}" Width="*" IsReadOnly="True" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
-                                <DataGridTextColumn x:Name="BinderColSize" Header="SIZE" Binding="{Binding SizeDisplay}" Width="100" IsReadOnly="True" FontFamily="Consolas" FontSize="11" CellStyle="{StaticResource {x:Type DataGridCell}}"/>
+                                <DataGridTextColumn x:Name="BinderColFile" Header="FILE" Binding="{Binding FileName}" Width="*" IsReadOnly="True"/>
+                                <DataGridTextColumn x:Name="BinderColSize" Header="SIZE" Binding="{Binding SizeDisplay}" Width="100" IsReadOnly="True" FontFamily="Consolas" FontSize="11"/>
                                 <DataGridTemplateColumn x:Name="BinderColRunOnce" Header="RUN ONCE" Width="100" CanUserSort="False">
                                     <DataGridTemplateColumn.CellStyle>
                                         <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}"/>
@@ -3401,25 +3389,41 @@
                                                     VerticalAlignment="Center"
                                                     Visibility="Collapsed"/>
                                     </StackPanel>
-                                    <Button x:Name="BtnWinNotifyApply" HorizontalAlignment="Right"
-                                            Height="26" Padding="14,0"
-                                            Style="{StaticResource SGreenBtn}"
-                                            FontSize="10" FontWeight="SemiBold"
-                                            Click="BtnWinNotifyApply_Click"/>
+                                    <!-- Add / Remove buttons -->
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                        <Button x:Name="BtnWinNotifyAdd" Width="26" Height="26"
+                                                Style="{StaticResource SBtn}"
+                                                ToolTip="Add keyword"
+                                                Click="BtnWinNotifyAdd_Click">
+                                            <dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Add.svg'}" Width="12" Height="12"/>
+                                        </Button>
+                                        <Button x:Name="BtnWinNotifyRemove" Width="26" Height="26"
+                                                Style="{StaticResource SBtn}"
+                                                Margin="4,0,0,0"
+                                                ToolTip="Remove selected"
+                                                Click="BtnWinNotifyRemove_Click">
+                                            <dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Remove.svg'}" Width="12" Height="12"/>
+                                        </Button>
+                                    </StackPanel>
                                 </Grid>
-                                <Border x:Name="WinNotifyKeywordsBorder"
-                                        BorderThickness="1" CornerRadius="3"
-                                        BorderBrush="Transparent"
-                                        Background="Transparent">
-                                    <TextBox x:Name="WinNotifyKeywordsBox"
-                                             Style="{StaticResource STxt}"
-                                             Height="130"
-                                             AcceptsReturn="True"
-                                             VerticalScrollBarVisibility="Auto"
-                                             TextWrapping="NoWrap"
-                                             ToolTip="One keyword per line, e.g.: paypal&#x0a;bank&#x0a;binance&#x0a;facebook"
-                                             LostFocus="WinNotify_Changed"/>
-                                </Border>
+                                <ListBox x:Name="WinNotifyKeywordsList"
+                                         Height="130"
+                                         Background="{DynamicResource SidebarCtrlBgBrush}"
+                                         BorderBrush="{DynamicResource InputBorderBrush}"
+                                         BorderThickness="1"
+                                         Foreground="{DynamicResource ContentTextBrush}"
+                                         FontSize="12"
+                                         SelectionMode="Single"
+                                         ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                         MouseDoubleClick="WinNotifyKeywordsList_DoubleClick">
+                                    <ListBox.ItemContainerStyle>
+                                        <Style TargetType="ListBoxItem">
+                                            <Setter Property="Padding" Value="8,4"/>
+                                            <Setter Property="Background" Value="Transparent"/>
+                                            <Setter Property="Foreground" Value="{DynamicResource ContentTextBrush}"/>
+                                        </Style>
+                                    </ListBox.ItemContainerStyle>
+                                </ListBox>
                             </DockPanel>
                         </Border>
 
@@ -3491,6 +3495,7 @@
                                           AlternatingRowBackground="{DynamicResource AlternatingRowBgBrush}"
                                           AlternationCount="2"
                                           FontFamily="Consolas" FontSize="11"
+                                          CellStyle="{StaticResource SMainDGCell}"
                                           ColumnHeaderStyle="{StaticResource SColHeader}">
                                     <DataGrid.Columns>
                                         <DataGridTextColumn x:Name="ColWnTime"    Header="Time"          Width="145" Binding="{Binding Time}"/>

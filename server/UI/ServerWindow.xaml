@@ -3476,6 +3476,7 @@
                                           CanUserResizeColumns="True"
                                           CanUserSortColumns="True"
                                           SelectionMode="Single"
+                                          PreviewMouseRightButtonDown="GridWinNotify_PreviewMouseRightButtonDown"
                                           GridLinesVisibility="None"
                                           ScrollViewer.VerticalScrollBarVisibility="Auto"
                                           ScrollViewer.HorizontalScrollBarVisibility="Auto"

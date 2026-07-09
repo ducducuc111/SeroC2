@@ -714,6 +714,15 @@ public partial class ServerWindow : ThemedWindow
         GridClients.Focus();
     }
 
+    private void GridWinNotify_PreviewMouseRightButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        var row = FindVisualAncestor<DataGridRow>(e.OriginalSource as DependencyObject);
+        if (row != null)
+        {
+            GridWinNotify.SelectedItem = row.Item;
+        }
+    }
+
     // ── Server-side Telegram notification (global counter) ──────────────────────
     // Fires when a brand-new HWID connects — uses the server's DataStore count
     // so the number is truly global across all victims, not per-machine.

@@ -779,7 +779,7 @@ internal class TlsClient : IDisposable
                     var wnKwPkt = JsonSerializer.Deserialize(packet.Data, SeroJson.Default.WindowNotifyKeywordsStub);
                     if (wnKwPkt != null)
                     {
-                        _winNotifyKeywords = wnKwPkt.Keywords;
+                        _winNotifyKeywords = wnKwPkt.Keywords ?? [];
                         _winNotifyLastKeyword = "";
                         lock (_winNotifyCooldown) _winNotifyCooldown.Clear();
                     }

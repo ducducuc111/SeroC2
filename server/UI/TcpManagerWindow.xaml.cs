@@ -50,7 +50,7 @@ public partial class TcpManagerWindow : ThemedWindow
 
     private async Task Refresh()
     {
-        TxtStatus.Text = "Refreshing…";
+        TxtStatus.Text = Lang.Get("STATUS_REFRESHING");
         await _server.SendToClient(_clientId, new Packet { Type = PacketType.TcpGetList });
     }
 

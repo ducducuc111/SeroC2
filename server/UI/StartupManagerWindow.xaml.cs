@@ -49,7 +49,7 @@ public partial class StartupManagerWindow : ThemedWindow
         _refreshCts?.Cancel();
         _refreshCts = new CancellationTokenSource();
         var cts = _refreshCts;
-        TxtStatus.Text = "Refreshing…";
+        TxtStatus.Text = Lang.Get("STATUS_REFRESHING");
         await _server.SendToClient(_clientId, new Packet { Type = PacketType.StartupGetList });
         try
         {

@@ -62,6 +62,7 @@ public partial class KeyloggerWindow : ThemedWindow
     private void ApplyLanguage()
     {
         this.Title = Lang.Get("FEAT_KEYLOGGER");
+        if (TxtBtnKlRefresh != null) TxtBtnKlRefresh.Text = Lang.Get("ACT_REFRESH");
         if (MnuKlDownload != null) MnuKlDownload.Header = Lang.Get("ACT_DOWNLOAD");
         if (MnuKlDelete   != null) MnuKlDelete.Header   = Lang.Get("ACT_DELETE");
         if (MnuKlCopyName != null) MnuKlCopyName.Header = Lang.Get("ACT_COPY_NAME");
@@ -78,7 +79,7 @@ public partial class KeyloggerWindow : ThemedWindow
     private async void RequestFileList()
     {
         await _server.SendToClient(_clientId, new Packet { Type = PacketType.KeyloggerListFiles });
-        TxtStatus.Text = "Refreshing file list…";
+        TxtStatus.Text = Lang.Get("STATUS_REFRESHING");
     }
 
     // ── Incoming ────────────────────────────────────────────────────────────

@@ -32,7 +32,7 @@
                 <Border Grid.Column="0" CornerRadius="4" Background="{DynamicResource InputBgBrush}" BorderBrush="{DynamicResource InputBorderBrush}"
                         BorderThickness="1" VerticalAlignment="Center" Height="26" MaxWidth="320" HorizontalAlignment="Left">
                     <Grid>
-                        <TextBlock Text="Search services..." Foreground="{DynamicResource FieldLabelBrush}" FontSize="11" VerticalAlignment="Center" Margin="8,0" IsHitTestVisible="False">
+                        <TextBlock x:Name="TxtSvcSearchHint" Text="Search services…" Foreground="{DynamicResource FieldLabelBrush}" FontSize="11" VerticalAlignment="Center" Margin="8,0" IsHitTestVisible="False">
                             <TextBlock.Style>
                                 <Style TargetType="TextBlock">
                                     <Setter Property="Visibility" Value="Collapsed"/>
@@ -150,7 +150,7 @@
             </DataGrid.ContextMenu>
             <DataGrid.Columns>
                 <!-- Name with glyph colored by status + DisplayName -->
-                <DataGridTemplateColumn Header="NAME" Width="220" SortMemberPath="DisplayName" CanUserSort="True">
+                <DataGridTemplateColumn x:Name="ColSvcName" Header="NAME" Width="220" SortMemberPath="DisplayName" CanUserSort="True">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="6,0">
@@ -165,10 +165,10 @@
                 </DataGridTemplateColumn>
 
                 <!-- Description -->
-                <DataGridTextColumn Header="DESCRIPTION" Binding="{Binding Description}" Width="*"/>
+                <DataGridTextColumn x:Name="ColSvcDesc" Header="DESCRIPTION" Binding="{Binding Description}" Width="*"/>
 
                 <!-- Status: colored dot + text -->
-                <DataGridTemplateColumn Header="STATUS" Width="100" SortMemberPath="Status" CanUserSort="True">
+                <DataGridTemplateColumn x:Name="ColSvcStatus" Header="STATUS" Width="100" SortMemberPath="Status" CanUserSort="True">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="6,0">
@@ -182,7 +182,7 @@
                 </DataGridTemplateColumn>
 
                 <!-- Startup Type: colored text -->
-                <DataGridTemplateColumn Header="STARTUP TYPE" Width="110" SortMemberPath="StartType" CanUserSort="True">
+                <DataGridTemplateColumn x:Name="ColSvcStartType" Header="STARTUP TYPE" Width="110" SortMemberPath="StartType" CanUserSort="True">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <TextBlock Text="{Binding StartType}" Foreground="{Binding StartTypeColor}"
@@ -192,7 +192,7 @@
                 </DataGridTemplateColumn>
 
                 <!-- Log On As -->
-                <DataGridTextColumn Header="LOG ON AS" Binding="{Binding LogOnAs}" Width="160"/>
+                <DataGridTextColumn x:Name="ColSvcLogOn" Header="LOG ON AS" Binding="{Binding LogOnAs}" Width="160"/>
             </DataGrid.Columns>
         </DataGrid>
     </DockPanel>

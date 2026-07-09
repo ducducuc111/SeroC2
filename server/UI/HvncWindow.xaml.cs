@@ -94,7 +94,7 @@ public partial class HvncWindow : ThemedWindow
             new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(180)));
     }
 
-    private void ApplyLanguage() { this.Title = Lang.Get("FEAT_HVNC"); }
+    private void ApplyLanguage() { this.Title = Lang.Get("FEAT_HVNC"); if (TxtStatus != null && !_streaming) TxtStatus.Text = Lang.Get("STOPPED"); }
 
     // ── Streaming state ───────────────────────────────────────────────────────
 
@@ -109,7 +109,7 @@ public partial class HvncWindow : ThemedWindow
             BtnStop.Opacity      = streaming ? 1.0 : 0.35;
             SldQuality.IsEnabled = !streaming;
             SldFps.IsEnabled     = !streaming;
-            TxtStatus.Text       = streaming ? "Streaming..." : "Stopped";
+            TxtStatus.Text       = streaming ? Lang.Get("HVNC_STREAMING") : Lang.Get("STOPPED");
             LiveBadge.Visibility = streaming ? Visibility.Visible : Visibility.Collapsed;
             TxtPlaceholder.Visibility = streaming ? Visibility.Collapsed : Visibility.Visible;
             if (!streaming) TxtFps.Text = "";

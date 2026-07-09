@@ -171,7 +171,7 @@
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
                                     <TextBlock Text="&#xE700;" FontFamily="Segoe MDL2 Assets, Segoe Fluent Icons" FontSize="13" Width="13" Margin="0,0,6,0" VerticalAlignment="Center" Foreground="{DynamicResource LabelBrush}"/>
-                                    <TextBlock Text="Taskbar" Style="{StaticResource SectionLabel}" Margin="0"/>
+                                    <TextBlock x:Name="LblFunTaskbar" Text="Taskbar" Style="{StaticResource SectionLabel}" Margin="0"/>
                                 </StackPanel>
                                 <WrapPanel>
                                     <Button x:Name="BtnTaskbarShow" Content="Show"  Style="{StaticResource FBtnGreen}" Click="TaskbarShow_Click"/>
@@ -185,7 +185,7 @@
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
                                     <TextBlock Text="&#xEC50;" FontFamily="Segoe MDL2 Assets, Segoe Fluent Icons" FontSize="13" Width="13" Margin="0,0,6,0" VerticalAlignment="Center" Foreground="{DynamicResource LabelBrush}"/>
-                                    <TextBlock Text="Explorer" Style="{StaticResource SectionLabel}" Margin="0"/>
+                                    <TextBlock x:Name="LblFunExplorer" Text="Explorer" Style="{StaticResource SectionLabel}" Margin="0"/>
                                 </StackPanel>
                                 <WrapPanel>
                                     <Button x:Name="BtnExplorerKill"  Content="Kill"  Style="{StaticResource FBtnRed}"   Click="ExplorerKill_Click"/>
@@ -199,7 +199,7 @@
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
                                     <TextBlock Text="&#xE7F4;" FontFamily="Segoe MDL2 Assets, Segoe Fluent Icons" FontSize="13" Width="13" Margin="0,0,6,0" VerticalAlignment="Center" Foreground="{DynamicResource LabelBrush}"/>
-                                    <TextBlock Text="Screen" Style="{StaticResource SectionLabel}" Margin="0"/>
+                                    <TextBlock x:Name="LblFunScreen" Text="Screen" Style="{StaticResource SectionLabel}" Margin="0"/>
                                 </StackPanel>
                                 <WrapPanel>
                                     <Button x:Name="BtnScreenOn"  Content="On"  Style="{StaticResource FBtnGreen}" Click="ScreenOn_Click"/>
@@ -213,7 +213,7 @@
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
                                     <TextBlock Text="&#xE823;" FontFamily="Segoe MDL2 Assets, Segoe Fluent Icons" FontSize="13" Width="13" Margin="0,0,6,0" VerticalAlignment="Center" Foreground="{DynamicResource LabelBrush}"/>
-                                    <TextBlock Text="Clock / Tray" Style="{StaticResource SectionLabel}" Margin="0"/>
+                                    <TextBlock x:Name="LblFunClockTray" Text="Clock / Tray" Style="{StaticResource SectionLabel}" Margin="0"/>
                                 </StackPanel>
                                 <WrapPanel>
                                     <Button x:Name="BtnClockShow" Content="Clock Show"  Style="{StaticResource FBtnGreen}" Click="ClockShow_Click"/>
@@ -229,7 +229,7 @@
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
                                     <TextBlock Text="&#xE8FC;" FontFamily="Segoe MDL2 Assets, Segoe Fluent Icons" FontSize="13" Width="13" Margin="0,0,6,0" VerticalAlignment="Center" Foreground="{DynamicResource LabelBrush}"/>
-                                    <TextBlock Text="Desktop Icons" Style="{StaticResource SectionLabel}" Margin="0"/>
+                                    <TextBlock x:Name="LblFunDesktop" Text="Desktop Icons" Style="{StaticResource SectionLabel}" Margin="0"/>
                                 </StackPanel>
                                 <WrapPanel>
                                     <Button x:Name="BtnDesktopIconsShow" Content="Show"  Style="{StaticResource FBtnGreen}" Click="DesktopIconsShow_Click"/>
@@ -243,7 +243,7 @@
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
                                     <TextBlock Text="&#xE767;" FontFamily="Segoe MDL2 Assets, Segoe Fluent Icons" FontSize="13" Width="13" Margin="0,0,6,0" VerticalAlignment="Center" Foreground="{DynamicResource LabelBrush}"/>
-                                    <TextBlock Text="Volume" Style="{StaticResource SectionLabel}" Margin="0"/>
+                                    <TextBlock x:Name="LblFunVolume" Text="Volume" Style="{StaticResource SectionLabel}" Margin="0"/>
                                 </StackPanel>
                                 <WrapPanel>
                                     <Button x:Name="BtnVolUp"   Content="+ Vol" Style="{StaticResource FBtnGreen}"  Click="VolUp_Click"/>
@@ -262,7 +262,7 @@
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
                                     <TextBlock Text="&#xE962;" FontFamily="Segoe MDL2 Assets, Segoe Fluent Icons" FontSize="13" Width="13" Margin="0,0,6,0" VerticalAlignment="Center" Foreground="{DynamicResource LabelBrush}"/>
-                                    <TextBlock Text="Mouse" Style="{StaticResource SectionLabel}" Margin="0"/>
+                                    <TextBlock x:Name="LblFunMouse" Text="Mouse" Style="{StaticResource SectionLabel}" Margin="0"/>
                                 </StackPanel>
                                 <WrapPanel>
                                     <Button x:Name="BtnMouseNormal" Content="Normal" Style="{StaticResource FBtnGreen}" Click="MouseNormal_Click"/>
@@ -276,7 +276,7 @@
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
                                     <TextBlock Text="&#xE7A7;" FontFamily="Segoe MDL2 Assets, Segoe Fluent Icons" FontSize="13" Width="13" Margin="0,0,6,0" VerticalAlignment="Center" Foreground="{DynamicResource LabelBrush}"/>
-                                    <TextBlock Text="Screen Rotation" Style="{StaticResource SectionLabel}" Margin="0"/>
+                                    <TextBlock x:Name="LblFunScreenRot" Text="Screen Rotation" Style="{StaticResource SectionLabel}" Margin="0"/>
                                 </StackPanel>
                                 <WrapPanel>
                                     <Button x:Name="BtnFlip0"   Content="0&#176;"   Width="44" Style="{StaticResource FBtn}"       Click="Flip0_Click"/>
@@ -292,7 +292,7 @@
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
                                     <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets, Segoe Fluent Icons" FontSize="13" Width="13" Margin="0,0,6,0" VerticalAlignment="Center" Foreground="{DynamicResource LabelBrush}"/>
-                                    <TextBlock Text="Crazy Mouse" Style="{StaticResource SectionLabel}" Margin="0"/>
+                                    <TextBlock x:Name="LblFunCrazyMouse" Text="Crazy Mouse" Style="{StaticResource SectionLabel}" Margin="0"/>
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal">
                                     <TextBox x:Name="TxtCrazyMouseSec" Text="10" Width="40" Height="28"
@@ -313,7 +313,7 @@
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
                                     <TextBlock Text="&#xE765;" FontFamily="Segoe MDL2 Assets, Segoe Fluent Icons" FontSize="13" Width="13" Margin="0,0,6,0" VerticalAlignment="Center" Foreground="{DynamicResource LabelBrush}"/>
-                                    <TextBlock Text="Text to Speech" Style="{StaticResource SectionLabel}" Margin="0"/>
+                                    <TextBlock x:Name="LblFunTts" Text="Text to Speech" Style="{StaticResource SectionLabel}" Margin="0"/>
                                 </StackPanel>
                                 <TextBox x:Name="TxtSpeak" Text="Hello World"
                                          Background="{DynamicResource SidebarCtrlBgBrush}" Foreground="{DynamicResource ContentTextBrush}"
@@ -330,7 +330,7 @@
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
                                     <TextBlock Text="&#xE8BD;" FontFamily="Segoe MDL2 Assets, Segoe Fluent Icons" FontSize="13" Width="13" Margin="0,0,6,0" VerticalAlignment="Center" Foreground="{DynamicResource LabelBrush}"/>
-                                    <TextBlock Text="Message Box" Style="{StaticResource SectionLabel}" Margin="0"/>
+                                    <TextBlock x:Name="LblFunMsgbox" Text="Message Box" Style="{StaticResource SectionLabel}" Margin="0"/>
                                 </StackPanel>
                                 <TextBox x:Name="TxtMsgBox" Text="Surprise!"
                                          Background="{DynamicResource SidebarCtrlBgBrush}" Foreground="{DynamicResource ContentTextBrush}"
@@ -347,7 +347,7 @@
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
                                     <TextBlock Text="&#xE774;" FontFamily="Segoe MDL2 Assets, Segoe Fluent Icons" FontSize="13" Width="13" Margin="0,0,6,0" VerticalAlignment="Center" Foreground="{DynamicResource LabelBrush}"/>
-                                    <TextBlock Text="Open URL (on victim)" Style="{StaticResource SectionLabel}" Margin="0"/>
+                                    <TextBlock x:Name="LblFunOpenUrl" Text="Open URL (on victim)" Style="{StaticResource SectionLabel}" Margin="0"/>
                                 </StackPanel>
                                 <TextBox x:Name="TxtUrl" Text="https://www.youtube.com/watch?v=dQw4w9WgXcQ"
                                          Background="{DynamicResource SidebarCtrlBgBrush}" Foreground="{DynamicResource ContentTextBrush}"

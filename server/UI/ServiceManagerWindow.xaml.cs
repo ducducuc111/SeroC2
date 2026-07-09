@@ -114,14 +114,20 @@ public partial class ServiceManagerWindow : ThemedWindow
     private void ApplyLanguage()
     {
         Title = Lang.Get("FEAT_SERVICE_MGR");
-        if (TxtBtnRefreshSvc != null) TxtBtnRefreshSvc.Text = Lang.Get("ACT_REFRESH");
-        if (MnuSvcStart   != null) MnuSvcStart.Header   = Lang.Get("ACT_START");
-        if (MnuSvcStop    != null) MnuSvcStop.Header    = Lang.Get("ACT_STOP");
-        if (MnuSvcRestart != null) MnuSvcRestart.Header = Lang.Get("ACT_RESTART");
-        if (MnuSvcDisable != null) MnuSvcDisable.Header = Lang.Get("ACT_DISABLE");
-        if (MnuSvcDelete  != null) MnuSvcDelete.Header  = Lang.Get("ACT_DELETE");
-        if (MnuSvcCopyName!= null) MnuSvcCopyName.Header= Lang.Get("ACT_COPY_NAME");
-        if (MnuSvcRefresh != null) MnuSvcRefresh.Header = Lang.Get("ACT_REFRESH");
+        if (TxtBtnRefreshSvc  != null) TxtBtnRefreshSvc.Text   = Lang.Get("ACT_REFRESH");
+        if (TxtSvcSearchHint  != null) TxtSvcSearchHint.Text   = Lang.Get("SVC_SEARCH_HINT");
+        if (ColSvcName        != null) ColSvcName.Header        = Lang.Get("WIN_COL_NAME");
+        if (ColSvcDesc        != null) ColSvcDesc.Header        = Lang.Get("SVC_COL_DESC");
+        if (ColSvcStatus      != null) ColSvcStatus.Header      = Lang.Get("COL_STATUS");
+        if (ColSvcStartType   != null) ColSvcStartType.Header   = Lang.Get("SVC_COL_STARTUP");
+        if (ColSvcLogOn       != null) ColSvcLogOn.Header       = Lang.Get("SVC_COL_LOGON");
+        if (MnuSvcStart       != null) MnuSvcStart.Header       = Lang.Get("ACT_START");
+        if (MnuSvcStop        != null) MnuSvcStop.Header        = Lang.Get("ACT_STOP");
+        if (MnuSvcRestart     != null) MnuSvcRestart.Header     = Lang.Get("ACT_RESTART");
+        if (MnuSvcDisable     != null) MnuSvcDisable.Header     = Lang.Get("ACT_DISABLE");
+        if (MnuSvcDelete      != null) MnuSvcDelete.Header      = Lang.Get("ACT_DELETE");
+        if (MnuSvcCopyName    != null) MnuSvcCopyName.Header    = Lang.Get("ACT_COPY_NAME");
+        if (MnuSvcRefresh     != null) MnuSvcRefresh.Header     = Lang.Get("ACT_REFRESH");
     }
 
     private bool Filter(object obj)
@@ -137,7 +143,7 @@ public partial class ServiceManagerWindow : ThemedWindow
     private void AutoRefreshTick(object? sender, EventArgs e)
     {
         _countdown--;
-        TxtCountdown.Text = $"Auto-refresh in {_countdown}s";
+        TxtCountdown.Text = string.Format(Lang.Get("SVC_AUTOREFRESH"), _countdown);
         if (_countdown <= 0)
         {
             _countdown = 30;
@@ -148,7 +154,7 @@ public partial class ServiceManagerWindow : ThemedWindow
     private void Refresh()
     {
         _countdown = 30;
-        TxtStatus.Text = "Refreshing…";
+        TxtStatus.Text = Lang.Get("STATUS_REFRESHING");
         _ = _server.SendToClient(_clientId, new Packet { Type = PacketType.SvcGetList });
     }
 
@@ -170,7 +176,7 @@ public partial class ServiceManagerWindow : ThemedWindow
                     LogOnAs     = s.LogOnAs,
                 });
             TxtCount.Text  = $"({d.Services.Count})";
-            TxtStatus.Text = $"Updated {DateTime.Now:HH:mm:ss} — {d.Services.Count} services";
+            TxtStatus.Text = string.Format(Lang.Get("SVC_UPDATED"), DateTime.Now.ToString("HH:mm:ss"), d.Services.Count);
         });
     }
 
@@ -180,7 +186,7 @@ public partial class ServiceManagerWindow : ThemedWindow
         if (d == null) return;
         Dispatcher.BeginInvoke(() =>
         {
-            TxtStatus.Text = d.Success ? "Action completed — refreshing…" : $"Error: {d.Error}";
+            TxtStatus.Text = d.Success ? Lang.Get("SVC_ACK_OK") : $"Error: {d.Error}";
             if (d.Success) Refresh();
         });
     }
@@ -190,6 +196,15 @@ public partial class ServiceManagerWindow : ThemedWindow
         var sel = GridServices.SelectedItems.Cast<ServiceEntryVM>().ToList();
         if (sel.Count == 0) return;
         string label = type switch
+        {
+            PacketType.SvcStart   => Lang.Get("ACT_START"),
+            PacketType.SvcStop    => Lang.Get("ACT_STOP"),
+            PacketType.SvcRestart => Lang.Get("ACT_RESTART"),
+            PacketType.SvcDisable => Lang.Get("ACT_DISABLE"),
+            PacketType.SvcDelete  => Lang.Get("ACT_DELETE"),
+            _ => type.ToString()
+        };
+        string labelEn = type switch
         {
             PacketType.SvcStart   => "Start",
             PacketType.SvcStop    => "Stop",
@@ -202,15 +217,15 @@ public partial class ServiceManagerWindow : ThemedWindow
         if (destructive)
         {
             string msg = sel.Count == 1
-                ? $"{label} service '{sel[0].DisplayName}'?"
-                : $"{label} {sel.Count} services?";
-            if (MessageBox.Show(msg, "Confirm", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+                ? string.Format(Lang.Get("SVC_CONFIRM_1"), label, sel[0].DisplayName)
+                : string.Format(Lang.Get("SVC_CONFIRM_N"), label, sel.Count);
+            if (MessageBox.Show(msg, Lang.Get("MSG_CONFIRM"), MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
         }
         foreach (var vm in sel)
             _ = _server.SendToClient(_clientId, new Packet { Type = type, Data = JsonConvert.SerializeObject(new SvcActionData { ServiceName = vm.Name }) });
-        TxtStatus.Text = sel.Count == 1 ? $"Sending {label} → {sel[0].DisplayName}…" : $"Sending {label} → {sel.Count} services…";
-        ServerWindow.ReportGlobalActivity($"{label} service", sel.Count == 1 ? sel[0].DisplayName : $"{sel.Count} services", "complete");
-        ServerWindow.LogGlobal($"[SVC] Sent {label} command for {(sel.Count == 1 ? $"service '{sel[0].DisplayName}'" : $"{sel.Count} services")} on client {_clientId}.");
+        TxtStatus.Text = sel.Count == 1 ? $"{label} → {sel[0].DisplayName}…" : $"{label} → {sel.Count}…";
+        ServerWindow.ReportGlobalActivity($"{labelEn} service", sel.Count == 1 ? sel[0].DisplayName : $"{sel.Count} services", "complete");
+        ServerWindow.LogGlobal($"[SVC] Sent {labelEn} command for {(sel.Count == 1 ? $"service '{sel[0].DisplayName}'" : $"{sel.Count} services")} on client {_clientId}.");
     }
 
     private void BtnRefresh_Click(object s, RoutedEventArgs e) => Refresh();

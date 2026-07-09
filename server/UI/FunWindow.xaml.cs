@@ -66,6 +66,18 @@ public partial class FunWindow : ThemedWindow
         if (BtnSpeak            != null) BtnSpeak.Content            = Lang.Get("ACT_SPEAK");
         if (BtnMsgShow          != null) BtnMsgShow.Content          = Lang.Get("ACT_SHOW");
         if (BtnOpenUrl          != null) BtnOpenUrl.Content          = Lang.Get("ACT_OPEN");
+        if (LblFunTaskbar       != null) LblFunTaskbar.Text          = Lang.Get("FUN_LBL_TASKBAR");
+        if (LblFunExplorer      != null) LblFunExplorer.Text         = Lang.Get("FUN_LBL_EXPLORER");
+        if (LblFunScreen        != null) LblFunScreen.Text           = Lang.Get("FUN_LBL_SCREEN");
+        if (LblFunClockTray     != null) LblFunClockTray.Text        = Lang.Get("FUN_LBL_CLOCK_TRAY");
+        if (LblFunDesktop       != null) LblFunDesktop.Text          = Lang.Get("FUN_LBL_DESKTOP");
+        if (LblFunVolume        != null) LblFunVolume.Text           = Lang.Get("FUN_LBL_VOLUME");
+        if (LblFunMouse         != null) LblFunMouse.Text            = Lang.Get("FUN_LBL_MOUSE");
+        if (LblFunScreenRot     != null) LblFunScreenRot.Text        = Lang.Get("FUN_LBL_SCREEN_ROT");
+        if (LblFunCrazyMouse    != null) LblFunCrazyMouse.Text       = Lang.Get("FUN_LBL_CRAZY_MOUSE");
+        if (LblFunTts           != null) LblFunTts.Text              = Lang.Get("FUN_LBL_TTS");
+        if (LblFunMsgbox        != null) LblFunMsgbox.Text           = Lang.Get("FUN_LBL_MSGBOX");
+        if (LblFunOpenUrl       != null) LblFunOpenUrl.Text          = Lang.Get("FUN_LBL_OPEN_URL");
     }
 
     private async Task Send(string action, string param = "")

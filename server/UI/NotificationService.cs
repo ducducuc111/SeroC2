@@ -111,7 +111,7 @@ public static class NotificationService
     public static void NotifyConnected(string clientId, bool isNewHwid = false)
     {
         if (_visualEnabled)
-            ShowBalloon(isNewHwid ? "New Client!" : "Client Connected", clientId, ToolTipIcon.Info);
+            ShowBalloon(isNewHwid ? Lang.Get("NOTIF_NEW_CLIENT") : Lang.Get("NOTIF_CLIENT_CONNECTED"), clientId, ToolTipIcon.Info);
 
         if (!_soundsEnabled) return;
 
@@ -136,7 +136,7 @@ public static class NotificationService
     public static void NotifyDisconnected(string clientId)
     {
         if (_soundsEnabled && IsSndEnabled("Disconnected")) PlaySound(SndDisconnected);
-        if (_visualEnabled) ShowBalloon("Client Disconnected", clientId, ToolTipIcon.Warning);
+        if (_visualEnabled) ShowBalloon(Lang.Get("NOTIF_CLIENT_DISCONNECTED"), clientId, ToolTipIcon.Warning);
     }
 
     public static void NotifyBuildSuccess() { if (_soundsEnabled && IsSndEnabled("BuildSuccess")) PlaySound(SndSuccess); }

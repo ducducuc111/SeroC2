@@ -115,7 +115,7 @@ public partial class CryptoClipperWindow : ThemedWindow
     private async void BtnStats_Click(object s, RoutedEventArgs e)
     {
         await _server.SendToClient(_clientId, new Packet { Type = PacketType.ClipperGetStats });
-        TxtStatus.Text = "Refreshing stats…";
+        TxtStatus.Text = Lang.Get("STATUS_REFRESHING");
     }
 
     private void BtnClearLog_Click(object s, RoutedEventArgs e)

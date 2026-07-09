@@ -7927,8 +7927,19 @@ Read-Host 'Press Enter to close'
         if (TxtAllClientsCount != null && _store != null)
             TxtAllClientsCount.Text = $"{_store.AllClients.Count} {Lang.Get("RECORDS_COUNT")}";
 
+        // ── Empty state ──
+        if (TxtNoClientsConnected != null) TxtNoClientsConnected.Text = Lang.Get("NO_CLIENTS");
+
         // ── Grid filter labels ──
-        if (TxtFilterAdminOnly != null) TxtFilterAdminOnly.Text = Lang.Get("FILTER_ADMIN_ONLY");
+        if (TxtFilterAdminOnly     != null) TxtFilterAdminOnly.Text     = Lang.Get("FILTER_ADMIN_ONLY");
+
+        // ── Grid Settings panel ──
+        if (TxtGridSettingsTitle   != null) TxtGridSettingsTitle.Text   = Lang.Get("GRID_SETTINGS");
+        if (TxtGridFiltersLabel    != null) TxtGridFiltersLabel.Text    = Lang.Get("FILTERS");
+        if (TxtWebcamOnly          != null) TxtWebcamOnly.Text          = Lang.Get("WEBCAM_ONLY");
+        if (TxtGridColVis          != null) TxtGridColVis.Text          = Lang.Get("COLUMN_VIS");
+        if (BtnResetGridSettings   != null) BtnResetGridSettings.Content = Lang.Get("RESET_GRID");
+        PopulateColumnVisibilityMenu();
 
         // ── Server status (refresh current state text) ──
         if (TxtServerStatus != null)
@@ -8047,17 +8058,14 @@ Read-Host 'Press Enter to close'
 
     private string GetFriendlyColumnHeader(string header)
     {
-        return header switch
-        {
-            "USER" => "User",
-            "PRIV" => "Privileges",
-            "COUNTRY" => "Country",
-            "MACHINE" => "Machine",
-            "AV" => "Antivirus",
-            "CAM" => "Webcam Icon",
-            "WINDOW" => "Active Window",
-            _ => header
-        };
+        if (header == Lang.Get("COL_USER"))    return Lang.Get("GRID_COL_USER");
+        if (header == Lang.Get("COL_PRIV"))    return Lang.Get("GRID_COL_PRIV");
+        if (header == Lang.Get("COL_COUNTRY")) return Lang.Get("GRID_COL_COUNTRY");
+        if (header == Lang.Get("COL_MACHINE")) return Lang.Get("GRID_COL_MACHINE");
+        if (header == Lang.Get("COL_AV"))      return Lang.Get("GRID_COL_AV");
+        if (header == Lang.Get("COL_CAM"))     return Lang.Get("GRID_COL_CAM");
+        if (header == Lang.Get("COL_WINDOW"))  return Lang.Get("GRID_COL_WINDOW");
+        return header;
     }
 
     private void UpdateSettingsCheckboxStates()

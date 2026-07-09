@@ -2007,14 +2007,14 @@
                                             <!-- Administration -->
                                             <MenuItem x:Name="MenuGrpAdmin" Header="Administration">
                                                 <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Security_Key.svg'}" Width="14" Height="14"/></MenuItem.Icon>
-                                                <MenuItem x:Name="MenuItemRemoteShell"    Header="Remote Shell"       Click="RemoteShell_Click">    <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Audit_ChangeHistory.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
+                                                <MenuItem x:Name="MenuItemRemoteShell"    Header="Remote Shell"       Click="RemoteShell_Click">    <MenuItem.Icon><Image Source="pack://application:,,,/shell.png" Width="14" Height="14" RenderOptions.BitmapScalingMode="HighQuality"/></MenuItem.Icon></MenuItem>
                                                 <MenuItem x:Name="MenuItemFileManager"    Header="File Manager"       Click="FileManager_Click">    <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_FolderOpen.svg'}"          Width="14" Height="14"/></MenuItem.Icon></MenuItem>
                                                 <MenuItem x:Name="MenuItemProcessMgr"     Header="Process Manager"    Click="ProcessManager_Click"> <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Dashboard.svg'}"            Width="14" Height="14"/></MenuItem.Icon></MenuItem>
                                                 <MenuItem x:Name="MenuItemStartupMgr"     Header="Startup Manager"    Click="StartupManager_Click"> <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Clock.svg'}"          Width="14" Height="14"/></MenuItem.Icon></MenuItem>
                                                 <MenuItem x:Name="MenuItemTcpConn"        Header="TCP Connections"    Click="TcpManager_Click">     <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Electronics_Router.svg'}"    Width="14" Height="14"/></MenuItem.Icon></MenuItem>
                                                 <MenuItem x:Name="MenuItemSvcMgr"         Header="Service Manager"    Click="ServiceManager_Click"> <MenuItem.Icon><dx:DXImage Source="pack://application:,,,/Resources/Icons/services.svg"       Width="14" Height="14"/></MenuItem.Icon></MenuItem>
                                                 <MenuItem x:Name="MenuItemWindowMgr"      Header="Window Manager"     Click="WindowManager_Click">  <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Window.svg'}"         Width="14" Height="14"/></MenuItem.Icon></MenuItem>
-                                                <MenuItem x:Name="MenuItemRegistryEditor" Header="Registry Editor"    Click="RegistryEditor_Click"> <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Organization.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
+                                                <MenuItem x:Name="MenuItemRegistryEditor" Header="Registry Editor"    Click="RegistryEditor_Click"> <MenuItem.Icon><Image Source="pack://application:,,,/registry.png" Width="14" Height="14" RenderOptions.BitmapScalingMode="HighQuality"/></MenuItem.Icon></MenuItem>
                                                 <MenuItem x:Name="MenuItemInstalledApps"  Header="Installed Programs" Click="InstalledApps_Click">  <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Shopping_Box.svg'}"          Width="14" Height="14"/></MenuItem.Icon></MenuItem>
                                                 <MenuItem x:Name="MenuItemDeviceMgr"      Header="Device Manager"     Click="DeviceManager_Click">  <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Electronics_Mouse.svg'}"      Width="14" Height="14"/></MenuItem.Icon></MenuItem>
                                                 <MenuItem x:Name="MenuItemSocks5"         Header="SOCKS5 Proxy"       Click="Socks5_Click">         <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Business_World.svg'}"         Width="14" Height="14"/></MenuItem.Icon></MenuItem>
@@ -2024,7 +2024,7 @@
                                             <!-- Monitoring -->
                                             <MenuItem x:Name="MenuGrpMonitoring" Header="Monitoring">
                                                 <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Security_Visibility.svg'}" Width="14" Height="14"/></MenuItem.Icon>
-                                                <MenuItem x:Name="MenuItemRemoteDesktop" Header="Remote Desktop"      Click="RemoteDesktop_Click">     <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Appearance.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
+                                                <MenuItem x:Name="MenuItemRemoteDesktop" Header="Remote Desktop"      Click="RemoteDesktop_Click">     <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Electronics_Monitor.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
                                                 <MenuItem x:Name="MenuItemWebcam"        Header="Webcam"              Click="RemoteWebcam_Click">       <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Electronics_Video.svg'}"          Width="14" Height="14"/></MenuItem.Icon></MenuItem>
                                                 <MenuItem x:Name="MenuItemHvnc"          Header="HVNC"                Click="Hvnc_Click">               <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Security_VisibilityOff.svg'}"      Width="14" Height="14"/></MenuItem.Icon></MenuItem>
                                                 <MenuItem x:Name="MenuItemMicrophone"    Header="Microphone"          Click="Microphone_Click">         <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Electronics_Microphone.svg'}"     Width="14" Height="14"/></MenuItem.Icon></MenuItem>
@@ -2082,7 +2082,7 @@
                                     </Grid.Style>
                                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0.4">
                                         <dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Customer.svg'}" Width="48" Height="48" HorizontalAlignment="Center"/>
-                                        <TextBlock Text="No clients connected" Foreground="{DynamicResource LabelBrush}" FontSize="13"
+                                        <TextBlock x:Name="TxtNoClientsConnected" Text="No clients connected" Foreground="{DynamicResource LabelBrush}" FontSize="13"
                                                    HorizontalAlignment="Center" Margin="0,12,0,0"/>
                                     </StackPanel>
                                 </Grid>
@@ -2106,7 +2106,7 @@
 
                                         <!-- Header -->
                                         <Grid Grid.Row="0" Margin="0,0,0,16">
-                                            <TextBlock Text="GRID SETTINGS" Foreground="{DynamicResource ContentTextBrush}" FontSize="11" FontWeight="Bold" VerticalAlignment="Center"/>
+                                            <TextBlock x:Name="TxtGridSettingsTitle" Text="GRID SETTINGS" Foreground="{DynamicResource ContentTextBrush}" FontSize="11" FontWeight="Bold" VerticalAlignment="Center"/>
                                             <Button HorizontalAlignment="Right" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource LabelBrush}" Cursor="Hand" Click="CloseGridSettings_Click" ToolTip="Close">
                                                 <Button.Template>
                                                     <ControlTemplate TargetType="Button">
@@ -2119,12 +2119,12 @@
                                         </Grid>
 
                                         <!-- Filters -->
-                                        <TextBlock Grid.Row="1" Text="FILTERS" Style="{StaticResource SLabel}"/>
+                                        <TextBlock x:Name="TxtGridFiltersLabel" Grid.Row="1" Text="FILTERS" Style="{StaticResource SLabel}"/>
                                         <StackPanel Grid.Row="2" Margin="0,0,0,16">
                                             <CheckBox x:Name="ChkFilterWebcam" Style="{StaticResource SettingsChk}" Checked="ChkFilterWebcam_Checked" Unchecked="ChkFilterWebcam_Unchecked" Margin="0,0,0,8">
                                                 <StackPanel Orientation="Horizontal">
                                                     <dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Electronics_Video.svg'}" Width="13" Height="13" Margin="0,0,6,0" VerticalAlignment="Center"/>
-                                                    <TextBlock Text="Webcam Only" VerticalAlignment="Center"/>
+                                                    <TextBlock x:Name="TxtWebcamOnly" Text="Webcam Only" VerticalAlignment="Center"/>
                                                 </StackPanel>
                                             </CheckBox>
                                             <CheckBox x:Name="ChkFilterAdmin" Style="{StaticResource SettingsChk}" Checked="ChkFilterAdmin_Checked" Unchecked="ChkFilterAdmin_Unchecked">
@@ -2136,13 +2136,13 @@
                                         </StackPanel>
 
                                         <!-- Column Visibility -->
-                                        <TextBlock Grid.Row="3" Text="COLUMN VISIBILITY" Style="{StaticResource SLabel}"/>
+                                        <TextBlock x:Name="TxtGridColVis" Grid.Row="3" Text="COLUMN VISIBILITY" Style="{StaticResource SLabel}"/>
                                         <ScrollViewer Grid.Row="4" VerticalScrollBarVisibility="Auto" Margin="0,0,0,16">
                                             <StackPanel x:Name="StackColumnCheckboxes"/>
                                         </ScrollViewer>
 
                                         <!-- Reset Button -->
-                                        <Button Grid.Row="5" Content="Reset Filters to Default" Click="ResetGridSettings_Click" Height="32" Cursor="Hand"
+                                        <Button x:Name="BtnResetGridSettings" Grid.Row="5" Content="Reset Filters to Default" Click="ResetGridSettings_Click" Height="32" Cursor="Hand"
                                                 Style="{StaticResource SBtn}" FontSize="11" FontWeight="SemiBold"/>
                                     </Grid>
                                 </Border>
@@ -3962,13 +3962,13 @@
                                               Checked="SettingsBlockCapture_Changed" Unchecked="SettingsBlockCapture_Changed" />
 
                                     <TextBlock x:Name="LblSettPortChecker" Text="PORT CHECKER" Style="{StaticResource SLabel}" />
-                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                        <TextBox x:Name="SettingsCheckIP"   Style="{StaticResource STxt}" Width="160" Text="127.0.0.1" />
-                                        <TextBlock Text=":" Foreground="{DynamicResource LabelBrush}" FontSize="16" VerticalAlignment="Center" Margin="8,0" />
-                                        <TextBox x:Name="SettingsCheckPort" Style="{StaticResource STxt}" Width="64" Text="7777" />
-                                        <Button x:Name="BtnCheckPort" Content="CHECK" Height="32" Margin="10,0,0,0" Style="{StaticResource SGreenBtn}" Click="CheckPort_Click" />
-                                        <Button x:Name="BtnGetIp"    Content="GET IP" Height="32" Margin="8,0,0,0"  Style="{StaticResource SBtn}"      Click="GetMyIP_Click" />
-                                    </StackPanel>
+                                    <WrapPanel Margin="0,0,0,8">
+                                        <TextBox x:Name="SettingsCheckIP"   Style="{StaticResource STxt}" Width="160" Text="127.0.0.1" Margin="0,0,0,4"/>
+                                        <TextBlock Text=":" Foreground="{DynamicResource LabelBrush}" FontSize="16" VerticalAlignment="Center" Margin="8,0,8,4" />
+                                        <TextBox x:Name="SettingsCheckPort" Style="{StaticResource STxt}" Width="64" Text="7777" Margin="0,0,0,4"/>
+                                        <Button x:Name="BtnCheckPort" Content="CHECK" Height="32" MinWidth="72" Margin="10,0,0,4" Padding="10,0" Style="{StaticResource SGreenBtn}" Click="CheckPort_Click" />
+                                        <Button x:Name="BtnGetIp"    Content="GET IP" Height="32" MinWidth="72" Margin="8,0,0,4"  Padding="10,0" Style="{StaticResource SBtn}"      Click="GetMyIP_Click" />
+                                    </WrapPanel>
                                     <TextBlock x:Name="TxtPortResult" Text="" Foreground="{DynamicResource LabelBrush}" FontSize="12" Margin="0,4,0,24" />
                                 </StackPanel>
 

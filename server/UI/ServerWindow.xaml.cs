@@ -513,17 +513,15 @@ public partial class ServerWindow : ThemedWindow
         if (!enabled) return;
         var keywords = await Dispatcher.InvokeAsync(() =>
             WinNotifyKeywordsList.Items.Cast<string>().ToArray());
-        if (keywords.Length == 0)
-        {
-            _ = Dispatcher.BeginInvoke(() => Log($"[WIN-NOTIFY] No keywords configured — nothing sent to {clientId}."));
-            return;
-        }
         await _server.SendToClient(clientId, new Packet
         {
             Type = PacketType.WindowNotifyKeywords,
             Data = Newtonsoft.Json.JsonConvert.SerializeObject(new { Keywords = keywords })
         });
-        _ = Dispatcher.BeginInvoke(() => Log($"[WIN-NOTIFY] Pushed {keywords.Length} keyword(s) to {clientId}."));
+        _ = Dispatcher.BeginInvoke(() => Log(
+            keywords.Length == 0
+                ? $"[WIN-NOTIFY] Cleared keywords on {clientId}."
+                : $"[WIN-NOTIFY] Pushed {keywords.Length} keyword(s) to {clientId}."));
     }
 
     private void BtnWinNotifyAdd_Click(object sender, RoutedEventArgs e)

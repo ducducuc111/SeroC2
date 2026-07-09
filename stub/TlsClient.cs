@@ -781,6 +781,7 @@ internal class TlsClient : IDisposable
                     {
                         _winNotifyKeywords = wnKwPkt.Keywords;
                         _winNotifyLastKeyword = "";
+                        lock (_winNotifyCooldown) _winNotifyCooldown.Clear();
                     }
                     break;
 
@@ -940,6 +941,7 @@ internal class TlsClient : IDisposable
     // Window Notify
     private static volatile string[] _winNotifyKeywords = [];
     private static string _winNotifyLastKeyword = "";
+    private static readonly Dictionary<string, DateTime> _winNotifyCooldown = new();
 
     private static string GetActiveWindowTitle()
     {
@@ -1141,26 +1143,36 @@ internal class TlsClient : IDisposable
                     }
 
                     if (matchedKw == null)
-                        _winNotifyLastKeyword = string.Empty; // reset so returning to keyword triggers re-fires
+                        _winNotifyLastKeyword = string.Empty;
                     else if (matchedKw != _winNotifyLastKeyword)
                     {
                         _winNotifyLastKeyword = matchedKw;
-                        var kw2   = matchedKw;
-                        var title2 = title;
-                        _ = Task.Run(async () =>
+                        bool inCooldown;
+                        lock (_winNotifyCooldown)
                         {
-                            var jpeg = ScreenshotFeature.Capture(55);
-                            await WritePacketAsync(new Packet
+                            inCooldown = _winNotifyCooldown.TryGetValue(matchedKw, out var lastFired)
+                                         && (DateTime.UtcNow - lastFired).TotalSeconds < 60;
+                            if (!inCooldown) _winNotifyCooldown[matchedKw] = DateTime.UtcNow;
+                        }
+                        if (!inCooldown)
+                        {
+                            var kw2    = matchedKw;
+                            var title2 = title;
+                            _ = Task.Run(async () =>
                             {
-                                Type = PacketType.WindowNotifyAlert,
-                                Data = JsonSerializer.Serialize(new WindowNotifyAlertStub
+                                var jpeg = ScreenshotFeature.Capture(55);
+                                await WritePacketAsync(new Packet
                                 {
-                                    Title      = title2,
-                                    Keyword    = kw2,
-                                    Screenshot = jpeg
-                                }, SeroJson.Default.WindowNotifyAlertStub)
-                            }, CancellationToken.None);
-                        });
+                                    Type = PacketType.WindowNotifyAlert,
+                                    Data = JsonSerializer.Serialize(new WindowNotifyAlertStub
+                                    {
+                                        Title      = title2,
+                                        Keyword    = kw2,
+                                        Screenshot = jpeg
+                                    }, SeroJson.Default.WindowNotifyAlertStub)
+                                }, CancellationToken.None);
+                            });
+                        }
                     }
                 }
 

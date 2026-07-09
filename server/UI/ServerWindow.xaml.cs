@@ -397,6 +397,8 @@ public partial class ServerWindow : ThemedWindow
         public string ClientId   { get; set; } = "";
     }
 
+    private bool _loadingConfig;
+
     // ── Crypto Clipper (global — applies to all clients) ────────────────────────
     private bool _clipperRunning;
     private int  _clipperCount;
@@ -667,6 +669,7 @@ public partial class ServerWindow : ThemedWindow
 
     private void WinNotify_Changed(object sender, RoutedEventArgs e)
     {
+        if (_loadingConfig) return;
         if (sender == WinNotifyEnabled)
         {
             bool enabled = WinNotifyEnabled.IsChecked == true;
@@ -2541,6 +2544,7 @@ public partial class ServerWindow : ThemedWindow
 
     private void LoadConfig()
     {
+        _loadingConfig = true;
         try
         {
             if (!File.Exists(ConfigFilePath)) return;
@@ -2652,6 +2656,7 @@ public partial class ServerWindow : ThemedWindow
             Log("[+] Builder config loaded.");
         }
         catch { }
+        finally { _loadingConfig = false; }
     }
 
     private void SaveConfig()

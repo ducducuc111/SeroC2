@@ -77,7 +77,7 @@ public partial class PerformanceMonitorWindow : ThemedWindow
             Type = PacketType.PerfMonStart,
             Data = JsonConvert.SerializeObject(new PerfMonStartData { IntervalMs = 1000 })
         });
-        TxtStatus.Text = "Streaming at 1 s interval";
+        TxtStatus.Text = Lang.Get("PERF_STREAMING");
     }
 
     private void ApplyLanguage() { this.Title = Lang.Get("FEAT_PERF_MONITOR"); }

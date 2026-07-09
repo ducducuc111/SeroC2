@@ -53,7 +53,7 @@ public partial class CryptoClipperWindow : ThemedWindow
             BadgeActive.Visibility = data.Enabled ? Visibility.Visible : Visibility.Collapsed;
             _totalCount = data.Count;
             TxtCount.Text = $"{_totalCount} replacement{(_totalCount != 1 ? "s" : "")}";
-            TxtStatus.Text = data.Enabled ? "Clipper is active" : "Clipper is disabled";
+            TxtStatus.Text = data.Enabled ? Lang.Get("CLIPPER_IS_ACTIVE") : Lang.Get("CLIPPER_IS_DISABLED");
         });
     }
 
@@ -101,7 +101,7 @@ public partial class CryptoClipperWindow : ThemedWindow
         });
 
         BadgeActive.Visibility = cfg.Enabled ? Visibility.Visible : Visibility.Collapsed;
-        TxtStatus.Text = cfg.Enabled ? "Clipper activated" : "Clipper disabled";
+        TxtStatus.Text = cfg.Enabled ? Lang.Get("CLIPPER_ACTIVATED") : Lang.Get("CLIPPER_DEACTIVATED");
         var status = cfg.Enabled ? "activated" : "disabled";
         ServerWindow.ReportGlobalActivity("Configure Clipper", status, "complete");
         ServerWindow.LogGlobal($"[CLIPPER] Clipper {status} for client {_clientId}.");
@@ -122,7 +122,7 @@ public partial class CryptoClipperWindow : ThemedWindow
     {
         TxtLog.Clear();
         _totalCount = 0;
-        TxtCount.Text = "0 replacements";
+        TxtCount.Text = $"0 {Lang.Get("RECORDS_COUNT")}";
     }
 
     private void Close_Click(object s, RoutedEventArgs e) => Close();

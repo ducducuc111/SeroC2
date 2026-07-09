@@ -97,7 +97,7 @@ public partial class HvncBroadcastWindow : ThemedWindow
     private async Task SendExecToAll(string cmd)
     {
         var ids = SelectedIds.ToList();
-        if (ids.Count == 0) { TxtStatus.Text = "No clients selected."; return; }
+        if (ids.Count == 0) { TxtStatus.Text = Lang.Get("BROADCAST_NO_CLIENTS"); return; }
 
         int sent = 0;
         foreach (var id in ids)
@@ -116,7 +116,7 @@ public partial class HvncBroadcastWindow : ThemedWindow
     private async Task SendKeyToAll(int vk, bool ctrl = false, bool shift = false, bool alt = false)
     {
         var ids = SelectedIds.ToList();
-        if (ids.Count == 0) { TxtStatus.Text = "No clients selected."; return; }
+        if (ids.Count == 0) { TxtStatus.Text = Lang.Get("BROADCAST_NO_CLIENTS"); return; }
 
         // Send modifier down
         async Task ModDown(int mvk) =>
@@ -216,7 +216,7 @@ public partial class HvncBroadcastWindow : ThemedWindow
         var text = TxtTypeText.Text;
         if (string.IsNullOrEmpty(text)) return;
         var ids = SelectedIds.ToList();
-        if (ids.Count == 0) { TxtStatus.Text = "No clients selected."; return; }
+        if (ids.Count == 0) { TxtStatus.Text = Lang.Get("BROADCAST_NO_CLIENTS"); return; }
 
         foreach (char ch in text)
         {
@@ -263,7 +263,7 @@ public partial class HvncBroadcastWindow : ThemedWindow
     private async void BtnTtCmt2_Click(object s, RoutedEventArgs e)
     {
         var ids = SelectedIds.ToList();
-        if (ids.Count == 0) { TxtStatus.Text = "No clients selected."; return; }
+        if (ids.Count == 0) { TxtStatus.Text = Lang.Get("BROADCAST_NO_CLIENTS"); return; }
         // Tab to reach comment box — TikTok video: ~5 tabs; Live chat: ~3 tabs
         for (int i = 0; i < 6; i++)
         {
@@ -280,7 +280,7 @@ public partial class HvncBroadcastWindow : ThemedWindow
         var text = TxtTtBroadcastComment.Text;
         if (string.IsNullOrEmpty(text)) { TxtStatus.Text = "Enter a comment first."; return; }
         var ids = SelectedIds.ToList();
-        if (ids.Count == 0) { TxtStatus.Text = "No clients selected."; return; }
+        if (ids.Count == 0) { TxtStatus.Text = Lang.Get("BROADCAST_NO_CLIENTS"); return; }
 
         // Type each character
         foreach (char ch in text)

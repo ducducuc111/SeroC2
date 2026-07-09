@@ -224,7 +224,7 @@ public partial class RegistryEditorWindow : ThemedWindow
         {
             if (d.Success)
             {
-                TxtStatus.Text = "Operation successful.";
+                TxtStatus.Text = Lang.Get("REG_SUCCESS");
                 // Reload current path
                 if (_pendingExpand?.Tag is RegKeyNode n) n.IsLoaded = false;
                 RequestChildren(_currentPath);
@@ -239,7 +239,7 @@ public partial class RegistryEditorWindow : ThemedWindow
                 {
                     MessageBox.Show(
                         $"Access denied.\n\nThis key requires admin privileges.\nRequest elevation on the client first.\n\nError: {msg}",
-                        "Admin Required", MessageBoxButton.OK, MessageBoxImage.Warning);
+                        Lang.Get("REG_ADMIN_REQUIRED"), MessageBoxButton.OK, MessageBoxImage.Warning);
                 }
                 else
                 {
@@ -258,7 +258,7 @@ public partial class RegistryEditorWindow : ThemedWindow
     private void BtnNewKey_Click(object s, RoutedEventArgs e)
     {
         if (string.IsNullOrEmpty(_currentPath)) return;
-        var name = SimpleInput("New key name:");
+        var name = SimpleInput(Lang.Get("REG_NEW_KEY"));
         if (string.IsNullOrWhiteSpace(name)) return;
         var key = _currentPath.TrimEnd('\\') + "\\" + name;
         _ = _server.SendToClient(_clientId, new Packet
@@ -273,7 +273,7 @@ public partial class RegistryEditorWindow : ThemedWindow
     private void BtnNewValue_Click(object s, RoutedEventArgs e)
     {
         if (string.IsNullOrEmpty(_currentPath)) return;
-        var name = SimpleInput("Value name:");
+        var name = SimpleInput(Lang.Get("REG_VALUE_NAME"));
         if (string.IsNullOrWhiteSpace(name)) return;
         var data = SimpleInput($"Data for \"{name}\":", "") ?? "";
         _ = _server.SendToClient(_clientId, new Packet
@@ -290,7 +290,7 @@ public partial class RegistryEditorWindow : ThemedWindow
         if (string.IsNullOrEmpty(_currentPath)) return;
         var result = MessageBox.Show(
             $"⚠️  Delete registry key?\n\n{_currentPath}\n\nThis will permanently delete the key and ALL sub-keys and values.\nThis action cannot be undone.",
-            "Confirm Delete Key", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+            Lang.Get("REG_CONFIRM_KEY"), MessageBoxButton.YesNo, MessageBoxImage.Warning);
         if (result != MessageBoxResult.Yes) return;
         _ = _server.SendToClient(_clientId, new Packet
         {
@@ -306,7 +306,7 @@ public partial class RegistryEditorWindow : ThemedWindow
         if (GridValues.SelectedItem is not RegValueVM vm) return;
         var result = MessageBox.Show(
             $"Delete value \"{vm.Name}\"?\n\nKey: {_currentPath}",
-            "Confirm Delete Value", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+            Lang.Get("REG_CONFIRM_VAL"), MessageBoxButton.YesNo, MessageBoxImage.Warning);
         if (result != MessageBoxResult.Yes) return;
         var valName = vm.Name == "(Default)" ? "" : vm.Name;
         _ = _server.SendToClient(_clientId, new Packet
@@ -351,7 +351,7 @@ public partial class RegistryEditorWindow : ThemedWindow
 
         var dlg = new Window
         {
-            Title = "Registry Editor", Width = 420, Height = 130,
+            Title = Lang.Get("DLG_REG_TITLE"), Width = 420, Height = 130,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
             ResizeMode = ResizeMode.NoResize, WindowStyle = WindowStyle.ToolWindow,
             Background = R("WindowBgBrush", Color.FromRgb(0x0C, 0x0D, 0x18))
@@ -359,7 +359,7 @@ public partial class RegistryEditorWindow : ThemedWindow
         var sp  = new StackPanel { Margin = new Thickness(14) };
         var lbl = new System.Windows.Controls.TextBlock { Text = prompt, Foreground = R("FieldLabelBrush", Colors.White), Margin = new Thickness(0,0,0,7), FontFamily = new System.Windows.Media.FontFamily("Segoe UI"), FontSize = 12 };
         var txt = new System.Windows.Controls.TextBox   { Text = def ?? "", Background = R("InputBgBrush", Color.FromRgb(0x0A, 0x0C, 0x1C)), Foreground = R("ContentTextBrush", Colors.White), BorderBrush = R("AccentBrush", Color.FromRgb(0x4A, 0x85, 0xF5)), BorderThickness = new Thickness(1), Padding = new Thickness(6, 5, 6, 5), Margin = new Thickness(0,0,0,10), FontFamily = new System.Windows.Media.FontFamily("Consolas"), FontSize = 11 };
-        var btn = new System.Windows.Controls.Button    { Content = "OK", Width = 80, HorizontalAlignment = HorizontalAlignment.Right, Background = R("AccentBrush", Color.FromRgb(0x4A, 0x85, 0xF5)), Foreground = Brushes.White, BorderThickness = new Thickness(0), Padding = new Thickness(0, 6, 0, 6) };
+        var btn = new System.Windows.Controls.Button    { Content = Lang.Get("DLG_OK"), Width = 80, HorizontalAlignment = HorizontalAlignment.Right, Background = R("AccentBrush", Color.FromRgb(0x4A, 0x85, 0xF5)), Foreground = Brushes.White, BorderThickness = new Thickness(0), Padding = new Thickness(0, 6, 0, 6) };
         btn.Click += (_, _) => dlg.DialogResult = true;
         txt.KeyDown += (_, ke) => { if (ke.Key == Key.Enter) dlg.DialogResult = true; };
         sp.Children.Add(lbl); sp.Children.Add(txt); sp.Children.Add(btn);

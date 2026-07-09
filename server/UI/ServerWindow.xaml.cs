@@ -808,7 +808,7 @@ public partial class ServerWindow : ThemedWindow
             _discordRpc = null;
             TxtPort.IsEnabled = true;
             SetServerStatus(false);
-            BtnStartStop.Content = "START";
+            BtnStartStop.Content = Lang.Get("ACT_START").ToUpper();
             BtnStartStop.Style = (Style)FindResource("SGreenBtn");
             _server = null;
             while (_clientQueue.TryDequeue(out _)) { }  // drain pending ops
@@ -938,7 +938,7 @@ public partial class ServerWindow : ThemedWindow
                 SettingsCheckPort.Text = port.ToString();
                 TxtPort.IsEnabled = false;
                 SetServerStatus(true);
-                BtnStartStop.Content = "STOP";
+                BtnStartStop.Content = Lang.Get("ACT_STOP").ToUpper();
                 BtnStartStop.Style = (Style)FindResource("SRedBtn");
                 _dashTimer.Start();
                 _uptimeTimer.Start();

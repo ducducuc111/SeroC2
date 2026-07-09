@@ -271,7 +271,7 @@ public partial class HvncWindow : ThemedWindow
             {
                 ProfileProgressBar.Value   = p.Pct;
                 ProfileProgressPct.Text    = $"{p.Pct}%";
-                ProfileProgressLabel.Text  = string.IsNullOrEmpty(p.Label) ? "Cloning profile..." : p.Label;
+                ProfileProgressLabel.Text  = string.IsNullOrEmpty(p.Label) ? Lang.Get("HVNC_CLONING") : p.Label;
                 ProfileProgressOverlay.Visibility = done ? Visibility.Collapsed : Visibility.Visible;
                 // Disable launch during cloning to prevent spawning multiple concurrent clone operations
                 BtnLaunch.IsEnabled = done;
@@ -495,7 +495,7 @@ public partial class HvncWindow : ThemedWindow
         {
             ProfileProgressBar.Value  = 0;
             ProfileProgressPct.Text   = "0%";
-            ProfileProgressLabel.Text = "Cloning profile...";
+            ProfileProgressLabel.Text = Lang.Get("HVNC_CLONING");
             ProfileProgressOverlay.Visibility = Visibility.Visible;
             BtnLaunch.IsEnabled = false;
             BtnLaunch.Opacity   = 0.38;

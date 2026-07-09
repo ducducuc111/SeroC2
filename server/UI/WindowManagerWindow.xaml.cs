@@ -139,12 +139,12 @@ public partial class WindowManagerWindow : ThemedWindow
         if (sel.Count == 0) return;
         if (action is "close" or "kill")
         {
-            string label  = action == "close" ? "Close" : "Kill";
-            string detail = action == "kill" ? "\nThe window process will be terminated." : "";
+            string label  = action == "close" ? Lang.Get("ACT_CLOSE") : Lang.Get("ACT_KILL_SHORT");
+            string detail = action == "kill" ? $"\n{Lang.Get("WIN_KILL_DETAIL")}" : "";
             string msg    = sel.Count == 1
-                ? $"{label} window '{sel[0].Title}'?{detail}"
-                : $"{label} {sel.Count} windows?{detail}";
-            if (MessageBox.Show(msg, "Confirm", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+                ? string.Format(Lang.Get("WIN_CONFIRM_1"), label, sel[0].Title) + detail
+                : string.Format(Lang.Get("WIN_CONFIRM_N"), label, sel.Count)    + detail;
+            if (MessageBox.Show(msg, Lang.Get("MSG_CONFIRM"), MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
                 return;
         }
         foreach (var vm in sel)
@@ -168,12 +168,12 @@ public partial class WindowManagerWindow : ThemedWindow
                 _autoRefresh.Tick += (_, _) => Refresh();
             }
             _autoRefresh.Start();
-            TxtStatus.Text = "Auto-refresh ON (3s)";
+            TxtStatus.Text = Lang.Get("WIN_AUTOREFRESH_ON");
         }
         else
         {
             _autoRefresh?.Stop();
-            TxtStatus.Text = "Auto-refresh OFF";
+            TxtStatus.Text = Lang.Get("WIN_AUTOREFRESH_OFF");
         }
     }
 

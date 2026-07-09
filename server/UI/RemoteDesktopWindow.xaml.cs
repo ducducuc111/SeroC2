@@ -112,7 +112,7 @@ public partial class RemoteDesktopWindow : ThemedWindow
         };
 
         TxtClientId.Text = $"[ {clientId} ]";
-        TxtStatus.Text = "Connecting...";
+        TxtStatus.Text = Lang.Get("RDP_CONNECTING");
         Lang.LanguageChanged += ApplyLanguage;
 
         // Warn when server and client share the same machine (loopback/localhost)
@@ -150,7 +150,7 @@ public partial class RemoteDesktopWindow : ThemedWindow
     private async void TxtClientId_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
     {
         Clipboard.SetText(_clientId);
-        TxtClientId.Text = "Copied!";
+        TxtClientId.Text = Lang.Get("COPIED");
         TxtClientId.Foreground = new SolidColorBrush(Color.FromRgb(0x22, 0xC5, 0x5E));
         await Task.Delay(1500);
         TxtClientId.Text = _clientId;
@@ -201,7 +201,7 @@ public partial class RemoteDesktopWindow : ThemedWindow
             SldQuality.IsEnabled = !streaming;
             SldScale.IsEnabled   = !streaming;
             CmbMonitor.IsEnabled = !streaming;
-            TxtStatus.Text       = streaming ? "Streaming..." : "Stopped";
+            TxtStatus.Text       = streaming ? Lang.Get("STATUS_STREAMING") : Lang.Get("STOPPED");
             LiveBadge.Visibility = streaming ? Visibility.Visible : Visibility.Collapsed;
             PnlNoSession.Visibility = streaming ? Visibility.Collapsed : Visibility.Visible;
             StatusDot.Fill = new SolidColorBrush(streaming
@@ -418,9 +418,9 @@ public partial class RemoteDesktopWindow : ThemedWindow
             _wasStreaming = _streaming;
             if (_streaming) SetStreamingState(false);
             _reconnectCountdown = 60;
-            TxtReconnectCountdown.Text = $"Reconnecting... ({_reconnectCountdown}s)";
+            TxtReconnectCountdown.Text = string.Format(Lang.Get("RDP_RECONNECTING"), _reconnectCountdown);
             ReconnectOverlay.Visibility = Visibility.Visible;
-            TxtStatus.Text = "Connection lost";
+            TxtStatus.Text = Lang.Get("CONN_LOST");
             ServerWindow.ReportGlobalActivity("⚡ Connection lost", _clientId, "failed");
 
             _reconnectTimer?.Stop();
@@ -428,7 +428,7 @@ public partial class RemoteDesktopWindow : ThemedWindow
             _reconnectTimer.Tick += (_, _) =>
             {
                 _reconnectCountdown--;
-                TxtReconnectCountdown.Text = $"Reconnecting... ({_reconnectCountdown}s)";
+                TxtReconnectCountdown.Text = string.Format(Lang.Get("RDP_RECONNECTING"), _reconnectCountdown);
                 if (_reconnectCountdown <= 0)
                 {
                     _reconnectTimer.Stop();
@@ -470,9 +470,9 @@ public partial class RemoteDesktopWindow : ThemedWindow
             ReconnectOverlay.Visibility = Visibility.Collapsed;
 
             // Update UI
-            Title = $"Remote Desktop — {_clientId}";
+            Title = $"{Lang.Get("FEAT_REMOTE_DESKTOP")} — {_clientId}";
             TxtClientId.Text = $"[ {_clientId} ]";
-            TxtStatus.Text = "Reconnected";
+            TxtStatus.Text = Lang.Get("RECONNECTED");
             ServerWindow.ReportGlobalActivity("✓ Reconnected (RDP)", _clientId, "complete");
 
             // Auto-resume streaming if it was active before disconnect

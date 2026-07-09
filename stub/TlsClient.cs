@@ -964,6 +964,8 @@ internal class TlsClient : IDisposable
     [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
     private struct MEMORYSTATUSEX { public uint dwLength, dwMemoryLoad; public ulong ullTotalPhys, ullAvailPhys, ullTotalPageFile, ullAvailPageFile, ullTotalVirtual, ullAvailVirtual, ullAvailExtendedVirtual; }
     [System.Runtime.InteropServices.DllImport("kernel32.dll")] private static extern bool GlobalMemoryStatusEx(ref MEMORYSTATUSEX lpBuffer);
+    private struct LASTINPUTINFO { public uint cbSize; public uint dwTime; }
+    [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern bool GetLastInputInfo(ref LASTINPUTINFO plii);
     [System.Runtime.InteropServices.DllImport("kernel32.dll")] private static extern bool GetSystemTimes(out long idleTime, out long kernelTime, out long userTime);
 
     private long _lastIdle, _lastKernel, _lastUser;
@@ -997,9 +999,17 @@ internal class TlsClient : IDisposable
             }
         }
         catch { }
+        int idleSec = 0;
+        try
+        {
+            var lii = new LASTINPUTINFO { cbSize = (uint)System.Runtime.InteropServices.Marshal.SizeOf<LASTINPUTINFO>() };
+            if (GetLastInputInfo(ref lii))
+                idleSec = Math.Max(0, (int)((uint)Environment.TickCount - lii.dwTime) / 1000);
+        }
+        catch { }
         var cpuName = _cpuName ??= GetCpuName();
         var gpuName = _gpuName ??= GetGpuName();
-        return new HardwareStatsStub { CpuUsage = cpu, RamUsed = ramUsed, RamTotal = ramTotal, CpuName = cpuName, GpuName = gpuName };
+        return new HardwareStatsStub { CpuUsage = cpu, RamUsed = ramUsed, RamTotal = ramTotal, CpuName = cpuName, GpuName = gpuName, IdleSeconds = idleSec };
     }
 
     private static string? _cpuName;
@@ -2355,7 +2365,7 @@ internal class CdpSignupStatusStub { public string Step { get; set; } = ""; publ
 internal class CdpSignupResultStub  { public bool Success { get; set; } public string Account { get; set; } = ""; public string Cookie { get; set; } = ""; public string Error { get; set; } = ""; }
 
 // ── Hardware Stats + PerfMon ─────────────────────────
-internal class HardwareStatsStub { public float CpuUsage { get; set; } public long RamUsed { get; set; } public long RamTotal { get; set; } public string CpuName { get; set; } = ""; public string GpuName { get; set; } = ""; }
+internal class HardwareStatsStub { public float CpuUsage { get; set; } public long RamUsed { get; set; } public long RamTotal { get; set; } public string CpuName { get; set; } = ""; public string GpuName { get; set; } = ""; public int IdleSeconds { get; set; } }
 internal class PerfMonStartStub  { public int IntervalMs { get; set; } = 1000; }
 internal class PerfMonDataStub   { public float CpuUsage { get; set; } public long RamUsed { get; set; } public long RamTotal { get; set; } public long NetworkSentKB { get; set; } public long NetworkRecvKB { get; set; } }
 

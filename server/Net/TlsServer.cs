@@ -420,9 +420,10 @@ public class TlsServer
                         var hwStats = JsonConvert.DeserializeObject<HardwareStatsData>(packet.Data);
                         if (hwStats != null)
                         {
-                            client.CpuUsage = hwStats.CpuUsage;
-                            client.RamUsed  = hwStats.RamUsed;
-                            client.RamTotal = hwStats.RamTotal;
+                            client.CpuUsage    = hwStats.CpuUsage;
+                            client.RamUsed     = hwStats.RamUsed;
+                            client.RamTotal    = hwStats.RamTotal;
+                            client.IdleSeconds = hwStats.IdleSeconds;
                             if (!string.IsNullOrEmpty(hwStats.CpuName)) client.CpuName = hwStats.CpuName;
                             if (!string.IsNullOrEmpty(hwStats.GpuName)) client.GpuName = hwStats.GpuName;
                         }

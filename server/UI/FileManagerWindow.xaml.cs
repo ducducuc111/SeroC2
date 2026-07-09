@@ -153,7 +153,7 @@ public partial class FileManagerWindow : ThemedWindow
 
     private async Task Navigate(string path)
     {
-        TxtStatus.Text = "Loading…";
+        TxtStatus.Text = Lang.Get("FM_LOADING");
         try
         {
             _pendingList = new TaskCompletionSource<string>();
@@ -165,7 +165,7 @@ public partial class FileManagerWindow : ThemedWindow
 
             var json = await _pendingList.Task.WaitAsync(TimeSpan.FromSeconds(15));
             var result = JsonConvert.DeserializeObject<FmListResultData>(json);
-            if (result == null) { TxtStatus.Text = "No response."; return; }
+            if (result == null) { TxtStatus.Text = Lang.Get("FM_NO_RESPONSE"); return; }
             if (!string.IsNullOrEmpty(result.Error)) { TxtStatus.Text = $"Error: {result.Error}"; return; }
 
             if (!string.IsNullOrEmpty(_currentPath))
@@ -187,7 +187,7 @@ public partial class FileManagerWindow : ThemedWindow
             if (TxtFileCount != null)
                 TxtFileCount.Text = $"{files} files — {dirs} directories";
         }
-        catch (TimeoutException) { TxtStatus.Text = "Timeout."; }
+        catch (TimeoutException) { TxtStatus.Text = Lang.Get("FM_TIMEOUT"); }
         catch (Exception ex)    { TxtStatus.Text = ex.Message; }
         finally { _pendingList = null; }
     }
@@ -203,7 +203,7 @@ public partial class FileManagerWindow : ThemedWindow
         var sw = System.Diagnostics.Stopwatch.StartNew();
         TxtStatus.Text = $"Downloading {row.Name}…";
         ServerWindow.ReportGlobalActivity("Downloading", row.Name, "running");
-        ShowTransfer(row.Name, "Requesting…");
+        ShowTransfer(row.Name, Lang.Get("FM_REQUESTING"));
         try
         {
             _pendingData = new TaskCompletionSource<string>();
@@ -212,14 +212,14 @@ public partial class FileManagerWindow : ThemedWindow
                 Type = PacketType.FmDownload,
                 Data = JsonConvert.SerializeObject(new FmDownloadData { Path = _currentPath.TrimEnd('\\', '/') + "\\" + row.Name })
             });
-            ShowTransfer(row.Name, "Receiving…");
+            ShowTransfer(row.Name, Lang.Get("FM_RECEIVING"));
             var json = await _pendingData.Task.WaitAsync(TimeSpan.FromSeconds(60));
             var result = JsonConvert.DeserializeObject<FmFileDataResult>(json);
             if (result == null || !string.IsNullOrEmpty(result.Error)) { TxtStatus.Text = $"Error: {result?.Error}"; return; }
-            ShowTransfer(row.Name, "Decoding…");
+            ShowTransfer(row.Name, Lang.Get("FM_DECODING"));
             var bytes = Convert.FromBase64String(result.Data);
             TxtTransferPct.Text = "50%";
-            ShowTransfer(row.Name, "Writing…");
+            ShowTransfer(row.Name, Lang.Get("FM_WRITING"));
             await File.WriteAllBytesAsync(dlg.FileName, bytes);
             sw.Stop();
             TxtTransferPct.Text = "100%";
@@ -245,7 +245,7 @@ public partial class FileManagerWindow : ThemedWindow
         var sw = System.Diagnostics.Stopwatch.StartNew();
         TxtStatus.Text = $"Uploading {uploadName}…";
         ServerWindow.ReportGlobalActivity("Uploading", uploadName, "running");
-        ShowTransfer(uploadName, "Reading…");
+        ShowTransfer(uploadName, Lang.Get("FM_READING"));
         try
         {
             var bytes = await File.ReadAllBytesAsync(dlg.FileName);
@@ -253,7 +253,7 @@ public partial class FileManagerWindow : ThemedWindow
             var b64 = Convert.ToBase64String(bytes);
             TxtTransferPct.Text = "50%";
             _pendingAck = new TaskCompletionSource<string>();
-            ShowTransfer(uploadName, "Sending…");
+            ShowTransfer(uploadName, Lang.Get("FM_SENDING"));
             await _server.SendToClient(_clientId, new Packet
             {
                 Type = PacketType.FmUpload,
@@ -383,7 +383,7 @@ public partial class FileManagerWindow : ThemedWindow
     private async void Rename_Click(object s, RoutedEventArgs e)
     {
         if (GridFiles.SelectedItem is not FileEntryVM row) return;
-        var newName = PromptInput($"Rename '{row.Name}' to:", row.Name);
+        var newName = PromptInput(string.Format(Lang.Get("FM_RENAME_PROMPT"), row.Name), row.Name);
         if (string.IsNullOrWhiteSpace(newName) || newName == row.Name) return;
         var oldPath = Path.Combine(_currentPath, row.Name);
         var newPath = Path.Combine(_currentPath, newName);
@@ -424,7 +424,7 @@ public partial class FileManagerWindow : ThemedWindow
 
     private async void NewFolder_Click(object s, RoutedEventArgs e)
     {
-        var name = PromptInput("New folder name:", "New Folder");
+        var name = PromptInput(Lang.Get("FM_NEW_FOLDER_NAME"), Lang.Get("FM_NEW_FOLDER_DEF"));
         if (string.IsNullOrWhiteSpace(name)) return;
         var path = Path.Combine(_currentPath, name);
         
@@ -487,7 +487,7 @@ public partial class FileManagerWindow : ThemedWindow
     {
         if (GridFiles.SelectedItem is not FileEntryVM row || row.IsDir) return;
         var path = Path.Combine(_currentPath, row.Name);
-        TxtStatus.Text = "Computing hash…";
+        TxtStatus.Text = Lang.Get("FM_COMPUTING_HASH");
         ServerWindow.ReportGlobalActivity("Compute hash", row.Name, "running");
         ServerWindow.LogGlobal($"[FM] Requesting hash for '{path}' on client {_clientId}...");
         
@@ -499,7 +499,7 @@ public partial class FileManagerWindow : ThemedWindow
             if (r != null && string.IsNullOrEmpty(r.Error))
             {
                 Clipboard.SetText(r.Hash);
-                MessageBox.Show($"SHA-256: {r.Hash}\n\n(copied to clipboard)", row.Name, MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show($"SHA-256: {r.Hash}\n\n{Lang.Get("FM_COPIED_CLIPBOARD")}", row.Name, MessageBoxButton.OK, MessageBoxImage.Information);
                 TxtStatus.Text = $"Hash: {r.Hash[..16]}…";
                 ServerWindow.ReportGlobalActivity("Hash completed", row.Name, "success");
                 ServerWindow.LogGlobal($"[FM] Hash computed for '{path}' on client {_clientId}: {r.Hash}");
@@ -514,7 +514,7 @@ public partial class FileManagerWindow : ThemedWindow
         }
         catch (Exception ex)
         {
-            TxtStatus.Text = "Hash timeout.";
+            TxtStatus.Text = Lang.Get("FM_HASH_TIMEOUT");
             ServerWindow.ReportGlobalActivity("Hash failed", row.Name, "failed");
             ServerWindow.LogGlobal($"[FM] Hash computation failed/timed out for '{path}' on client {_clientId}: {ex.Message}");
         }
@@ -586,7 +586,7 @@ public partial class FileManagerWindow : ThemedWindow
     {
         var dlg = new Window
         {
-            Title = "Set Attributes", Width = 280, Height = 200,
+            Title = Lang.Get("FM_SET_ATTRS"), Width = 280, Height = 200,
             WindowStartupLocation = WindowStartupLocation.CenterScreen,
             ResizeMode = ResizeMode.NoResize,
             Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(12, 13, 24))
@@ -619,7 +619,7 @@ public partial class FileManagerWindow : ThemedWindow
         }
         var ok = new System.Windows.Controls.Button
         {
-            Content = "Apply", Width = 70, HorizontalAlignment = HorizontalAlignment.Right,
+            Content = Lang.Get("DLG_APPLY"), Width = 70, HorizontalAlignment = HorizontalAlignment.Right,
             Margin = new Thickness(0, 10, 0, 0), Padding = new Thickness(10, 4, 10, 4)
         };
         ok.Click += (_, _) => { dlg.DialogResult = true; };
@@ -699,7 +699,7 @@ public partial class FileManagerWindow : ThemedWindow
         if (!Uri.TryCreate(url, UriKind.Absolute, out var parsedUri) ||
             (parsedUri.Scheme != "http" && parsedUri.Scheme != "https"))
         {
-            TxtStatus.Text = "Invalid URL (must be http/https).";
+            TxtStatus.Text = Lang.Get("FM_INVALID_URL");
             return;
         }
 
@@ -783,7 +783,7 @@ public partial class FileManagerWindow : ThemedWindow
     {
         var dlg = new Window
         {
-            Title = "Input", Width = 380, Height = 130,
+            Title = Lang.Get("DLG_INPUT_TITLE"), Width = 380, Height = 130,
             WindowStartupLocation = WindowStartupLocation.CenterScreen,
             ResizeMode = ResizeMode.NoResize,
             Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(18, 18, 34))
@@ -806,7 +806,7 @@ public partial class FileManagerWindow : ThemedWindow
         sp.Children.Add(tb);
         var ok = new System.Windows.Controls.Button
         {
-            Content = "OK", Width = 60, HorizontalAlignment = HorizontalAlignment.Right,
+            Content = Lang.Get("DLG_OK"), Width = 60, HorizontalAlignment = HorizontalAlignment.Right,
             Padding = new Thickness(10, 4, 10, 4)
         };
         ok.Click += (_, _) => { dlg.DialogResult = true; };

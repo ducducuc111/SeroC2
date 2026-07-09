@@ -78,6 +78,8 @@ public partial class FunWindow : ThemedWindow
         if (LblFunTts           != null) LblFunTts.Text              = Lang.Get("FUN_LBL_TTS");
         if (LblFunMsgbox        != null) LblFunMsgbox.Text           = Lang.Get("FUN_LBL_MSGBOX");
         if (LblFunOpenUrl       != null) LblFunOpenUrl.Text          = Lang.Get("FUN_LBL_OPEN_URL");
+        if (LblFunCdRom         != null) LblFunCdRom.Text            = Lang.Get("FUN_LBL_CD_ROM");
+        if (LblFunSec           != null) LblFunSec.Text              = Lang.Get("FUN_LBL_SEC");
     }
 
     private async Task Send(string action, string param = "")

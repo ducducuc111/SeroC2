@@ -100,7 +100,7 @@ public partial class KeyloggerWindow : ThemedWindow
                 TxtLog.ScrollToEnd();
                 TxtViewerTitle.Text = $"Live buffer — {_capturing}";
             }
-            TxtStatus.Text = _capturing ? "Capturing — auto-sync every 15 s" : "Stopped";
+            TxtStatus.Text = _capturing ? Lang.Get("KL_CAPTURING") : Lang.Get("STOPPED");
         });
     }
 
@@ -162,7 +162,7 @@ public partial class KeyloggerWindow : ThemedWindow
     private async void BtnDelete_Click(object s, RoutedEventArgs e)
     {
         if (ListFiles.SelectedItem is not LogFileVM vm) return;
-        if (MessageBox.Show($"Delete '{vm.Filename}' from client?", "Confirm",
+        if (MessageBox.Show(string.Format(Lang.Get("KL_DELETE_CONFIRM"), vm.Filename), Lang.Get("MSG_CONFIRM"),
             MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
 
         await _server.SendToClient(_clientId, new Packet
@@ -175,13 +175,13 @@ public partial class KeyloggerWindow : ThemedWindow
         await Task.Delay(400);
         RequestFileList();
         TxtLog.Clear();
-        TxtViewerTitle.Text = "Select a log file to view";
+        TxtViewerTitle.Text = Lang.Get("KL_SELECT_FILE");
     }
 
     private void BtnDownload_Click(object s, RoutedEventArgs e)
     {
         if (string.IsNullOrEmpty(TxtLog.Text) || string.IsNullOrEmpty(_currentFilename))
-        { TxtStatus.Text = "Nothing to download — select a file first."; return; }
+        { TxtStatus.Text = Lang.Get("KL_NOTHING_TO_DL"); return; }
 
         var dlg = new Microsoft.Win32.SaveFileDialog
         {

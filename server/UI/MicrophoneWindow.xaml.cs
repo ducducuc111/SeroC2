@@ -275,7 +275,7 @@ public partial class MicrophoneWindow : ThemedWindow
     private async void Record_Click(object s, RoutedEventArgs e)
     {
         if (_recording) return;
-        if (CmbDevice.SelectedItem is not MicDeviceItem dev) { TxtStatus.Text = "No device selected."; return; }
+        if (CmbDevice.SelectedItem is not MicDeviceItem dev) { TxtStatus.Text = Lang.Get("NO_DEVICE_SELECTED"); return; }
 
         _recording = true;
         _chunks.Clear();
@@ -326,7 +326,7 @@ public partial class MicrophoneWindow : ThemedWindow
     {
         List<byte[]> data;
         lock (_chunks) data = [.. _chunks];
-        if (data.Count == 0) { MessageBox.Show("Nothing recorded yet.", "Sero"); return; }
+        if (data.Count == 0) { MessageBox.Show(Lang.Get("MIC_NOTHING_RECORDED"), "Sero"); return; }
 
         var dlg = new Microsoft.Win32.SaveFileDialog
         {

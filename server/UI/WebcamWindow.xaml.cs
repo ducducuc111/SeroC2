@@ -124,7 +124,7 @@ public partial class WebcamWindow : ThemedWindow
             SldFps.IsEnabled         = !streaming;
             CmbDevice.IsEnabled      = !streaming;
             CmbResolution.IsEnabled  = !streaming;
-            TxtStatus.Text       = streaming ? "Streaming..." : "Stopped";
+            TxtStatus.Text       = streaming ? Lang.Get("STATUS_STREAMING") : Lang.Get("STOPPED");
             StatusDot.Fill       = new System.Windows.Media.SolidColorBrush(streaming
                 ? System.Windows.Media.Color.FromRgb(0x22, 0xC5, 0x5E)
                 : System.Windows.Media.Color.FromRgb(0x25, 0x28, 0x40));
@@ -143,7 +143,7 @@ public partial class WebcamWindow : ThemedWindow
     private void SendProbe()
     {
         LogPanel.Visibility = Visibility.Collapsed;
-        TxtPlaceholder.Text = "Waiting for device list...";
+        TxtPlaceholder.Text = Lang.Get("WEBCAM_WAITING");
         TxtPlaceholder.Visibility = Visibility.Visible;
         _ = _server.SendToClient(_clientId, new Packet
         {
@@ -160,7 +160,7 @@ public partial class WebcamWindow : ThemedWindow
     private async void TxtClientId_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
     {
         Clipboard.SetText(_clientId);
-        TxtClientId.Text = "Copied!";
+        TxtClientId.Text = Lang.Get("COPIED");
         TxtClientId.Foreground = new SolidColorBrush(Color.FromRgb(0x22, 0xC5, 0x5E));
         await Task.Delay(1500);
         TxtClientId.Text = _clientId;
@@ -238,8 +238,8 @@ public partial class WebcamWindow : ThemedWindow
                     int count = names.Count;
                     if (count == 0)
                     {
-                        TxtStatus.Text = "No webcam device found on client.";
-                        TxtPlaceholder.Text = "No webcam device found on client.";
+                        TxtStatus.Text = Lang.Get("WEBCAM_NO_FOUND");
+                        TxtPlaceholder.Text = Lang.Get("WEBCAM_NO_FOUND");
                         TxtPlaceholder.Visibility = Visibility.Visible;
                     }
                     else
@@ -249,7 +249,7 @@ public partial class WebcamWindow : ThemedWindow
                             CmbDevice.SelectedIndex = 0;
                             CmbDevice.Text = CmbDevice.Items[0]?.ToString() ?? "";
                         }
-                        TxtStatus.Text = $"{count} device(s) — click START.";
+                        TxtStatus.Text = string.Format(Lang.Get("WEBCAM_DEVICE_COUNT"), count);
                         if (ChkAutoStart.IsChecked == true && !_streaming)
                             SendStart();
                     }
@@ -365,7 +365,7 @@ public partial class WebcamWindow : ThemedWindow
             _reconnectCountdown = 60;
             TxtReconnectCountdown.Text = $"Reconnecting... ({_reconnectCountdown}s)";
             ReconnectOverlay.Visibility = Visibility.Visible;
-            TxtStatus.Text = "Connection lost";
+            TxtStatus.Text = Lang.Get("CONN_LOST");
             ServerWindow.ReportGlobalActivity("⚡ Connection lost", _clientId, "failed");
 
             _reconnectTimer?.Stop();
@@ -399,7 +399,7 @@ public partial class WebcamWindow : ThemedWindow
 
             // Update UI
             TxtClientId.Text = $"[ {_clientId} ]";
-            TxtStatus.Text = "Reconnected";
+            TxtStatus.Text = Lang.Get("RECONNECTED");
             ServerWindow.ReportGlobalActivity("✓ Reconnected (Webcam)", _clientId, "complete");
 
             // Auto-resume streaming if it was active before disconnect
@@ -424,11 +424,11 @@ public partial class WebcamWindow : ThemedWindow
         if (ChkAutoSave.IsChecked == true)
         {
             _lastAutoSave = DateTime.MinValue; // save immediately on first frame
-            TxtStatus.Text = "Auto-save ON — saving to Clients folder...";
+            TxtStatus.Text = Lang.Get("WEBCAM_AUTOSAVE_ON");
         }
         else
         {
-            TxtStatus.Text = "Auto-save OFF";
+            TxtStatus.Text = Lang.Get("WEBCAM_AUTOSAVE_OFF");
         }
     }
 

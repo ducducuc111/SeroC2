@@ -3466,7 +3466,7 @@
                                             Height="26" Padding="14,0"
                                             Style="{StaticResource SBtn}"
                                             FontSize="10" FontWeight="SemiBold"
-                                            Click="ClearWinNotifyLog_Click"/>
+                                            Click="ClearAllWinNotifyLog_Click"/>
                                 </Grid>
                                 <DataGrid x:Name="GridWinNotify"
                                           AutoGenerateColumns="False"

@@ -697,6 +697,9 @@ public partial class ServerWindow : ThemedWindow
         });
     }
 
+    private void ClearAllWinNotifyLog_Click(object sender, RoutedEventArgs e)
+        => _winNotifyEntries.Clear();
+
     private void ClearWinNotifyLog_Click(object sender, RoutedEventArgs e)
     {
         if (GridWinNotify.SelectedItem is WinNotifyEntry sel)

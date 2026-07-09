@@ -32,9 +32,10 @@ internal static class RubberBandSelector
 internal sealed class RubberBandAdorner : Adorner
 {
     private readonly DataGrid _grid;
-    private Point _origin;
-    private Rect  _rect   = Rect.Empty;
-    private bool  _active;
+    private Point    _origin;
+    private Rect     _rect        = Rect.Empty;
+    private bool     _active;
+    private DateTime _lastSelect  = DateTime.MinValue;
 
     public RubberBandAdorner(DataGrid grid) : base(grid)
     {
@@ -70,7 +71,14 @@ internal sealed class RubberBandAdorner : Adorner
             Math.Abs(cur.Y - _origin.Y));
 
         if (_rect.Width > 4 && _rect.Height > 4)
-            SelectInRect(_rect);
+        {
+            var now = DateTime.UtcNow;
+            if ((now - _lastSelect).TotalMilliseconds >= 40)
+            {
+                _lastSelect = now;
+                SelectInRect(_rect);
+            }
+        }
 
         InvalidateVisual();
     }

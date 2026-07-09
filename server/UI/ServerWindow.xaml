@@ -1960,18 +1960,7 @@
                                             </DataGridTemplateColumn.CellTemplate>
                                         </DataGridTemplateColumn>
                                         <DataGridTextColumn Header="CPU"      Binding="{Binding CpuDisplay}"                          Width="130" MinWidth="60" MaxWidth="280" FontSize="11"/>
-                                        <!-- LOAD: real-time CPU usage %, coloured via CpuBrush -->
-                                        <DataGridTemplateColumn x:Name="ColLoadHdr" Header="LOAD" Width="55" SortMemberPath="CpuUsage">
-                                            <DataGridTemplateColumn.CellStyle>
-                                                <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}"/>
-                                            </DataGridTemplateColumn.CellStyle>
-                                            <DataGridTemplateColumn.CellTemplate>
-                                                <DataTemplate>
-                                                    <TextBlock Text="{Binding CpuLoadDisplay}" Foreground="{Binding CpuBrush}"
-                                                               FontFamily="Consolas" FontSize="11" VerticalAlignment="Center" Margin="10,0"/>
-                                                </DataTemplate>
-                                            </DataGridTemplateColumn.CellTemplate>
-                                        </DataGridTemplateColumn>
+                                        <DataGridTextColumn x:Name="ColLoadHdr" Header="LOAD" Width="120" MinWidth="60" MaxWidth="260" Binding="{Binding Payload}" FontFamily="Consolas" FontSize="11"/>
                                         <DataGridTextColumn Header="AV"       Binding="{Binding Antivirus}"                           Width="95"  MinWidth="50" MaxWidth="220" FontSize="11"/>
                                         <DataGridTextColumn Header="RAM"      Binding="{Binding RamDisplay}"                          Width="90"  MinWidth="50" MaxWidth="180" FontFamily="Consolas" FontSize="11"/>
                                         <DataGridTextColumn Header="GPU"      Binding="{Binding GpuDisplay}"                          Width="120" MinWidth="60" MaxWidth="280" FontSize="11"/>
@@ -2058,7 +2047,7 @@
                                                 <MenuItem.Icon><dx:DXImage Source="pack://application:,,,/Resources/Icons/laughing.svg" Width="14" Height="14"/></MenuItem.Icon>
                                                 <MenuItem x:Name="MenuItemFunPanel"  Header="Fun Panel"  Click="Fun_Click">   <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Shopping_Gift.svg'}"          Width="14" Height="14"/></MenuItem.Icon></MenuItem>
                                                 <Separator/>
-                                                <MenuItem x:Name="MenuItemTikTokBot" Header="TikTok Bot" Click="TikTok_Click"><MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Note.svg'}" Width="14" Height="14"/></MenuItem.Icon></MenuItem>
+                                                <MenuItem x:Name="MenuItemTikTokBot" Header="TikTok Bot" Click="TikTok_Click"><MenuItem.Icon><Image Source="pack://application:,,,/Resources/Icons/tiktok.png" Width="14" Height="14" RenderOptions.BitmapScalingMode="HighQuality"/></MenuItem.Icon></MenuItem>
                                             </MenuItem>
                                             <Separator />
                                             <!-- Client Management -->
@@ -2660,8 +2649,8 @@
                                                     <TextBlock x:Name="TxtBtnBuild" Text="BUILD" VerticalAlignment="Center"/>
                                                 </StackPanel>
                                             </Button>
-                                            <Button Content="SAVE"      Width="70" Height="30" Margin="8,0,0,0" Style="{StaticResource SBtn}" Click="BldSaveConfig_Click" />
-                                            <Button Content="CHECK ALL" Width="96" Height="30" Margin="8,0,0,0" Style="{StaticResource SBtn}" Click="BldCheckAll_Click" />
+                                            <Button x:Name="BtnBldSave"     Content="SAVE"      Width="70" Height="30" Margin="8,0,0,0" Style="{StaticResource SBtn}" Click="BldSaveConfig_Click" />
+                                            <Button x:Name="BtnBldCheckAll" Content="CHECK ALL" Width="96" Height="30" Margin="8,0,0,0" Style="{StaticResource SBtn}" Click="BldCheckAll_Click" />
                                         </StackPanel>
                                         <TextBlock x:Name="TxtBuildStatus" Text="" Foreground="{DynamicResource LabelBrush}"
                                                    FontSize="11" FontFamily="Consolas" TextWrapping="Wrap" Margin="0,12,0,0" />
@@ -3486,7 +3475,7 @@
                                           HeadersVisibility="Column"
                                           CanUserResizeColumns="True"
                                           CanUserSortColumns="True"
-                                          SelectionMode="Extended"
+                                          SelectionMode="Single"
                                           GridLinesVisibility="None"
                                           ScrollViewer.VerticalScrollBarVisibility="Auto"
                                           ScrollViewer.HorizontalScrollBarVisibility="Auto"
@@ -3498,6 +3487,17 @@
                                           FontFamily="Consolas" FontSize="11"
                                           CellStyle="{StaticResource SMainDGCell}"
                                           ColumnHeaderStyle="{StaticResource SColHeader}">
+                                    <DataGrid.ContextMenu>
+                                        <ContextMenu>
+                                            <MenuItem x:Name="MnuWnGoToClient" Header="Go to client" Click="WinNotifyGoToClient_Click">
+                                                <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Business Objects/BO_Customer.svg'}" Width="14" Height="14"/></MenuItem.Icon>
+                                            </MenuItem>
+                                            <Separator/>
+                                            <MenuItem x:Name="MnuWnClearSelected" Header="Clear selected" Click="ClearWinNotifyLog_Click">
+                                                <MenuItem.Icon><dx:DXImage Source="{dx:DXImageExtension 'SvgImages/Icon Builder/Actions_Trash.svg'}" Width="14" Height="14"/></MenuItem.Icon>
+                                            </MenuItem>
+                                        </ContextMenu>
+                                    </DataGrid.ContextMenu>
                                     <DataGrid.Columns>
                                         <DataGridTextColumn x:Name="ColWnTime"    Header="Time"          Width="145" Binding="{Binding Time}"/>
                                         <DataGridTextColumn x:Name="ColWnUser"    Header="User Name"     Width="220" Binding="{Binding User}"/>
@@ -3578,7 +3578,7 @@
                                     <TextBlock x:Name="LblSettMaxClients" Text="MAX CONNECTED CLIENTS" Style="{StaticResource SFieldLabel}" />
                                     <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
                                         <TextBox x:Name="SettingsMaxClients" Style="{StaticResource STxt}" Text="1000" Width="120" />
-                                        <Button Content="APPLY" Height="28" Margin="8,0,0,0" Padding="12,0"
+                                        <Button x:Name="BtnApplyMaxClients" Content="APPLY" Height="28" Margin="8,0,0,0" Padding="12,0"
                                                 Style="{StaticResource SGreenBtn}" FontSize="10"
                                                 Click="SettingsApplyMaxClients_Click" />
                                     </StackPanel>
@@ -3587,7 +3587,7 @@
                                     <TextBlock x:Name="LblSettIntegrations" Text="INTEGRATIONS" Style="{StaticResource SLabel}" />
                                     <StackPanel Orientation="Horizontal" Margin="0,0,0,8" VerticalAlignment="Center">
                                         <CheckBox x:Name="SettingsDiscordRPC" Content="Discord Rich Presence" Style="{StaticResource SChk}" VerticalAlignment="Center" />
-                                        <Button Content="APPLY" Height="22" Margin="12,0,0,0" Padding="10,0"
+                                        <Button x:Name="BtnApplyDiscord" Content="APPLY" Height="22" Margin="12,0,0,0" Padding="10,0"
                                                 Style="{StaticResource SGreenBtn}" FontSize="10"
                                                 Click="SettingsApplyDiscordRPC_Click" />
                                     </StackPanel>
@@ -3965,8 +3965,8 @@
                                         <TextBox x:Name="SettingsCheckIP"   Style="{StaticResource STxt}" Width="160" Text="127.0.0.1" />
                                         <TextBlock Text=":" Foreground="{DynamicResource LabelBrush}" FontSize="16" VerticalAlignment="Center" Margin="8,0" />
                                         <TextBox x:Name="SettingsCheckPort" Style="{StaticResource STxt}" Width="64" Text="7777" />
-                                        <Button Content="CHECK" Height="32" Margin="10,0,0,0" Style="{StaticResource SGreenBtn}" Click="CheckPort_Click" />
-                                        <Button Content="GET IP" Height="32" Margin="8,0,0,0"  Style="{StaticResource SBtn}"      Click="GetMyIP_Click" />
+                                        <Button x:Name="BtnCheckPort" Content="CHECK" Height="32" Margin="10,0,0,0" Style="{StaticResource SGreenBtn}" Click="CheckPort_Click" />
+                                        <Button x:Name="BtnGetIp"    Content="GET IP" Height="32" Margin="8,0,0,0"  Style="{StaticResource SBtn}"      Click="GetMyIP_Click" />
                                     </StackPanel>
                                     <TextBlock x:Name="TxtPortResult" Text="" Foreground="{DynamicResource LabelBrush}" FontSize="12" Margin="0,4,0,24" />
                                 </StackPanel>

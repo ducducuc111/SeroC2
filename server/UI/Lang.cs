@@ -699,6 +699,25 @@ namespace SeroServer.UI
             // ── Status Labels ──────────────────────────────────────────────────
             ["STOPPED"]          = new() { ["en"]="Stopped",       ["fr"]="Arrêté",        ["es"]="Detenido",    ["de"]="Angehalten",    ["pt"]="Parado",      ["it"]="Interrotto",   ["ru"]="Остановлено", ["zh"]="已停止", ["ar"]="متوقف",        ["tr"]="Durduruldu" },
             ["LISTENING"]        = new() { ["en"]="Listening",     ["fr"]="À l'écoute",    ["es"]="Escuchando",  ["de"]="Abhören",       ["pt"]="Escutando",   ["it"]="In ascolto",   ["ru"]="Прослушивание",["zh"]="监听中",["ar"]="الاستماع",     ["tr"]="Dinleniyor" },
+
+            // ── Settings / builder buttons ──────────────────────────────────────
+            ["BTN_APPLY"]     = new() { ["en"]="APPLY",     ["fr"]="APPLIQUER", ["es"]="APLICAR",  ["de"]="ANWENDEN",  ["pt"]="APLICAR",  ["it"]="APPLICA",  ["ru"]="ПРИМЕНИТЬ", ["zh"]="应用",  ["ar"]="تطبيق",  ["tr"]="UYGULA"   },
+            ["BTN_CHECK"]     = new() { ["en"]="CHECK",     ["fr"]="VÉRIFIER",  ["es"]="VERIFICAR",["de"]="PRÜFEN",    ["pt"]="VERIFICAR",["it"]="VERIFICA",  ["ru"]="ПРОВЕРИТЬ", ["zh"]="检查",  ["ar"]="تحقق",   ["tr"]="KONTROL"  },
+            ["BTN_GET_IP"]    = new() { ["en"]="GET IP",    ["fr"]="MON IP",    ["es"]="MI IP",    ["de"]="MEINE IP",  ["pt"]="MEU IP",   ["it"]="MIO IP",    ["ru"]="МОЙ IP",    ["zh"]="获取IP",["ar"]="عنوان IP",["tr"]="IP AL"    },
+            ["BTN_SAVE"]      = new() { ["en"]="SAVE",      ["fr"]="SAUV.",     ["es"]="GUARDAR",  ["de"]="SPEICHERN", ["pt"]="SALVAR",   ["it"]="SALVA",     ["ru"]="СОХРАНИТЬ", ["zh"]="保存",  ["ar"]="حفظ",    ["tr"]="KAYDET"   },
+            ["BTN_CHECK_ALL"] = new() { ["en"]="CHECK ALL", ["fr"]="TOUT VÉRIF",["es"]="VER. TODO",["de"]="ALLE PRÜF.",["pt"]="VER. TUDO",["it"]="VERIF. TT", ["ru"]="ПРОВЕРИТЬ ВСЁ",["zh"]="全部检查",["ar"]="التحقق من الكل",["tr"]="HEPSİNİ KONTROL" },
+
+            // ── Window Notify log context menu ──────────────────────────────────
+            ["WN_GO_TO_CLIENT"]   = new() { ["en"]="Go to client",   ["fr"]="Aller au client",   ["es"]="Ir al cliente",   ["de"]="Zum Client",      ["pt"]="Ir ao cliente",  ["it"]="Vai al client",   ["ru"]="Перейти к клиенту",["zh"]="转到客户端",["ar"]="انتقل إلى العميل",  ["tr"]="İstemciye git"    },
+            ["WN_CLEAR_SELECTED"] = new() { ["en"]="Clear selected",  ["fr"]="Effacer sélection", ["es"]="Borrar selección",["de"]="Auswahl löschen", ["pt"]="Limpar seleção", ["it"]="Cancella selezione",["ru"]="Удалить выбранное",["zh"]="清除选中",  ["ar"]="مسح المحدد",       ["tr"]="Seçileni temizle" },
+
+            // ── Builder checkbox tooltips ────────────────────────────────────────
+            ["BLD_TT_ANTIDEBUG"]   = new() { ["en"]="Detects debuggers attached to the stub process (IsDebuggerPresent, NtQueryInformationProcess, hardware breakpoints). Exits immediately if a debugger is found.", ["fr"]="Détecte les débogueurs attachés au processus stub. Quitte immédiatement si un débogueur est trouvé." },
+            ["BLD_TT_ANTIVM"]      = new() { ["en"]="Detects virtual machine environments (VMware, VirtualBox, Hyper-V) via registry, file presence, and hardware fingerprint. Exits if a VM is detected.", ["fr"]="Détecte les environnements de machines virtuelles (VMware, VirtualBox, Hyper-V). Quitte si une VM est détectée." },
+            ["BLD_TT_ANTIDETECT"]  = new() { ["en"]="Scans running processes for known analysis tools (x64dbg, IDA, Wireshark, CAPE agents), suspicious usernames (sandbox, bruno, john) and sandbox machine names.", ["fr"]="Recherche les outils d'analyse connus (x64dbg, IDA, Wireshark), noms d'utilisateurs suspects et noms de machines sandbox." },
+            ["BLD_TT_BLOCKCIS"]    = new() { ["en"]="Immediately exits if the Windows locale belongs to a CIS country: RU, BY, KZ, AM, AZ, KG, TJ, TM, UZ, MD.", ["fr"]="Quitte immédiatement si la locale Windows appartient à un pays CEI: RU, BY, KZ, AM, AZ, KG, TJ, TM, UZ, MD." },
+            ["BLD_TT_ANTISANDBOX"] = new() { ["en"]="Scores the environment across multiple indicators: uptime under 3 minutes, sleep-acceleration detection (checks if Sleep() returns faster than expected), fewer than 3 temp files, under 1 GB RAM, fewer than 8 installed programs. Exits if the score exceeds the sandbox threshold.", ["fr"]="Évalue l'environnement selon plusieurs indicateurs : uptime < 3 min, accélération du sleep, moins de 3 fichiers temp, < 1 Go RAM, moins de 8 programmes installés. Quitte si le score dépasse le seuil sandbox." },
+            ["BLD_TT_ANTIKILL"]    = new() { ["en"]="Protects the stub process from being killed: sets an empty DACL so Task Manager, Process Explorer, and taskkill.exe fail with Access Denied. Also spawns 4 guardian processes with PPID spoofing that restart the stub if killed.", ["fr"]="Protège le processus stub contre l'arrêt forcé via une DACL vide (accès refusé dans le Gestionnaire des tâches). Lance 4 processus gardiens avec usurpation PPID qui relancent le stub si tué." },
         };
 
         public static string Get(string key)

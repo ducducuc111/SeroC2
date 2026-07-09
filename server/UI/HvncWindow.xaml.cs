@@ -29,6 +29,9 @@ public partial class HvncWindow : ThemedWindow
     private int _remoteW = 1280;
     private int _remoteH = 720;
 
+    private static readonly HashSet<string> _browserLabels = new(StringComparer.OrdinalIgnoreCase)
+        { "Chrome", "Edge", "Firefox", "Brave", "Vivaldi", "Opera", "Opera GX" };
+
     // App entries: (label shown in ComboBox, command line sent to stub — env vars expanded there)
     private static readonly (string Label, string Cmd)[] AppEntries =
     [
@@ -83,6 +86,8 @@ public partial class HvncWindow : ThemedWindow
         foreach (var (label, _) in AppEntries)
             CmbApp.Items.Add(label);
         CmbApp.SelectedIndex = 0;
+        CmbApp.SelectionChanged += (_, _) => UpdateCloneProfileVisibility();
+        UpdateCloneProfileVisibility();
 
         Opacity = 0;
         Loaded += (_, _) => BeginAnimation(OpacityProperty,
@@ -444,6 +449,14 @@ public partial class HvncWindow : ThemedWindow
                 SendStart();
             }
         });
+    }
+
+    private void UpdateCloneProfileVisibility()
+    {
+        int idx = CmbApp.SelectedIndex;
+        bool isBrowser = idx >= 0 && idx < AppEntries.Length && _browserLabels.Contains(AppEntries[idx].Label);
+        ChkCloneProfile.Visibility = isBrowser ? Visibility.Visible : Visibility.Collapsed;
+        if (!isBrowser) ChkCloneProfile.IsChecked = false;
     }
 
     private void BtnStart_Click(object s, RoutedEventArgs e) => SendStart();

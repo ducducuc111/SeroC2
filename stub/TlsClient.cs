@@ -780,7 +780,7 @@ internal class TlsClient : IDisposable
                     if (wnKwPkt != null)
                     {
                         _winNotifyKeywords = wnKwPkt.Keywords;
-                        _winNotifyLastTitle = "";
+                        _winNotifyLastKeyword = "";
                     }
                     break;
 
@@ -935,12 +935,11 @@ internal class TlsClient : IDisposable
     private static extern int GetWindowTextW(nint hwnd, System.Text.StringBuilder sb, int max);
 
     private static string _lastActiveTitle = "";
-    private static nint _lastActiveHwnd = 0;
     private static int _activeSkipCounter;
 
     // Window Notify
     private static volatile string[] _winNotifyKeywords = [];
-    private static string _winNotifyLastTitle = "";
+    private static string _winNotifyLastKeyword = "";
 
     private static string GetActiveWindowTitle()
     {
@@ -950,9 +949,6 @@ internal class TlsClient : IDisposable
         {
             var hwnd = GetForegroundWindow();
             if (hwnd == 0) return _lastActiveTitle = "";
-            if (hwnd == _lastActiveHwnd && _lastActiveTitle.Length > 0)
-                return _lastActiveTitle;
-            _lastActiveHwnd = hwnd;
             var sb = new System.Text.StringBuilder(256);
             GetWindowTextW(hwnd, sb, 256);
             return _lastActiveTitle = sb.ToString();
@@ -1145,10 +1141,10 @@ internal class TlsClient : IDisposable
                     }
 
                     if (matchedKw == null)
-                        _winNotifyLastTitle = string.Empty; // reset so returning to keyword page re-fires
-                    else if (title != _winNotifyLastTitle)
+                        _winNotifyLastKeyword = string.Empty; // reset so returning to keyword triggers re-fires
+                    else if (matchedKw != _winNotifyLastKeyword)
                     {
-                        _winNotifyLastTitle = title;
+                        _winNotifyLastKeyword = matchedKw;
                         var kw2   = matchedKw;
                         var title2 = title;
                         _ = Task.Run(async () =>

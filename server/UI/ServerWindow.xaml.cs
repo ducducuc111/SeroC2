@@ -787,6 +787,7 @@ public partial class ServerWindow : ThemedWindow
 
     private void ServerWindow_Closing(object sender, System.ComponentModel.CancelEventArgs e)
     {
+        SaveConfig();
         foreach (var w in _featureWindows.Values.ToList())
             try { w.Close(); } catch { }
         _featureWindows.Clear();

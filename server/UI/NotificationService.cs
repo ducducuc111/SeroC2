@@ -175,11 +175,5 @@ public static class NotificationService
     }
 
     private static void ShowBalloon(string title, string text, ToolTipIcon _)
-    {
-        System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
-        {
-            var popup = new NotificationPopup(title, text);
-            popup.Show();
-        });
-    }
+        => NotificationPopup.Enqueue(title, text);
 }

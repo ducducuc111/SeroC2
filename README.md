@@ -1,7 +1,7 @@
 # SeroRAT
 
 ![Version](https://img.shields.io/badge/version-1.7.0-orange.svg)
-![License](https://img.shields.io/badge/license-MIT-blue.svg)
+![License](https://img.shields.io/badge/license-Proprietary-red.svg)
 ![Platform](https://img.shields.io/badge/platform-Windows-lightgrey.svg)
 ![Server .NET](https://img.shields.io/badge/server-.NET%2010-purple.svg)
 ![Stub .NET](https://img.shields.io/badge/stub-NativeAOT%2010-blueviolet.svg)
@@ -581,7 +581,16 @@ Users are solely responsible for compliance with applicable laws in their jurisd
 
 ## 📜 License
 
-SeroC2 is licensed under the [MIT License](LICENSE).
+SeroC2 is licensed under a **custom proprietary license** — see [LICENSE](LICENSE) for full terms.
+
+**Summary:**
+- ✅ Personal use, security research, CTF, authorized pentesting
+- ✅ Viewing and forking the source code
+- ❌ Commercial resale or sublicensing without written permission
+- ❌ Closed-source redistribution
+- ❌ Removing or replacing the author credit (SeroSkiid)
+
+For commercial licensing: [github.com/SeroSkiid](https://github.com/SeroSkiid)
 
 ---
 
